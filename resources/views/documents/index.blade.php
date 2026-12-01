@@ -142,7 +142,11 @@
     [data-theme="dark"] .lib-detail-divider { border-color: #26362e; }
     .lib-detail-section-title { font-weight: 700; font-size: .72rem; color: #5a9e7a; text-transform: uppercase; letter-spacing: .4px; margin-bottom: .3rem !important; }
     .lib-detail-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; color: #5a9e7a; background: #e6f3ea; border-radius: 2rem; padding: .18rem .55rem; }
+    .lib-detail-chip.clickable { cursor: pointer; color: #00A868; background: transparent; border: 1px solid #cde9d6; }
+    .lib-detail-chip.clickable:hover { background: #f0f9f3; border-color: #00A868; }
     [data-theme="dark"] .lib-detail-chip { background: #1d2b24; color: #8fa59a; }
+    [data-theme="dark"] .lib-detail-chip.clickable { background: transparent; color: #7fe0ac; border-color: #2f6b4f; }
+    [data-theme="dark"] .lib-detail-chip.clickable:hover { background: #1d2b24; border-color: #00A868; color: #fff; }
 
     @media (max-width: 767.98px) {
         body:has(#libPage) main { padding: .5rem !important; display: block; overflow: visible; height: auto; flex: none; }
@@ -476,7 +480,7 @@
                 <hr class="lib-detail-divider">
                 <div>
                     <div class="lib-detail-section-title mb-2">Access</div>
-                    <div class="lib-detail-chip"><i class="bi bi-people-fill" style="color:#00A868"></i> All employees can view</div>
+                    <a href="#" class="lib-detail-chip clickable" style="color:#00A868;text-decoration:none"><i class="bi bi-people-fill" style="color:#00A868"></i> All employees can view</a>
                 </div>
             </div>
         </div>
