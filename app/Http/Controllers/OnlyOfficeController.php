@@ -26,6 +26,8 @@ class OnlyOfficeController extends Controller
      */
     public function edit(Document $document, bool $readOnly = false): View
     {
+        $readOnly = $readOnly || request()->boolean('view');
+
         $this->authorize($readOnly ? 'view' : 'update', $document);
         $this->abortUnlessConfigured();
 
@@ -104,6 +106,9 @@ class OnlyOfficeController extends Controller
                         ], $secret),
                         'color' => '#00A868',
                         'canEdit' => ! $readOnly,
+                        'editUrl' => $readOnly && Gate::allows('update', $document)
+                            ? route('documents.edit-content', $document)
+                            : null,
                     ],
                 ],
                 'customization' => [

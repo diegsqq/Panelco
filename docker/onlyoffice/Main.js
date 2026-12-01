@@ -412,6 +412,43 @@ define([
                 // P-ARCHIVE: expose document-scoped AI settings to the chat controller.
                 window.P3_LIGHTNING_AI = this.editorConfig.customData && this.editorConfig.customData.lightningAi;
 
+                // P-ARCHIVE: put the Edit Document action inside the read-only editor.
+                if (window.P3_LIGHTNING_AI && window.P3_LIGHTNING_AI.editUrl) {
+                    (function (editUrl) {
+                        var addEditButton = function () {
+                            if (!document.body || document.getElementById('p3-onlyoffice-edit')) {
+                                return;
+                            }
+                            var link = document.createElement('a');
+                            link.id = 'p3-onlyoffice-edit';
+                            link.href = editUrl;
+                            link.target = '_top';
+                            link.textContent = '\u270E Edit Document';
+                            link.setAttribute('aria-label', 'Edit document');
+                            link.style.cssText = 'position:fixed;bottom:2.25rem;right:.75rem;z-index:2147483000;' +
+                                'display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .9rem;' +
+                                'border:1px solid #00A868;border-radius:.65rem;background:#00A868;color:#fff;' +
+                                'font:700 13px Arial,sans-serif;text-decoration:none;white-space:nowrap;' +
+                                'box-shadow:0 .35rem 1rem rgba(0,80,40,.28);cursor:pointer;';
+                            link.addEventListener('mouseenter', function () {
+                                link.style.background = '#00743F';
+                                link.style.borderColor = '#00743F';
+                            });
+                            link.addEventListener('mouseleave', function () {
+                                link.style.background = '#00A868';
+                                link.style.borderColor = '#00A868';
+                            });
+                            document.body.appendChild(link);
+                        };
+
+                        if (document.readyState === 'loading') {
+                            document.addEventListener('DOMContentLoaded', addEditButton);
+                        } else {
+                            addEditButton();
+                        }
+                    })(window.P3_LIGHTNING_AI.editUrl);
+                }
+
                 this.appOptions.customization   = this.editorConfig.customization;
                 this.appOptions.canRenameAnonymous = !((typeof (this.appOptions.customization) == 'object') && (typeof (this.appOptions.customization.anonymous) == 'object') && (this.appOptions.customization.anonymous.request===false));
                 this.appOptions.guestName = (typeof (this.appOptions.customization) == 'object') && (typeof (this.appOptions.customization.anonymous) == 'object') &&

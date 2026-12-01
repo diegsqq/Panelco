@@ -7,15 +7,6 @@
 @section('content')
 <div class="p3-preview-shell d-flex flex-column h-100">
     <div class="p3-preview-stage flex-grow-1 position-relative">
-        @can('update', $document)
-        <a href="{{ route('documents.edit-content', $document) }}"
-           class="p3-preview-edit"
-           title="Edit document"
-           aria-label="Edit document">
-            <i class="bi bi-pencil-square"></i><span>Edit Document</span>
-        </a>
-        @endcan
-
         @if($previewError !== null)
             <div class="d-flex align-items-center justify-content-center h-100 p-4">
                 <div class="alert alert-warning border-0 shadow-sm text-center" style="max-width:520px;border-radius:1rem">
@@ -52,28 +43,6 @@
     .p3-preview-shell { background:#f5f8f6; }
     .p3-preview-stage { min-height:0; background:#eef2ef; }
     .p3-preview-frame { width:100%; height:100%; border:0; display:block; background:#fff; }
-    .p3-preview-edit {
-        position:absolute;
-        bottom:2.25rem;
-        right:.75rem;
-        z-index:20;
-        display:inline-flex;
-        align-items:center;
-        gap:.4rem;
-        padding:.45rem .8rem;
-        border:1px solid #00A868;
-        border-radius:.65rem;
-        background:#00A868;
-        color:#fff;
-        font-size:.82rem;
-        font-weight:700;
-        text-decoration:none;
-        box-shadow:0 .35rem 1rem rgba(0,80,40,.22);
-    }
-    .p3-preview-edit:hover { background:#00743F; border-color:#00743F; color:#fff; }
-    html[data-theme="dark"] .p3-preview-edit { background:#00A868; border-color:#00A868; color:#fff; }
-    html[data-theme="dark"] .p3-preview-edit:hover { background:#00743F; border-color:#00743F; }
-    @media (max-width:575.98px) { .p3-preview-edit span { display:none; } }
     .p3-preview-text {
         white-space:pre-wrap;
         word-break:break-word;
