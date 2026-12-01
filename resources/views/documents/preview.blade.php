@@ -54,7 +54,7 @@
     .p3-preview-frame { width:100%; height:100%; border:0; display:block; background:#fff; }
     .p3-preview-edit {
         position:absolute;
-        bottom:.75rem;
+        bottom:1.25rem;
         right:.75rem;
         z-index:20;
         display:inline-flex;
