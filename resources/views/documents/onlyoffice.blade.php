@@ -13,7 +13,7 @@
     <i class="bi bi-arrow-left"></i><span>Back</span>
 </a>
 <style>
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back {
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back {
         position:fixed;
         top:2.25rem;
         left:.75rem;
@@ -32,10 +32,10 @@
         white-space:nowrap;
         box-shadow:0 .35rem 1rem rgba(0,80,40,.28);
     }
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back { background:#00A868; border-color:#00A868; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; }
-    @media (max-width:575.98px) { body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back span { display:none; } }
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; color:#fff; }
+    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back { background:#00A868; border-color:#00A868; color:#fff; }
+    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; }
+    @media (max-width:575.98px) { body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back span { display:none; } }
 </style>
 @endunless
 
