@@ -84,6 +84,7 @@
     .lg-composer input::placeholder { color: var(--lg-muted); }
     .lg-composer-actions { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem .55rem; border-top: 1px solid var(--lg-border); }
     .lg-doc-select { flex: 1 1 auto; background: transparent; border: 1px solid var(--lg-border); border-radius: .5rem; color: var(--lg-muted); font-size: .75rem; padding: .28rem .55rem; }
+    #lgForm > div > div.lg-composer-wrap > div.lg-composer-wrap-inner > div.lg-composer > div.lg-composer-actions > select:nth-child(2) { flex: 0 1 160px; max-width: 180px; }
     .lg-doc-select option { background: var(--lg-surface); color: var(--lg-text); }
     .lg-send-btn { width: 34px; height: 34px; border-radius: 50%; background: #00A868; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s ease; flex: 0 0 34px; color: #fff; font-size: .9rem; }
     .lg-send-btn:hover { background: #00743F; }
