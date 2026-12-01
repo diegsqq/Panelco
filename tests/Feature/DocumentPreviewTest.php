@@ -38,7 +38,9 @@ class DocumentPreviewTest extends TestCase
         $this->actingAs($user)->get(route('documents.preview', $document))
             ->assertOk()
             ->assertSee('PDF preview of', false)
-            ->assertSee(route('documents.view', $document), false);
+            ->assertSee(route('documents.view', $document), false)
+            ->assertSee('Edit Document', false)
+            ->assertSee(route('documents.edit-content', $document), false);
 
         $response = $this->actingAs($user)->get(route('documents.view', $document));
         $response->assertOk()
@@ -63,6 +65,19 @@ class DocumentPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('Document preview of', false)
             ->assertSee(route('documents.edit-content', $document) . '?view=1', false);
+    }
+
+    public function test_preview_hides_edit_button_for_users_without_update_permission(): void
+    {
+        Storage::fake('private');
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        $document = $this->document($owner);
+        Storage::disk('private')->put($document->storage_path, '%PDF-1.4 preview contents');
+
+        $this->actingAs($viewer)->get(route('documents.preview', $document))
+            ->assertOk()
+            ->assertDontSee('Edit Document', false);
     }
 
     public function test_text_preview_shows_extracted_or_original_text(): void

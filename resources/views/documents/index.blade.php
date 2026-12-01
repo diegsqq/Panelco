@@ -332,6 +332,12 @@
                                       : ['File', 'bi-file-earmark-fill', '#6c757d'])));
                             $uploaderInitials = $doc->uploader?->initials() ?? '?';
                             $uploaderColor = '#00A868';
+                            $accessLevel = $doc->access_level ?? 'private';
+                            $accessLabels = [
+                                'private' => 'Only you',
+                                'link' => 'Anyone with link',
+                                'all_employees' => 'All employees',
+                            ];
                         @endphp
                         <tr class="lib-doc-row" data-id="{{ $doc->id }}"
                             data-title="{{ $doc->display_title }}"
@@ -372,7 +378,7 @@
                             <td>
                                 <div class="d-flex align-items-center gap-1" style="font-size:.75rem;color:#5a9e7a">
                                     <i class="bi bi-people-fill" style="color:#00A868"></i>
-                                    All employees
+                                    {{ $accessLabels[$accessLevel] ?? 'Only you' }}
                                 </div>
                             </td>
                             <td class="text-end">
