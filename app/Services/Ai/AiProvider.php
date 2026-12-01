@@ -15,8 +15,9 @@ interface AiProvider
 
     /**
      * @param  list<array{title: string, page: ?int, excerpt: string}>  $passages
+     * @param  list<array{role: string, content: string}>  $history
      */
-    public function answer(string $question, array $passages): ?string;
+    public function answer(string $question, array $passages, array $history = []): ?string;
 
     /**
      * @param  list<string>  $categoryNames

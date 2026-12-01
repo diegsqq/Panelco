@@ -7,616 +7,604 @@
         ? rtrim(rtrim(number_format($maxKb / 1048576, 2), '0'), '.') . ' GB'
         : number_format($maxKb / 1024, 0) . ' MB';
     $selectedAccess = old('access_level', 'private');
-    $selectedUsers = array_map('intval', (array) old('user_ids', []));
-    $accessLabels = [
-        'private' => 'Only you',
-        'link' => 'Anyone with link',
-        'all_employees' => 'All employees',
-    ];
-    $accessHints = [
-        'private' => 'Only you',
-        'link' => 'Anyone with link',
-        'all_employees' => 'All employees',
+    $selectedUsers  = array_map('intval', (array) old('user_ids', []));
+    $accessOptions  = [
+        'private'       => ['label' => 'Only you',                    'hint' => 'Private; only you can access this document.'],
+        'department'    => ['label' => 'Your department',              'hint' => 'Accessible to people in your department.'],
+        'all_employees' => ['label' => 'Everyone in the organization', 'hint' => 'Accessible to all internal users.'],
     ];
 @endphp
+
 <style>
-    /* ── Upload page shell ── */
-    .up-page { width: 100%; min-height: 100%; }
+.up-page { max-width: 900px; margin: 0 auto; padding: .75rem 1rem 3rem; }
+.up-page-title { font-size: 2rem; font-weight: 800; color: #111; margin: 0 0 .25rem; }
+.up-page-sub   { font-size: .875rem; color: #5a9e7a; margin: 0 0 2rem; }
+[data-theme="dark"] .up-page-title { color: #e8f3ec; }
+[data-theme="dark"] .up-page-sub   { color: #8fa59a; }
 
-    /* ── Header ── */
-    .up-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-    .up-head-info { display: flex; align-items: center; gap: 1rem; flex: 1 1 auto; }
-    .up-head-ico { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 1rem; background: #e6f3ea; color: #00A868; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-    [data-theme="dark"] .up-head-ico { background: #1d2b24; color: #7fe0ac; }
-    .up-head-title { font-size: 1.75rem; font-weight: 800; color: #111; line-height: 1.2; margin: 0; }
-    [data-theme="dark"] .up-head-title { color: #fff; }
-    .up-head-sub { color: #5a9e7a; font-size: .875rem; margin: .22rem 0 0; line-height: 1.45; }
-    [data-theme="dark"] .up-head-sub { color: #8fa59a; }
+.up-btn-primary {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: #00A868; color: #fff; border: none;
+    border-radius: .7rem; padding: .65rem 1.35rem;
+    font-size: .9rem; font-weight: 700; cursor: pointer;
+    transition: background .15s; box-shadow: 0 2px 8px rgba(0,168,104,.2);
+}
+.up-btn-primary:hover:not(:disabled) { background: #00743F; color: #fff; }
+.up-btn-primary:disabled { opacity: .55; cursor: not-allowed; }
 
-    /* ── Action row ── */
-    .up-actions { display: flex; align-items: center; gap: .75rem; margin-top: .25rem; width: 100%; }
-    .up-btn-upload { display: inline-flex; align-items: center; gap: .5rem; background: #00A868; color: #fff; border: none; border-radius: .75rem; padding: .65rem 1.25rem; font-size: .95rem; font-weight: 700; text-decoration: none; transition: all .15s ease; box-shadow: 0 2px 8px rgba(0,168,104,.18); }
-    .up-btn-upload:hover { background: #00743F; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,168,104,.22); }
-    .up-btn-upload:active { transform: none; }
-    .up-btn-upload:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+.up-section {
+    background: #fff; border: 1px solid #e3ede6;
+    border-radius: 1rem; padding: 1.75rem;
+    margin-bottom: 1.25rem; overflow: visible;
+}
+[data-theme="dark"] .up-section { background: #16211c; border-color: #26362e; }
 
-    /* ── File drop zone ── */
-    .up-zone { border: 2px dashed #b9dfc6; border-radius: .85rem; background: #f7fbf8; transition: all .2s ease; cursor: pointer; min-height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.25rem 1rem; }
-    [data-theme="dark"] .up-zone { background: #16211c; border-color: #26362e; }
-    .up-zone:hover { border-color: #00A868; background: #f0f9f3; }
-    [data-theme="dark"] .up-zone:hover { border-color: #2f6b4f; background: #1d2b24; }
-    .up-zone:focus-visible { outline: 3px solid #00743F; outline-offset: 3px; }
-    .up-zone.dragging { border-color: #00A868; background: #e6f3ea; box-shadow: 0 0 0 4px rgba(0,168,104,.12); }
-    [data-theme="dark"] .up-zone.dragging { background: #12291d; box-shadow: 0 0 0 4px rgba(0,168,104,.18); }
-    .up-zone.filled { border-style: solid; border-color: #cfe9d7; background: #fff; cursor: default; }
-    [data-theme="dark"] .up-zone.filled { background: #1d2b24; border-color: #2f6b4f; }
-    .up-zone .up-idle-icon { width: 48px; height: 48px; border-radius: 14px; background: #e6f3ea; color: #00A868; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto .5rem; transition: transform .2s ease; }
-    [data-theme="dark"] .up-zone .up-idle-icon { background: #1d2b24; color: #7fe0ac; }
-    .up-zone:hover .up-idle-icon { transform: translateY(-3px); }
-    .up-zone-title { font-weight: 700; font-size: .9rem; color: #111; margin: 0 0 .2rem; }
-    [data-theme="dark"] .up-zone-title { color: #e5eee8; }
-    .up-zone-sub { color: #5a9e7a; font-size: .8rem; margin: 0 0 .35rem; }
-    [data-theme="dark"] .up-zone-sub { color: #8fa59a; }
-    .up-zone-limits { font-size: .68rem; color: #9a9ab0; }
-    [data-theme="dark"] .up-zone-limits { color: #7d9087; }
+.up-step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #e6f3ea; color: #00743F;
+    font-size: .78rem; font-weight: 800; flex: 0 0 28px;
+}
+[data-theme="dark"] .up-step-num { background: #1d2b24; color: #7fe0ac; }
+.up-step-title { font-size: 1.1rem; font-weight: 700; color: #111; margin: 0; }
+[data-theme="dark"] .up-step-title { color: #e8f3ec; }
+.up-step-sub   { font-size: .8rem; color: #6e9e82; margin: .15rem 0 0; }
 
-    /* ── File tiles ── */
-    .up-file-list { width: 100%; display: flex; flex-direction: column; gap: .4rem; max-height: 168px; overflow-y: auto; padding-right: .15rem; scrollbar-width: thin; scrollbar-color: #b9dfc6 transparent; }
-    .up-file-list::-webkit-scrollbar { width: 6px; }
-    .up-file-list::-webkit-scrollbar-thumb { background: #b9dfc6; border-radius: 99px; }
-    [data-theme="dark"] .up-file-list { scrollbar-color: #2f6b4f transparent; }
-    [data-theme="dark"] .up-file-list::-webkit-scrollbar-thumb { background: #2f6b4f; }
-    .up-file-tile { display: flex; align-items: center; gap: .7rem; padding: .5rem .65rem; background: #fff; border: 1px solid #dcebe1; border-radius: .5rem; width: 100%; box-shadow: 0 1px 2px rgba(16,76,45,.05); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
-    .up-file-tile:hover { border-color: #00A868; box-shadow: 0 3px 10px rgba(0,168,104,.1); transform: translateY(-1px); }
-    [data-theme="dark"] .up-file-tile { background: #1a2820; border-color: #2f6b4f; box-shadow: none; }
-    [data-theme="dark"] .up-file-tile:hover { background: #1d2b24; border-color: #00A868; }
-    .up-file-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; background: #e6f3ea; color: #00A868; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .up-file-info { flex: 1 1 auto; min-width: 0; }
-    .up-file-name { font-weight: 700; font-size: .85rem; color: #1a1a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
-    [data-theme="dark"] .up-file-name { color: #e5eee8; }
-    .up-file-meta { display: flex; align-items: center; gap: .45rem; margin-top: .2rem; }
-    .up-file-ext { display: inline-flex; align-items: center; font-size: .6rem; font-weight: 800; letter-spacing: .4px; line-height: 1; padding: .18rem .35rem; border-radius: .25rem; background: #f1f3f5; color: #5f6368; }
-    .up-file-size { font-size: .68rem; color: #5a9e7a; }
-    [data-theme="dark"] .up-file-size { color: #8fa59a; }
-    .up-remove { border: 1px solid transparent; background: #f1f3f5; color: #6c757d; width: 26px; height: 26px; border-radius: .35rem; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; font-size: .75rem; transition: all .15s ease; }
-    .up-remove:hover { background: #f8d7da; color: #721c24; border-color: #f5c2c7; }
-    .up-remove:focus-visible { outline: 2px solid #00A868; outline-offset: 2px; }
-    [data-theme="dark"] .up-remove { background: #243324; color: #8fa59a; }
-    [data-theme="dark"] .up-remove:hover { background: #3a1616; color: #f1a8a8; border-color: #7a2e2e; }
-    .up-file-summary { font-size: .78rem; color: #5a9e7a; margin-top: .7rem; }
-    [data-theme="dark"] .up-file-summary { color: #8fa59a; }
+.up-zone {
+    border: 2px dashed #b9dfc6; border-radius: .85rem;
+    background: #f7fbf8; min-height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    padding: 2rem 1.5rem; cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+[data-theme="dark"] .up-zone { background: #0f1a14; border-color: #26362e; }
+.up-zone:hover,.up-zone.dragging { border-color: #00A868; background: #f0f9f3; }
+.up-zone.filled { border-style: solid; border-color: #cfe9d7; background: #fff; cursor: default; }
+.up-zone-ico {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: #e6f3ea; color: #00A868;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: .75rem; transition: transform .2s;
+}
+.up-zone:hover .up-zone-ico { transform: translateY(-3px); }
+[data-theme="dark"] .up-zone-ico { background: #1d2b24; color: #7fe0ac; }
+.up-zone-title { font-weight: 700; font-size: .95rem; color: #111; margin: 0 0 .3rem; }
+[data-theme="dark"] .up-zone-title { color: #e8f3ec; }
+.up-zone-sub   { font-size: .78rem; color: #6e9e82; margin: 0 0 1rem; }
 
-    /* ── Analyzing line ── */
-    .up-analyzing { font-size: .76rem; color: #00743F; margin-top: .6rem; display: flex; align-items: center; gap: .5rem; }
+.up-zone-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .45rem .95rem; border-radius: .6rem;
+    font-size: .82rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #00A868; background: #00A868; color: #fff;
+    transition: background .15s;
+}
+.up-zone-btn:hover { background: #00743F; border-color: #00743F; }
+.up-zone-btn.secondary { background: transparent; color: #00743F; border-color: #b9dfc6; }
+.up-zone-btn.secondary:hover { background: #e6f3ea; border-color: #00A868; }
 
-    /* ── Progress ── */
-    .up-progress { height: 4px; background: #e6f3ea; border-radius: 2px; overflow: hidden; opacity: 0; transition: opacity .2s ease; margin-top: .75rem; }
-    .up-progress.on { opacity: 1; }
-    .up-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00A868, #1DBF7D); border-radius: 2px; transition: width .3s ease; }
+.up-info-box { padding-left: 1.25rem; }
+.up-info-title { font-size: .78rem; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: .4px; margin-bottom: .9rem; }
+[data-theme="dark"] .up-info-title { color: #e8f3ec; }
+.up-info-row { display: flex; align-items: flex-start; gap: .6rem; margin-bottom: .8rem; }
+.up-info-ico { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 7px; background: #e6f3ea; color: #00A868; display: inline-flex; align-items: center; justify-content: center; font-size: .82rem; }
+[data-theme="dark"] .up-info-ico { background: #1d2b24; color: #7fe0ac; }
+.up-info-row-label { font-size: .82rem; font-weight: 600; color: #111; }
+[data-theme="dark"] .up-info-row-label { color: #e8f3ec; }
+.up-info-row-hint  { font-size: .73rem; color: #6e9e82; margin-top: .05rem; }
 
-    /* ── Meta cards ── */
-    .up-card-group { width: 100%; margin-top: 1.25rem; }
-    .up-card-title { font-weight: 700; font-size: 1rem; color: #1a1a2e; margin: 0 0 .85rem; }
-    [data-theme="dark"] .up-card-title { color: #e5eee8; }
-    .up-meta-card { border: 1px solid #dfe8e9; border-radius: .85rem; padding: 1rem 1.25rem; background: #fff; transition: border-color .2s ease, box-shadow .2s ease; }
-    .up-meta-card.suggested { border-color: #00A868; box-shadow: 0 0 0 3px rgba(0,168,104,.08); background: #fbfefe; }
-    [data-theme="dark"] .up-meta-card { background: #16211c; border-color: #26362e; }
-    [data-theme="dark"] .up-meta-card.suggested { background: #12291d; border-color: #00743F; }
-    .up-card-label { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .8rem; color: #1a1a2e; margin-bottom: .45rem; cursor: pointer; }
-    [data-theme="dark"] .up-card-label { color: #e5eee8; }
-    .up-card-label .badge-suggested { font-size: .62rem; letter-spacing: .3px; background: #ffffff; color: #00743F; border: 1px solid #00A868; border-radius: 1rem; padding: .12rem .45rem; font-weight: 700; text-transform: uppercase; }
-    [data-theme="dark"] .up-card-label .badge-suggested { background: #12291d; color: #7fe0ac; border-color: #00A868; }
-    .up-card-label span.text-muted { font-weight: 400; font-size: .7rem; color: #6c757d; }
-    [data-theme="dark"] .up-card-label span.text-muted { color: #8fa59a; }
+.up-file-list { display: flex; flex-direction: column; gap: .4rem; max-height: 160px; overflow-y: auto; width: 100%; }
+.up-file-tile { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; background: #fff; border: 1px solid #dde8e1; border-radius: .55rem; }
+[data-theme="dark"] .up-file-tile { background: #1a2820; border-color: #2f6b4f; }
+.up-file-ico  { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; background: #e6f3ea; color: #00A868; display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
+.up-file-name { font-size: .82rem; font-weight: 600; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+[data-theme="dark"] .up-file-name { color: #e8f3ec; }
+.up-file-size { font-size: .68rem; color: #6e9e82; white-space: nowrap; }
+.up-remove { border: none; background: transparent; color: #9ab0a0; font-size: .78rem; padding: .2rem .35rem; border-radius: .3rem; cursor: pointer; }
+.up-remove:hover { color: #dc3545; }
 
-    .up-field-input { border: 0; outline: none; background: transparent; font-size: 1rem; color: inherit; width: 100%; }
-    .up-field-input::placeholder { color: #9a9ab0; }
-    [data-theme="dark"] .up-field-input::placeholder { color: #7d9087; }
-    .up-select { border: 0; outline: none; background: transparent; font-size: .95rem; color: inherit; width: 100%; -webkit-appearance: none; -moz-appearance: none; appearance: none; cursor: pointer; }
-    .up-select option { background: inherit; color: inherit; }
+.up-progress { height: 3px; background: #e6f3ea; border-radius: 2px; overflow: hidden; opacity: 0; transition: opacity .2s; margin-top: .75rem; }
+.up-progress.on { opacity: 1; }
+.up-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg,#00A868,#1dbf7d); border-radius: 2px; transition: width .3s; }
 
-    .up-card-hint { font-size: .7rem; color: #5a9e7a; margin-top: .4rem; line-height: 1.4; }
-    [data-theme="dark"] .up-card-hint { color: #8fa59a; }
+.up-hint-strip {
+    display: flex; align-items: center; gap: .6rem;
+    background: #f0f9f3; border: 1px solid #d5e8db; border-radius: .6rem;
+    padding: .6rem .9rem; font-size: .8rem; color: #2d6b4a; margin-bottom: 1.1rem;
+}
+[data-theme="dark"] .up-hint-strip { background: #0f1a14; border-color: #26362e; color: #8fa59a; }
 
-    /* ── Share access modal ── */
-    .up-access-btn { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
-    .up-access-btn:focus-visible { outline: 2px solid #00A868; outline-offset: 3px; border-radius: .25rem; }
-    .up-access-btn i.bi-chevron-down { font-size: .75rem; color: #5a9e7a; }
-    .up-access-option { display: flex; align-items: flex-start; gap: .7rem; padding: .7rem .85rem; border: 1px solid #dcebe1; border-radius: .65rem; cursor: pointer; background: #fff; transition: border-color .15s ease, background-color .15s ease; }
-    .up-access-option:hover { border-color: #00A868; }
-    .up-access-option:has(input:checked) { border-color: #00A868; background: #e6f3ea; box-shadow: 0 0 0 3px rgba(0,168,104,.08); }
-    .up-access-option input { margin-top: .2rem; accent-color: #00A868; }
-    .up-access-option .fw-semibold { font-size: .86rem; color: #1a1a2e; }
-    .up-access-option .small { font-size: .72rem; color: #5a9e7a; }
-    [data-theme="dark"] .up-access-option { background: #16211c; border-color: #26362e; }
-    [data-theme="dark"] .up-access-option:has(input:checked) { background: #12291d; border-color: #00A868; }
-    [data-theme="dark"] .up-access-option .fw-semibold { color: #e5eee8; }
-    [data-theme="dark"] .up-access-option .small { color: #8fa59a; }
-    .up-access-people { font-size: .78rem; color: #5a9e7a; }
-    [data-theme="dark"] .up-access-people { color: #8fa59a; }
+/* Details grid */
+.up-details-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
+    gap: 1px;
+    border: 1px solid #e3ede6;
+    border-radius: .85rem;
+    background: #e3ede6;
+    overflow: visible;
+    position: relative;
+}
+[data-theme="dark"] .up-details-row { border-color: #26362e; background: #26362e; }
+.up-details-cell {
+    background: #fff; padding: .85rem 1rem;
+    display: flex; flex-direction: column; gap: .3rem; min-width: 0;
+    position: relative;
+}
+[data-theme="dark"] .up-details-cell { background: #16211c; }
+.up-details-row > .up-details-cell:first-child { border-radius: .85rem 0 0 .85rem; }
+.up-details-row > .up-details-cell:last-child  { border-radius: 0 .85rem .85rem 0; }
 
-    /* ── Form text / notes ── */
-    .up-note { font-size: .72rem; color: #9a9ab0; margin-top: .5rem; animation: up-fade .3s ease; }
-    [data-theme="dark"] .up-note { color: #7d9087; }
-    .up-note.error { color: #dc3545; }
-    .up-note.success { color: #00743F; }
+.up-field-label { font-size: .75rem; font-weight: 600; color: #374a3e; margin: 0; }
+[data-theme="dark"] .up-field-label { color: #8fa59a; }
+.badge-ai {
+    display: inline-flex; align-items: center; gap: .2rem;
+    font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
+    background: #e6f3ea; color: #00743F; border: 1px solid #b9dfc6;
+    border-radius: .9rem; padding: .1rem .4rem; margin-left: .3rem;
+}
+.up-field-input {
+    border: none; outline: none; background: transparent;
+    font-size: .9rem; color: #111; width: 100%; padding: 0;
+}
+[data-theme="dark"] .up-field-input { color: #e8f3ec; }
+.up-field-input::placeholder { color: #aabdb4; }
+.up-field-select {
+    border: none; outline: none; background: transparent;
+    font-size: .9rem; color: #111; width: 100%; padding: 0;
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+[data-theme="dark"] .up-field-select { color: #e8f3ec; }
 
-    /* ── Details hint ── */
-    .up-details-hint { font-size: .78rem; color: #5a9e7a; margin-bottom: .75rem; line-height: 1.5; }
-    [data-theme="dark"] .up-details-hint { color: #8fa59a; }
-    .up-details-hint .stars { color: #00A868; }
+/* Access dropdown */
+.up-access-trigger {
+    display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+    background: transparent; border: none; padding: 0; width: 100%;
+    font-size: .9rem; color: #111; cursor: pointer; text-align: left;
+}
+[data-theme="dark"] .up-access-trigger { color: #e8f3ec; }
+.up-access-trigger i { font-size: .7rem; color: #6e9e82; flex: 0 0 auto; }
 
-    @keyframes up-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.up-access-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 290px;
+    background: #fff;
+    border: 1px solid #d5e8db;
+    border-radius: .85rem;
+    padding: .4rem;
+    box-shadow: 0 8px 28px rgba(0,0,0,.13);
+    z-index: 9999;
+    flex-direction: column;
+    gap: .2rem;
+}
+[data-theme="dark"] .up-access-dropdown { background: #1a2820; border-color: #2f6b4f; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+.up-access-dropdown.open { display: flex; }
+
+.up-access-opt {
+    display: flex; align-items: flex-start; gap: .6rem;
+    padding: .6rem .75rem; border-radius: .6rem; cursor: pointer;
+    transition: background .12s;
+}
+.up-access-opt:hover { background: #f0f9f3; }
+[data-theme="dark"] .up-access-opt:hover { background: #1d2b24; }
+.up-access-opt.selected { background: #e6f3ea; }
+[data-theme="dark"] .up-access-opt.selected { background: #12291d; }
+.up-access-chk { color: #00A868; font-size: .85rem; margin-top: .15rem; flex: 0 0 16px; }
+.up-access-opt-label { font-size: .84rem; font-weight: 600; color: #111; }
+[data-theme="dark"] .up-access-opt-label { color: #e8f3ec; }
+.up-access-opt-hint  { font-size: .72rem; color: #6e9e82; margin-top: .1rem; }
+
+.up-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+.up-status-left { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: #6e9e82; }
+.up-status-left i { color: #00A868; }
+.up-files-count { font-size: .78rem; color: #9ab0a0; }
+.up-analyzing { display: none; align-items: center; gap: .5rem; font-size: .75rem; color: #00743F; margin-top: .6rem; }
+.up-analyzing.on { display: flex; }
+
+#uploadForm > div:nth-child(3),
+#uploadForm > div:nth-child(4) {
+    margin-top: -1rem;
+}
 </style>
 
 <div class="up-page">
+<form id="uploadForm" method="POST" action="{{ route('documents.store') }}" enctype="multipart/form-data">
+@csrf
 
-    <form id="uploadForm" method="POST" action="{{ route('documents.store') }}" enctype="multipart/form-data">
-    @csrf
-
-    {{-- ── Header + upload button on the right ── --}}
-    <div class="up-head">
-        <div class="up-head-info">
-            <span class="up-head-ico"><i class="bi bi-cloud-arrow-up-fill"></i></span>
-            <div>
-                <h1 class="up-head-title">Upload documents</h1>
-                <p class="up-head-sub">Upload files or a whole folder — details are suggested for single files; edit anything before uploading.</p>
-            </div>
-        </div>
-        <button class="up-btn-upload" id="submitBtn" type="submit" form="uploadForm" disabled>
-            <i class="bi bi-cloud-upload me-1"></i>Upload &amp; Queue
-        </button>
+{{-- Header --}}
+<div class="d-flex align-items-start justify-content-between gap-3 mb-2">
+    <div>
+        <h1 class="up-page-title">Upload documents</h1>
+        <p class="up-page-sub">Upload files or a whole folder — details are suggested for single files; edit anything before uploading.</p>
     </div>
-
-    {{-- ── Step 1: file picker --}}
-    <div class="card card-p3 p-4 up-card-group">
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <h6 class="fw-bold mb-0" style="color:#00743F">{{ $folderMode ? 'Choose a folder' : 'Choose files' }}</h6>
-        </div>
-
-        <div id="dropZone" class="up-zone p-4 text-center" role="button" tabindex="0" aria-label="Choose files to upload" aria-describedby="uploadInstructions" aria-controls="file">
-            <div id="zoneIdle">
-                <div class="up-idle-icon"><i class="bi bi-cloud-arrow-up"></i></div>
-                <p class="up-zone-title">{{ $folderMode ? 'Choose a folder from your computer' : 'Drag & drop your files here' }}</p>
-                <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
-                    <button type="button" class="btn btn-sm btn-outline-success" onclick="event.stopPropagation(); document.getElementById('file').click()">{{ $folderMode ? 'Choose folder' : 'Choose files' }}</button>
-                    @if(! $folderMode)
-                    <button type="button" class="btn btn-sm btn-outline-success" onclick="event.stopPropagation(); document.getElementById('folderInput').click()">Choose folder</button>
-                    @endif
-                </div>
-                <p class="up-zone-limits" id="uploadInstructions">PDF · DOCX · TXT · PNG · JPEG — up to {{ $maxLabel }}. {{ $folderMode ? 'All supported files inside the folder will be queued.' : 'Select multiple files, or switch to Folder mode above.' }}</p>
-            </div>
-            <div id="zoneFile" class="d-none w-100">
-                <div class="up-file-list" id="fileList"></div>
-                <div class="up-file-summary" id="fileMeta" role="status" aria-live="polite" aria-atomic="true"></div>
-                <div class="up-analyzing d-none" id="analyzingLine" role="status" aria-live="polite" aria-atomic="true">
-                    <span class="spinner-border spinner-border-sm me-1" style="width:.8rem;height:.8rem"></span>
-                    <span id="analyzingText">Reading document and suggesting details…</span>
-                </div>
-            </div>
-
-            <template id="fileTileTemplate">
-                <div class="up-file-tile">
-                    <span class="up-file-icon"><i class="bi bi-file-earmark-fill"></i></span>
-                    <div class="up-file-info">
-                        <div class="up-file-name"></div>
-                        <div class="up-file-meta"><span class="up-file-ext"></span><span class="up-file-size"></span></div>
-                    </div>
-                    <button type="button" class="up-remove" title="Remove file" aria-label="Remove file"><i class="bi bi-x-lg"></i></button>
-                </div>
-            </template>
-        </div>
-
-        <div class="up-progress mt-3" id="upProgress"><div class="up-progress-bar"></div></div>
-
-        <input id="file" name="file[]" type="file" class="d-none @error('file') is-invalid @enderror" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple required @if($folderMode) webkitdirectory directory @endif>
-        <input id="folderInput" name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple webkitdirectory directory>
-        <input type="hidden" name="file_last_modified" id="fileLastModified" value="">
-        @error('file')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-        <div class="form-text mt-3" id="suggestNote" role="status" aria-live="polite" aria-atomic="true"></div>
-    </div>
-
-    {{-- ── Step 2: details --}}
-    <div class="card card-p3 p-4 up-card-group mt-3">
-        <div class="up-head" style="margin-bottom:.9rem">
-            <div class="up-head-info">
-                <span class="up-head-ico" style="width:34px;height:34px;font-size:1.1rem"><i class="bi bi-file-earmark-text"></i></span>
-                <div>
-                    <h2 class="up-head-title" style="font-size:1.15rem;margin:0">Document details</h2>
-                    <p class="up-head-sub" style="margin:0">— all optional, all editable</p>
-                </div>
-            </div>
-        </div>
-        <p class="up-details-hint" id="detailsHint">Pick a file first and P-ARCHIVE will fill these in for you.</p>
-
-        <div class="row g-3">
-            {{-- Title --}}
-            <div class="col-md-3">
-                <div class="mb-3 up-meta-card h-100" id="cardTitle">
-                    <label class="up-card-label" for="title">
-                        Title <span class="badge-suggested d-none" id="badgeTitle"><i class="bi bi-stars me-1"></i>suggested</span>
-                    </label>
-                    <input id="title" name="title" class="up-field-input border-0 shadow-none p-0" style="font-size:1rem" value="{{ old('title') }}" maxlength="255" placeholder="Leave blank to use the filename">
-                </div>
-            </div>
-
-            {{-- Category --}}
-            <div class="col-md-3">
-                <div class="up-meta-card h-100" id="cardCategory">
-                    <label class="up-card-label" for="category_id">
-                        Category <span class="badge-suggested d-none" id="badgeCategory"><i class="bi bi-stars me-1"></i>suggested</span>
-                    </label>
-                    <select id="category_id" name="category_id" class="up-select border-0 shadow-none p-0" style="background:transparent">
-                        <option value="">— None —</option>
-                        @foreach ($categories as $c)<option value="{{ $c->id }}" {{ (string) old('category_id') === (string) $c->id ? 'selected' : '' }}>{{ $c->name }}</option>@endforeach
-                    </select>
-                </div>
-            </div>
-
-            {{-- Access level --}}
-            <div class="col-md-3">
-                <div class="up-meta-card h-100" id="cardAccess">
-                    <label class="up-card-label" for="access_level">
-                        Access level <span class="text-muted small fw-normal">Who can see this document</span>
-                    </label>
-                    <input type="hidden" id="accessLevelInput" name="access_level" value="{{ $selectedAccess }}">
-                    <button type="button" id="access_level" class="up-access-btn" data-bs-toggle="modal" data-bs-target="#shareAccessModal" aria-label="Open share access settings">
-                        <span id="accessLevelLabel">{{ $accessLabels[$selectedAccess] ?? 'Only you' }}</span>
-                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
-                    </button>
-                    <div class="up-card-hint mt-2" id="accessLevelHint">{{ $accessHints[$selectedAccess] ?? 'Only you' }}</div>
-                </div>
-            </div>
-
-            {{-- Date --}}
-            <div class="col-md-3">
-                <div class="up-meta-card h-100" id="cardDate">
-                    <label class="up-card-label" for="document_date">
-                        Document date <span class="badge-suggested d-none" id="badgeDate"><i class="bi bi-stars me-1"></i>suggested</span>
-                    </label>
-                    <input id="document_date" name="document_date" type="date" class="up-field-input border-0 shadow-none p-0" style="font-size:.9rem" value="{{ old('document_date') }}">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Share access modal --}}
-    <div class="modal fade" id="shareAccessModal" tabindex="-1" aria-labelledby="shareAccessModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
-            <div class="modal-content p3-modal">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold" id="shareAccessModalLabel"><i class="bi bi-share me-2" style="color:#00A868"></i>Share access</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body pt-2">
-                    <p class="small text-muted mb-3">Choose who can open this document.</p>
-                    <div class="d-grid gap-2 mb-3">
-                        @foreach($accessLabels as $value => $label)
-                        <label class="up-access-option">
-                            <input type="radio" name="access_level_choice" value="{{ $value }}" @checked($selectedAccess === $value)>
-                            <span>
-                                <span class="fw-semibold d-block">{{ $label }}</span>
-                                <span class="small">{{ $accessHints[$value] }}</span>
-                            </span>
-                        </label>
-                        @endforeach
-                    </div>
-                    <label class="form-label small fw-semibold" for="sharedUserIds">
-                        Also share with specific employees <span class="text-muted fw-normal">(optional)</span>
-                    </label>
-                    <select id="sharedUserIds" name="user_ids[]" class="form-select form-select-sm" multiple size="5">
-                        @foreach($users as $u)
-                        <option value="{{ $u->id }}" @selected(in_array($u->id, $selectedUsers, true))>{{ $u->name }} ({{ ucfirst($u->role) }})</option>
-                        @endforeach
-                    </select>
-                    <div class="up-access-people mt-2">Hold Ctrl/Cmd to select multiple employees.</div>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-p3" id="applyShareAccess">Apply sharing</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    </form>
-
+    <button class="up-btn-primary flex-shrink-0" id="submitBtn" type="submit" disabled>
+        <i class="bi bi-cloud-arrow-up"></i>Upload &amp; Queue
+    </button>
 </div>
+
+{{-- Step 1 --}}
+<div class="up-section">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="up-step-num">01</span>
+        <div>
+            <div class="up-step-title">Choose files</div>
+            <div class="up-step-sub">Add individual files or upload an entire folder.</div>
+        </div>
+    </div>
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-8">
+            <div id="dropZone" class="up-zone" role="button" tabindex="0" aria-label="Choose files to upload">
+                <div id="zoneIdle" class="d-flex flex-column align-items-center">
+                    <div class="up-zone-ico"><i class="bi bi-cloud-arrow-up"></i></div>
+                    <p class="up-zone-title">Drag &amp; drop your files here</p>
+                    <p class="up-zone-sub">Choose files or a folder to get started</p>
+                    <div class="d-flex gap-2 flex-wrap justify-content-center">
+                        <button type="button" class="up-zone-btn" onclick="event.stopPropagation();document.getElementById('file').click()">
+                            <i class="bi bi-file-earmark-plus"></i>Choose files
+                        </button>
+                        <button type="button" class="up-zone-btn secondary" onclick="event.stopPropagation();document.getElementById('folderInput').click()">
+                            <i class="bi bi-folder2-open"></i>Choose folder
+                        </button>
+                    </div>
+                </div>
+                <div id="zoneFile" class="d-none w-100">
+                    <div class="up-file-list" id="fileList"></div>
+                    <div class="up-analyzing" id="analyzingLine">
+                        <span class="spinner-border spinner-border-sm" style="width:.75rem;height:.75rem"></span>
+                        Reading document and suggesting details…
+                    </div>
+                </div>
+            </div>
+            <div class="up-progress mt-2" id="upProgress"><div class="up-progress-bar"></div></div>
+            <div id="fileSummary" class="up-files-count mt-2"></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="up-info-box">
+                <div class="up-info-title">Good to know</div>
+                <div class="up-info-row">
+                    <div class="up-info-ico"><i class="bi bi-file-earmark-check"></i></div>
+                    <div><div class="up-info-row-label">Supported formats</div><div class="up-info-row-hint">PDF · DOCX · TXT · PNG · JPEG</div></div>
+                </div>
+                <div class="up-info-row">
+                    <div class="up-info-ico"><i class="bi bi-hdd"></i></div>
+                    <div><div class="up-info-row-label">Up to {{ $maxLabel }}</div><div class="up-info-row-hint">Per upload</div></div>
+                </div>
+                <div class="up-info-row">
+                    <div class="up-info-ico"><i class="bi bi-files"></i></div>
+                    <div><div class="up-info-row-label">Multiple files welcome</div><div class="up-info-row-hint">Select files together or use a folder.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input id="file"        name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple @if($folderMode) webkitdirectory directory @endif required>
+    <input id="folderInput" name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple webkitdirectory directory>
+    <input type="hidden" name="file_last_modified" id="fileLastModified" value="">
+    @error('file')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+</div>
+
+{{-- Step 2 --}}
+<div class="up-section">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="up-step-num">02</span>
+        <div class="up-step-title">Document details <span class="text-muted fw-normal" style="font-size:.8rem">— all optional, all editable</span></div>
+    </div>
+
+    <div class="up-hint-strip" id="detailsHint">
+        <i class="bi bi-info-circle" style="color:#00A868;flex:0 0 auto"></i>
+        <span id="detailsHintText">Pick a file first and P-ARCHIVE will fill these in for you.</span>
+    </div>
+
+    <div class="up-details-row">
+        {{-- Title --}}
+        <div class="up-details-cell">
+            <label class="up-field-label" for="title">
+                Title <span class="badge-ai d-none" id="badgeTitle"><i class="bi bi-stars"></i>AI</span>
+            </label>
+            <input id="title" name="title" class="up-field-input" value="{{ old('title') }}" maxlength="255" placeholder="Leave blank to use the filename" autocomplete="off">
+        </div>
+
+        {{-- Category --}}
+        <div class="up-details-cell">
+            <label class="up-field-label" for="category_id">
+                Category <span class="badge-ai d-none" id="badgeCategory"><i class="bi bi-stars"></i>AI</span>
+            </label>
+            <select id="category_id" name="category_id" class="up-field-select">
+                <option value="">— None —</option>
+                @foreach ($categories as $c)
+                <option value="{{ $c->id }}" {{ (string) old('category_id') === (string) $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        {{-- Access level --}}
+        <div class="up-details-cell" style="position:relative">
+            <label class="up-field-label">Access level</label>
+            <input type="hidden" id="accessLevelInput" name="access_level" value="{{ $selectedAccess }}">
+            <button type="button" class="up-access-trigger" id="accessTrigger">
+                <span id="accessLabelText">{{ $accessOptions[$selectedAccess]['label'] ?? 'Only you' }}</span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="up-access-dropdown" id="accessDropdown">
+                @foreach($accessOptions as $val => $opt)
+                <div class="up-access-opt {{ $selectedAccess === $val ? 'selected' : '' }}" data-value="{{ $val }}" data-label="{{ $opt['label'] }}">
+                    <i class="bi bi-check2 up-access-chk {{ $selectedAccess !== $val ? 'invisible' : '' }}"></i>
+                    <div>
+                        <div class="up-access-opt-label">{{ $opt['label'] }}</div>
+                        <div class="up-access-opt-hint">{{ $opt['hint'] }}</div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Date --}}
+        <div class="up-details-cell">
+            <label class="up-field-label" for="document_date">
+                Document date <span class="badge-ai d-none" id="badgeDate"><i class="bi bi-stars"></i>AI</span>
+            </label>
+            <input id="document_date" name="document_date" type="date" class="up-field-input" value="{{ old('document_date') }}">
+        </div>
+    </div>
+
+    <div class="up-status-bar">
+        <div class="up-status-left">
+            <i class="bi bi-lock-fill"></i>
+            <span id="accessStatusText">Access will be set to <strong>Only you</strong> when you upload.</span>
+        </div>
+        <div class="up-files-count" id="filesCountText">No files selected</div>
+    </div>
+</div>
+
+</form>
+</div>
+
+<template id="fileTileTemplate">
+    <div class="up-file-tile">
+        <span class="up-file-ico"><i class="bi bi-file-earmark-fill"></i></span>
+        <span class="up-file-name"></span>
+        <span class="up-file-size ms-auto"></span>
+        <button type="button" class="up-remove ms-2" title="Remove"><i class="bi bi-x-lg"></i></button>
+    </div>
+</template>
 
 <script>
 (function () {
-    var zone = document.getElementById('dropZone');
-    var input = document.getElementById('file');
-    var folderInput = document.getElementById('folderInput');
-    var idle = document.getElementById('zoneIdle');
-    var fileBox = document.getElementById('zoneFile');
-    var fileList = document.getElementById('fileList');
-    var fileTileTemplate = document.getElementById('fileTileTemplate');
-    var fileMeta = document.getElementById('fileMeta');
-    var progress = document.getElementById('upProgress');
-    var analyzing = document.getElementById('analyzingLine');
-    var suggestNote = document.getElementById('suggestNote');
-    var detailsHint = document.getElementById('detailsHint');
-    var submitBtn = document.getElementById('submitBtn');
+    var zone           = document.getElementById('dropZone');
+    var input          = document.getElementById('file');
+    var folderInput    = document.getElementById('folderInput');
+    var zoneIdle       = document.getElementById('zoneIdle');
+    var zoneFile       = document.getElementById('zoneFile');
+    var fileList       = document.getElementById('fileList');
+    var fileSummary    = document.getElementById('fileSummary');
+    var filesCountText = document.getElementById('filesCountText');
+    var analyzingLine  = document.getElementById('analyzingLine');
+    var progress       = document.getElementById('upProgress');
+    var submitBtn      = document.getElementById('submitBtn');
+    var detailsHintText = document.getElementById('detailsHintText');
 
-    var titleInput = document.getElementById('title');
-    var categorySel = document.getElementById('category_id');
-    var dateInput = document.getElementById('document_date');
+    var titleInput      = document.getElementById('title');
+    var categorySel     = document.getElementById('category_id');
+    var dateInput       = document.getElementById('document_date');
+    var accessInput     = document.getElementById('accessLevelInput');
+    var accessLabelText = document.getElementById('accessLabelText');
+    var accessTrigger   = document.getElementById('accessTrigger');
+    var accessDropdown  = document.getElementById('accessDropdown');
+    var accessStatusText = document.getElementById('accessStatusText');
 
-    var accessInput = document.getElementById('accessLevelInput');
-    var accessLabel = document.getElementById('accessLevelLabel');
-    var accessHint = document.getElementById('accessLevelHint');
-    var accessModal = document.getElementById('shareAccessModal');
-    var accessLabels = {
-        private: 'Only you',
-        link: 'Anyone with link',
-        all_employees: 'All employees'
-    };
-
-    var ICONS = {
-        pdf:  ['bi-file-earmark-pdf-fill',  '#dc3545', '#fdeaea'],
-        docx: ['bi-file-earmark-word-fill', '#0d6efd', '#e7f0ff'],
-        txt:  ['bi-file-earmark-text-fill', '#6c757d', '#f1f3f5'],
-        png:  ['bi-file-earmark-image-fill', '#00A868', '#e6f3ea'],
-        jpg:  ['bi-file-earmark-image-fill', '#00A868', '#e6f3ea'],
-        jpeg: ['bi-file-earmark-image-fill', '#00A868', '#e6f3ea']
-    };
-    var MAX_BYTES = {{ $maxKb * 1024 }};
     var suggestUrl = @json(route('documents.suggest'));
     var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    var abortController = null;
-    var seq = 0;
-
-    // Track manual edits so re-analysis never stomps user input.
+    var MAX_BYTES = {{ $maxKb * 1024 }};
+    var abortCtrl = null, seq = 0;
     var touched = { title: false, category: false, date: false };
-    [['input', titleInput, 'title'], ['change', categorySel, 'category'], ['change', dateInput, 'date']].forEach(function (t) {
-        t[1].addEventListener(t[0], function () { touched[t[2]] = true; });
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    function ext(name) { var p = name.split('.'); return p.length > 1 ? p.pop().toLowerCase() : ''; }
+    function humanSize(b) {
+        return b >= 1073741824 ? (b/1073741824).toFixed(1)+' GB'
+             : b >= 1048576    ? (b/1048576).toFixed(1)+' MB'
+             :                   (b/1024).toFixed(1)+' KB';
+    }
+    var EXT_ICONS = {
+        pdf:  ['bi-file-earmark-pdf-fill',  '#dc3545','#fdeaea'],
+        docx: ['bi-file-earmark-word-fill', '#0d6efd','#e7f0ff'],
+        doc:  ['bi-file-earmark-word-fill', '#0d6efd','#e7f0ff'],
+        txt:  ['bi-file-earmark-text-fill', '#6c757d','#f1f3f5'],
+        png:  ['bi-file-earmark-image-fill','#00A868','#e6f3ea'],
+        jpg:  ['bi-file-earmark-image-fill','#00A868','#e6f3ea'],
+        jpeg: ['bi-file-earmark-image-fill','#00A868','#e6f3ea'],
+    };
+
+    // Touch tracking
+    titleInput.addEventListener('input',   function(){ touched.title    = true; });
+    categorySel.addEventListener('change', function(){ touched.category = true; });
+    dateInput.addEventListener('change',   function(){ touched.date     = true; });
+
+    // ── Access dropdown ───────────────────────────────────────────────────
+    accessTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var isOpen = accessDropdown.classList.toggle('open');
+        accessTrigger.setAttribute('aria-expanded', isOpen);
+    });
+    document.addEventListener('click', function() {
+        accessDropdown.classList.remove('open');
+    });
+    accessDropdown.addEventListener('click', function(e){ e.stopPropagation(); });
+    accessDropdown.querySelectorAll('.up-access-opt').forEach(function(opt) {
+        opt.addEventListener('click', function() {
+            var val   = opt.dataset.value;
+            var label = opt.dataset.label;
+            accessInput.value = val;
+            accessLabelText.textContent = label;
+            accessStatusText.innerHTML  = 'Access will be set to <strong>' + label + '</strong> when you upload.';
+            accessDropdown.querySelectorAll('.up-access-opt').forEach(function(o) {
+                o.classList.toggle('selected', o === opt);
+                var chk = o.querySelector('.up-access-chk');
+                if (chk) chk.classList.toggle('invisible', o !== opt);
+            });
+            accessDropdown.classList.remove('open');
+        });
     });
 
-    function ext(name) { var p = name.split('.'); return p.length > 1 ? p.pop().toLowerCase() : ''; }
-    function displayName(name) {
-        var dot = name.lastIndexOf('.');
-        var originalBase = dot > 0 ? name.slice(0, dot) : name;
-        var base = originalBase;
-        var suffix = dot > 0 ? name.slice(dot) : '';
-        while (/\s*\(\d+\)\s*$/.test(base)) {
-            base = base.replace(/\s*\(\d+\)\s*$/, '');
-        }
-        return (base !== '' ? base : originalBase) + suffix;
-    }
-    function humanSize(bytes) {
-        if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(1) + ' GB';
-        return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : (bytes / 1024).toFixed(1) + ' KB';
-    }
-
-    function setBadges(on) {
-        ['badgeTitle', 'badgeCategory', 'badgeDate'].forEach(function (id) {
-            document.getElementById(id).classList.toggle('d-none', !on);
-        });
-        ['cardTitle', 'cardCategory', 'cardDate'].forEach(function (id) {
-            document.getElementById(id).classList.toggle('suggested', on);
-        });
-    }
-
-    function clearBadges() {
-        setBadges(false);
-        touched = { title: false, category: false, date: false };
-    }
-
+    // ── File rendering ────────────────────────────────────────────────────
     function renderFiles(files) {
-        fileList.textContent = '';
-        files.forEach(function (file, index) {
-            var tile = fileTileTemplate.content.firstElementChild.cloneNode(true);
-            var e = ext(file.name);
-            var ic = ICONS[e] || ['bi-file-earmark-fill', '#00A868', '#e6f3ea'];
-            var icon = tile.querySelector('.up-file-icon');
-            icon.className = 'up-file-icon bi ' + ic[0];
-            icon.style.color = ic[1];
-            icon.style.background = ic[2];
-            var shownName = displayName(file.name);
-            tile.querySelector('.up-file-name').textContent = shownName;
-            var extBadge = tile.querySelector('.up-file-ext');
-            extBadge.textContent = e.toUpperCase() || 'FILE';
-            extBadge.style.color = ic[1];
-            extBadge.style.background = ic[2];
+        fileList.innerHTML = '';
+        var tmpl = document.getElementById('fileTileTemplate');
+        files.forEach(function(file, idx) {
+            var tile = tmpl.content.firstElementChild.cloneNode(true);
+            var e  = ext(file.name);
+            var ic = EXT_ICONS[e] || ['bi-file-earmark-fill','#00A868','#e6f3ea'];
+            var ico = tile.querySelector('.up-file-ico');
+            ico.innerHTML = '<i class="bi ' + ic[0] + '"></i>';
+            ico.style.color = ic[1]; ico.style.background = ic[2];
+            tile.querySelector('.up-file-name').textContent = file.name;
             tile.querySelector('.up-file-size').textContent = humanSize(file.size);
-            var remove = tile.querySelector('.up-remove');
-            remove.setAttribute('data-index', String(index));
-            remove.setAttribute('aria-label', 'Remove ' + shownName);
-            remove.title = 'Remove ' + shownName;
-            remove.addEventListener('click', function (e2) {
-                e2.stopPropagation();
-                removeFileAt(index);
+            tile.querySelector('.up-remove').addEventListener('click', function(e2){
+                e2.stopPropagation(); removeAt(idx);
             });
             fileList.appendChild(tile);
         });
-
-        var total = files.reduce(function (sum, file) { return sum + file.size; }, 0);
-        fileMeta.textContent = files.length === 1
-            ? humanSize(total) + ' · ' + (ext(files[0].name).toUpperCase() || 'FILE')
-            : files.length + ' files · ' + humanSize(total) + ' total';
-        idle.classList.add('d-none');
-        fileBox.classList.remove('d-none');
+        var total = files.reduce(function(s,f){ return s+f.size; }, 0);
+        fileSummary.textContent = files.length === 1
+            ? humanSize(total)+' · '+(ext(files[0].name).toUpperCase()||'FILE')
+            : files.length+' files · '+humanSize(total);
+        filesCountText.textContent = files.length+' file'+(files.length!==1?'s':'')+' selected';
+        zoneIdle.classList.add('d-none');
+        zoneFile.classList.remove('d-none');
         zone.classList.add('filled');
         submitBtn.disabled = false;
     }
 
-    function removeFileAt(index) {
-        var files = Array.prototype.slice.call(input.files);
-        files.splice(index, 1);
+    function removeAt(idx) {
+        var files = Array.from(input.files);
+        files.splice(idx, 1);
         var dt = new DataTransfer();
-        files.forEach(function (file) { dt.items.add(file); });
+        files.forEach(function(f){ dt.items.add(f); });
         input.files = dt.files;
         input.dispatchEvent(new Event('change'));
     }
 
     function resetZone() {
         seq++;
-        if (abortController) { abortController.abort(); abortController = null; }
-        input.value = '';
-        document.getElementById('fileLastModified').value = '';
-        fileList.textContent = '';
-        fileMeta.textContent = '';
-        idle.classList.remove('d-none');
-        fileBox.classList.add('d-none');
+        if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+        input.value = ''; document.getElementById('fileLastModified').value = '';
+        fileList.innerHTML = ''; fileSummary.textContent = '';
+        filesCountText.textContent = 'No files selected';
+        zoneIdle.classList.remove('d-none');
+        zoneFile.classList.add('d-none');
         zone.classList.remove('filled');
-        analyzing.classList.add('d-none');
+        analyzingLine.classList.remove('on');
         progress.classList.remove('on');
-        suggestNote.textContent = '';
-        detailsHint.textContent = 'Pick a file first and P-ARCHIVE will fill these in for you.';
-        setBadges(false);
+        detailsHintText.textContent = 'Pick a file first and P-ARCHIVE will fill these in for you.';
+        document.querySelectorAll('.badge-ai').forEach(function(b){ b.classList.add('d-none'); });
         submitBtn.disabled = true;
+        touched = { title: false, category: false, date: false };
     }
 
+    // ── AI suggest ────────────────────────────────────────────────────────
     function applySuggestions(data) {
         var filled = [];
-        if (data.title && !touched.title && !titleInput.value.trim()) { titleInput.value = data.title; filled.push('title'); }
+        if (data.title && !touched.title && !titleInput.value.trim()) {
+            titleInput.value = data.title; filled.push('title');
+            document.getElementById('badgeTitle').classList.remove('d-none');
+        }
         if (data.category_id && !touched.category && !categorySel.value) {
-            categorySel.value = String(data.category_id);
-            categorySel.classList.add('p3-chosen');
-            filled.push('category');
+            categorySel.value = String(data.category_id); filled.push('category');
+            document.getElementById('badgeCategory').classList.remove('d-none');
         }
-        if (data.document_date && !touched.date && !dateInput.value) { dateInput.value = data.document_date; filled.push('date'); }
-
-        if (filled.length) {
-            setBadges(true);
-            detailsHint.innerHTML = '<span class="up-hint d-inline-block"><i class="bi bi-stars me-1" style="color:#00A868"></i>Suggested from the document — click any field to edit.</span>';
-        } else {
-            detailsHint.textContent = 'No suggestions (or you already edited a field). You can still fill these in manually.';
+        if (data.document_date && !touched.date && !dateInput.value) {
+            dateInput.value = data.document_date; filled.push('date');
+            document.getElementById('badgeDate').classList.remove('d-none');
         }
-        suggestNote.textContent = data.text_found
-            ? 'Details read from the file contents.'
-            : 'Contents could not be read — fill in details manually if you like.';
+        detailsHintText.textContent = filled.length
+            ? 'Suggested from the document — click any field to edit.'
+            : 'No suggestions found — fill in details manually if you like.';
     }
 
     function analyze(file) {
-        if (file.size > MAX_BYTES) {
-            suggestNote.innerHTML = '<span class="up-note error">File is larger than ' + humanSize(MAX_BYTES) + ' and will be rejected.</span>';
-            return;
-        }
-        if (abortController) abortController.abort();
-        abortController = new AbortController();
-        var signal = abortController.signal;
+        if (file.size > MAX_BYTES) return;
+        if (abortCtrl) abortCtrl.abort();
+        abortCtrl = new AbortController();
         var mySeq = ++seq;
         var fd = new FormData();
         fd.append('file', file);
         if (file.lastModified) fd.append('file_last_modified', String(file.lastModified));
 
-        analyzing.classList.remove('d-none');
+        analyzingLine.classList.add('on');
         progress.classList.add('on');
-        detailsHint.textContent = 'Reading document and suggesting details…';
+        detailsHintText.textContent = 'Reading document and suggesting details…';
 
-        fetch(suggestUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: fd, signal: signal })
-            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-            .then(function (res) {
-                if (mySeq !== seq) return;
-                if (res.ok) { applySuggestions(res.body); }
-                else {
-                    var msg = (res.body && res.body.message) || 'Could not analyze this file.';
-                    if (res.body && res.body.errors && res.body.errors.file) msg = res.body.errors.file[0];
-                    suggestNote.innerHTML = '<span class="up-note error">' + msg + '</span>';
-                    detailsHint.textContent = 'Fill in the details manually (optional).';
-                }
-            })
-            .catch(function () {
-                if (mySeq !== seq) return;
-                suggestNote.innerHTML = '<span class="up-note">Could not reach the server for suggestions — you can still upload.</span>';
-                detailsHint.textContent = 'Fill in the details manually (optional).';
-            })
-            .then(function () {
-                if (mySeq !== seq) return;
-                analyzing.classList.add('d-none');
-                progress.classList.remove('on');
-                abortController = null;
-            });
+        fetch(suggestUrl, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+            body: fd, signal: abortCtrl.signal
+        })
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,body:j}; }); })
+        .then(function(res) {
+            if (mySeq !== seq) return;
+            if (res.ok) applySuggestions(res.body);
+            else detailsHintText.textContent = 'Could not analyze this file. Fill in details manually.';
+        })
+        .catch(function(){})
+        .finally(function() {
+            if (mySeq !== seq) return;
+            analyzingLine.classList.remove('on');
+            progress.classList.remove('on');
+            abortCtrl = null;
+        });
     }
 
     function syncFiles() {
-        var files = Array.prototype.slice.call(input.files);
+        var files = Array.from(input.files);
         if (!files.length) { resetZone(); return; }
-
-        seq++;
-        if (abortController) { abortController.abort(); abortController = null; }
         renderFiles(files);
-        clearBadges();
-        suggestNote.textContent = '';
-        analyzing.classList.add('d-none');
-        progress.classList.remove('on');
-
-        var firstFile = input.files[0];
-        var single = files.length === 1;
-        document.getElementById('fileLastModified').value = single && firstFile.lastModified ? String(firstFile.lastModified) : '';
-
-        if (single) {
-            analyze(firstFile);
-        } else {
-            detailsHint.textContent = 'Multiple files selected — each keeps its own filename; category and access apply to all.';
-        }
+        document.querySelectorAll('.badge-ai').forEach(function(b){ b.classList.add('d-none'); });
+        document.getElementById('fileLastModified').value = files.length===1&&files[0].lastModified ? String(files[0].lastModified) : '';
+        if (files.length === 1) analyze(files[0]);
+        else detailsHintText.textContent = 'Multiple files selected — category and access apply to all.';
     }
 
-    zone.addEventListener('click', function (e) {
-        if (e.target.closest && e.target.closest('.up-remove')) return;
+    // ── Zone interactions ─────────────────────────────────────────────────
+    zone.addEventListener('click', function(e) {
+        if (e.target.closest('.up-remove') || zone.classList.contains('filled')) return;
         input.click();
     });
-    zone.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    zone.addEventListener('keydown', function(e) {
+        if ((e.key==='Enter'||e.key===' ')&&!zone.classList.contains('filled')){ e.preventDefault(); input.click(); }
+    });
+    ['dragenter','dragover'].forEach(function(ev){
+        zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.add('dragging'); });
+    });
+    ['dragleave','drop'].forEach(function(ev){
+        zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.remove('dragging'); });
+    });
+    zone.addEventListener('drop', function(e) {
+        if (!e.dataTransfer.files.length) return;
+        var dt = new DataTransfer();
+        Array.from(input.files).forEach(function(f){ dt.items.add(f); });
+        Array.from(e.dataTransfer.files).forEach(function(f){ dt.items.add(f); });
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change'));
     });
     input.addEventListener('change', syncFiles);
     if (folderInput) {
-        folderInput.addEventListener('change', function () {
+        folderInput.addEventListener('change', function() {
             if (!folderInput.files.length) return;
             var dt = new DataTransfer();
-            Array.prototype.slice.call(folderInput.files).forEach(function (f) { dt.items.add(f); });
+            Array.from(folderInput.files).forEach(function(f){ dt.items.add(f); });
             input.files = dt.files;
             folderInput.value = '';
             input.dispatchEvent(new Event('change'));
         });
     }
 
-    ['dragenter', 'dragover'].forEach(function (ev) {
-        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('dragging'); });
-    });
-    ['dragleave', 'drop'].forEach(function (ev) {
-        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove('dragging'); });
-    });
-    zone.addEventListener('drop', function (e) {
-        if (!e.dataTransfer.files.length) return;
-        var dt = new DataTransfer();
-        Array.prototype.slice.call(input.files).forEach(function (f) { dt.items.add(f); });
-        Array.prototype.slice.call(e.dataTransfer.files).forEach(function (f) { dt.items.add(f); });
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change'));
-    });
-
-    function currentAccessChoice() {
-        var checked = accessModal.querySelector('input[name="access_level_choice"]:checked');
-        return checked ? checked.value : 'private';
-    }
-
-    function syncAccessView(value) {
-        accessInput.value = value;
-        accessLabel.textContent = accessLabels[value] || accessLabels.private;
-        accessHint.textContent = accessLabels[value] || accessLabels.private;
-    }
-
-    if (accessModal) {
-        accessModal.addEventListener('show.bs.modal', function () {
-            accessModal.querySelectorAll('input[name="access_level_choice"]').forEach(function (radio) {
-                radio.checked = radio.value === accessInput.value;
-            });
-        });
-        document.getElementById('applyShareAccess').addEventListener('click', function () {
-            syncAccessView(currentAccessChoice());
-            var modalInstance = bootstrap.Modal.getInstance(accessModal);
-            if (modalInstance) modalInstance.hide();
-        });
-    }
-
-    var form = document.getElementById('uploadForm');
-    if (form) form.addEventListener('submit', function (e) {
-        if (!input.files.length && !(folderInput && folderInput.files.length)) { e.preventDefault(); return; }
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        if (!input.files.length) { e.preventDefault(); return; }
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Uploading…';
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" style="width:.8rem;height:.8rem"></span>Uploading\u2026';
     });
 })();
 </script>

@@ -129,6 +129,17 @@ class ChatController extends Controller
     {
         $conversation->messages()->create(['role' => 'user', 'content' => $question]);
 
+        // Build conversation history to give the AI memory of the thread.
+        // Fetch the last 10 messages (excluding the one just saved) so the AI
+        // can answer follow-up questions coherently.
+        $history = $conversation->messages()
+            ->whereIn('role', ['user', 'assistant'])
+            ->orderBy('id')
+            ->limit(10)
+            ->get(['role', 'content'])
+            ->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])
+            ->toArray();
+
         // Follow-up memory: short follow-ups ("what about the second one?",
         // "and the dates?") inherit terms from the previous question so
         // retrieval stays in context. The answer still cites fresh evidence.
@@ -136,7 +147,7 @@ class ChatController extends Controller
 
         $answer = $comparisonDocument !== null
             ? $this->generateComparisonAnswer(auth()->user(), $searchQuestion, $document, $comparisonDocument, $question)
-            : $this->generateAnswer(auth()->user(), $searchQuestion, $document, $question, allowEdit: $document !== null);
+            : $this->generateAnswer(auth()->user(), $searchQuestion, $document, $question, allowEdit: $document !== null, history: $history);
 
         // If the AI produced an edit plan (a "change X to Y" instruction on a
         // document-scoped chat), apply the replacement to the document content
@@ -235,10 +246,10 @@ class ChatController extends Controller
         string $searchQuestion,
         ?Document $document,
         string $question,
-        bool $allowEdit = false
+        bool $allowEdit = false,
+        array $history = []
     ): array {
-        // Small talk carries no factual claims about documents, so it is
-        // answered directly without touching the document index.
+        // Greetings and identity questions are answered directly.
         if ($reply = $this->smallTalk($question)) {
             return ['content' => $reply, 'chunks' => [], 'edit' => null];
         }
@@ -275,6 +286,19 @@ class ChatController extends Controller
             : $retrieval->retrieve($user, $searchQuestion);
 
         if ($result['status'] !== DocumentRetrievalService::STATUS_OK) {
+            // No document match — if AI is available, still answer the question
+            // from general knowledge (useful for greetings, general queries, etc.)
+            // unless the user specifically scoped to a document.
+            if ($document === null && $result['status'] === DocumentRetrievalService::STATUS_NO_MATCH) {
+                $ai = app(AiProvider::class);
+                if ($ai->available()) {
+                    $generated = $ai->answer($question, [], $history);
+                    if ($generated !== null && ! $this->isBareRefusal($generated)) {
+                        return ['content' => $generated, 'chunks' => [], 'edit' => null];
+                    }
+                }
+            }
+
             $message = $result['status'] === DocumentRetrievalService::STATUS_NO_MATCH
                 && $this->hasPendingTitleMatch($user, $question, $document?->id)
                 ? 'This document is still being processed and is not available for searching yet. Please try again after processing is complete.'
@@ -290,7 +314,7 @@ class ChatController extends Controller
             'excerpt' => $h['excerpt'],
         ], $result['chunks']);
 
-        $generated = $ai->available() ? $ai->answer($question, $passages) : null;
+        $generated = $ai->available() ? $ai->answer($question, $passages, $history) : null;
 
         if ($generated !== null && ! $this->isBareRefusal($generated)) {
             $content = $generated;
@@ -507,9 +531,10 @@ class ChatController extends Controller
         User $user,
         Document $document,
         string $question,
-        bool $allowEdit = false
+        bool $allowEdit = false,
+        array $history = []
     ): array {
-        return $this->generateAnswer($user, $question, $document, $question, $allowEdit);
+        return $this->generateAnswer($user, $question, $document, $question, $allowEdit, $history);
     }
 
     private function smallTalk(string $question): ?string
@@ -517,23 +542,19 @@ class ChatController extends Controller
         $q = mb_strtolower(trim($question));
 
         if (preg_match('/^(hi|hello|hey|good\s?(morning|afternoon|evening)|kumusta|magandang\s?\w*)\b/', $q)) {
-            return "Hello! I'm Lightning, PANELCO III's document assistant. Ask me about your uploaded documents — for example, \"Summarize the weekly report\" — and I'll answer with clickable citations.";
+            return "Hello! I'm Lightning, PANELCO III's document assistant. Ask me anything — about your uploaded documents, or any general question you have.";
         }
 
         if (preg_match('/who are you|what are you|your name|about yourself/', $q)) {
-            return "I'm Lightning, the SmartDocs AI assistant. I read the documents you are authorized to access and answer strictly from them, with sources attached to every factual claim. I can't answer from general knowledge.";
+            return "I'm Lightning, the SmartDocs AI assistant. I can answer questions about your uploaded documents with cited sources, and I can also help with general questions, summaries, translations, and more.";
         }
 
         if (preg_match('/thank|thanks|salamat/', $q)) {
-            return "You're welcome! Anything else you'd like to find in your documents?";
+            return "You're welcome! Anything else I can help with?";
         }
 
         if (preg_match('/\bhelp\b|what can you do|how do (i|you) (use|work)/', $q)) {
-            return "I can:\n\n- Find and summarize relevant documents with citations\n- Extract action items, owners, and deadlines when stated\n- Compare findings across documents\n- Translate supported content into English or Filipino\n- Correct grammar while preserving the original meaning\n\nIf the documents don't support an answer, I'll tell you plainly instead of guessing.";
-        }
-
-        if (app(DocumentRetrievalService::class)->terms($question) === []) {
-            return "Could you be more specific? Tell me what to look for — for example, \"Summarize the weekly report\" or \"Find documents mentioning a transformer\".";
+            return "Here's what I can do:\n\n- **Answer questions** about your uploaded documents with clickable citations\n- **Summarize** documents with key highlights\n- **Extract action items**, owners, and deadlines\n- **Compare** two documents side by side\n- **Translate** content into English or Filipino\n- **Correct grammar** while preserving original meaning\n- **Answer general questions** when you don't need a specific document\n\nJust type your question and I'll get right to it.";
         }
 
         return null;

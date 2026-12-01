@@ -5,44 +5,60 @@
 @section('full-screen-col', 'col-12')
 
 @section('content')
-@unless($readOnly)
-<a href="{{ route('documents.preview', $document) }}"
-   class="p3-editor-back"
-   title="Back to preview"
-   aria-label="Back to preview"><span class="p3-editor-back-inner"><i class="bi bi-arrow-left"></i><span>Back</span></span></a>
-<style>
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner {
-        position:fixed;
-        top:2.25rem;
-        left:.75rem !important;
-        right:auto !important;
-        z-index:2147483000;
-        display:inline-flex;
-        align-items:center;
-        gap:.4rem;
-        padding:.55rem .9rem;
-        border:1px solid #00A868;
-        border-radius:.65rem;
-        background:#00A868;
-        color:#fff;
-        font-size:.82rem;
-        font-weight:700;
-        text-decoration:none;
-        white-space:nowrap;
-        box-shadow:0 .35rem 1rem rgba(0,80,40,.28);
-    }
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover > span.p3-editor-back-inner { background:#00743F; border-color:#00743F; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner { background:#00A868; border-color:#00A868; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover > span.p3-editor-back-inner { background:#00743F; border-color:#00743F; }
-    @media (max-width:575.98px) { body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner > span { display:none; } }
-</style>
-@endunless
 
-<div style="display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#f5f5f5">
-    <div style="flex:1 1 auto;min-height:0;width:100%">
-        <div id="onlyofficeEditor"></div>
+<div style="position:relative;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#f5f5f5">
+    <div style="flex:1 1 auto;min-height:0;width:100%;position:relative">
+        <div id="onlyofficeEditor" style="width:100%;height:100%"></div>
+
+        @unless($readOnly ?? false)
+        {{--
+            Back button positioned in the grey canvas gutter, left of the white
+            document page. OnlyOffice toolbar+ribbon is ~110px tall. The left
+            icon strip (page thumbnails etc.) is ~26px wide. We place the button
+            at left:30px so it sits just past the icon strip, vertically centred
+            in the canvas area below the toolbar.
+
+            calc(110px + (100vh - 110px) / 2)  ≈  vertical centre of the canvas.
+        --}}
+        <a href="{{ route('documents.preview', $document) }}"
+           id="p3BackBtn"
+           title="Back to preview"
+           aria-label="Back to preview">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back</span>
+        </a>
+        @endunless
     </div>
 </div>
+
+<style>
+    #p3BackBtn {
+        position: absolute;
+        top: 5px;
+        right: 60px;
+        left: auto;
+        transform: none;
+        z-index: 9999;
+
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
+        padding: .25rem .5rem;
+        background: #00A868;
+        color: #fff !important;
+        border-radius: .4rem;
+        font-size: .7rem;
+        font-weight: 600;
+        text-decoration: none !important;
+        white-space: nowrap;
+        box-shadow: 0 1px 4px rgba(0,80,40,.3);
+        transition: background .15s;
+    }
+    #p3BackBtn:hover { background: #00743F; }
+    #p3BackBtn i { font-size: .85rem; }
+    [data-theme="dark"] #p3BackBtn { background: #00A868; }
+    [data-theme="dark"] #p3BackBtn:hover { background: #00743F; }
+</style>
 
 <script src="{{ $editorScript }}"></script>
 <script>
@@ -57,4 +73,5 @@
     new DocsAPI.DocEditor('onlyofficeEditor', config);
 })();
 </script>
+
 @endsection

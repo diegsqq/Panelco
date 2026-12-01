@@ -28,7 +28,7 @@ class NullAiProvider implements AiProvider
         return null;
     }
 
-    public function answer(string $question, array $passages): ?string
+    public function answer(string $question, array $passages, array $history = []): ?string
     {
         return null;
     }

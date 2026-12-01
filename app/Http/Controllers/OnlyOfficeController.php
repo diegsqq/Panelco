@@ -110,6 +110,12 @@ class OnlyOfficeController extends Controller
                     'autosave' => ! $readOnly,
                     'hideRightMenu' => false,
                     'uiTheme' => ($user->theme ?? 'light') === 'dark' ? 'theme-night' : 'theme-white',
+                    'logo' => [
+                        'image' => '',
+                        'imageDark' => '',
+                        'imageEmbedded' => '',
+                        'url' => '',
+                    ],
                 ],
             ],
         ];
