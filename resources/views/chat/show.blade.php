@@ -184,11 +184,6 @@
         <div class="lg-thread-header">
             <a href="{{ route('chat.index') }}" class="lg-back"><i class="bi bi-arrow-left"></i></a>
             <div class="lg-thread-title">{{ $conversation->title }}</div>
-            <form method="POST" action="{{ route('chat.destroy', $conversation) }}" class="ms-auto" id="deleteConvForm">
-                @csrf @method('DELETE')
-                <button type="button" class="lg-back" title="Delete conversation" onclick="if(confirm('Delete this conversation?')) document.getElementById('deleteConvForm').submit()">
-                </button>
-            </form>
         </div>
 
         {{-- Messages --}}
