@@ -6,19 +6,6 @@
 
 @section('content')
 <div class="p3-preview-shell d-flex flex-column h-100">
-    <div class="p3-preview-bar d-flex align-items-center gap-2 px-3 py-2 flex-wrap">
-        <a href="{{ route('documents.library') }}" class="btn btn-sm btn-outline-success">
-            <i class="bi bi-arrow-left me-1"></i>Back to library
-        </a>
-        <div class="min-w-0 flex-grow-1">
-            <div class="fw-bold text-truncate" style="color:#00743F">{{ $document->display_title }}</div>
-            <div class="small text-muted text-truncate">{{ $document->original_filename }}</div>
-        </div>
-        <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-success">
-            <i class="bi bi-download me-1"></i>Download
-        </a>
-    </div>
-
     <div class="p3-preview-stage flex-grow-1 position-relative">
         @if($previewError !== null)
             <div class="d-flex align-items-center justify-content-center h-100 p-4">
@@ -49,7 +36,6 @@
 
 <style>
     .p3-preview-shell { background:#f5f8f6; }
-    .p3-preview-bar { background:#fff; border-bottom:1px solid #d5e8db; flex:0 0 auto; }
     .p3-preview-stage { min-height:0; background:#eef2ef; }
     .p3-preview-frame { width:100%; height:100%; border:0; display:block; background:#fff; }
     .p3-preview-text {
@@ -66,7 +52,6 @@
     }
     @media (prefers-color-scheme: dark) {
         .p3-preview-shell { background:#111714; }
-        .p3-preview-bar { background:#18211c; border-color:#274033; }
         .p3-preview-stage { background:#0d120f; }
         .p3-preview-text { background:#18211c; border-color:#274033; color:#e8f3ec; }
     }
