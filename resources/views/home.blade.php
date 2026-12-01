@@ -24,6 +24,15 @@
     .wd-btn-ghost:hover { background: #f0f9f3; border-color: #00A868; color: #00743F; }
     .hp-cta { display: inline-flex; align-items: center; gap: .4rem; background: #00A868; color: #fff; border: none; border-radius: .7rem; padding: .55rem 1.05rem; font-size: .84rem; font-weight: 700; text-decoration: none; transition: background-color .15s ease; white-space: nowrap; }
     .hp-cta:hover { background: #00743F; color: #fff; }
+    /* Body-base anchors: primary accent color, dark-mode aware */
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > div > a {
+        color: #00A868;
+        text-decoration: none;
+        font-weight: 700;
+    }
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > div > a:hover {
+        color: #00743F;
+    }
 
     /* ── Welcome ── */
     .wd-welcome { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
