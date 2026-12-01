@@ -9,14 +9,13 @@
 <a href="{{ route('documents.preview', $document) }}"
    class="p3-editor-back"
    title="Back to preview"
-   aria-label="Back to preview">
-    <i class="bi bi-arrow-left"></i><span>Back</span>
-</a>
+   aria-label="Back to preview"><span class="p3-editor-back-inner"><i class="bi bi-arrow-left"></i><span>Back</span></span></a>
 <style>
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back {
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner {
         position:fixed;
         top:2.25rem;
-        left:.75rem;
+        left:.75rem !important;
+        right:auto !important;
         z-index:2147483000;
         display:inline-flex;
         align-items:center;
@@ -32,10 +31,10 @@
         white-space:nowrap;
         box-shadow:0 .35rem 1rem rgba(0,80,40,.28);
     }
-    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back { background:#00A868; border-color:#00A868; color:#fff; }
-    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover { background:#00743F; border-color:#00743F; }
-    @media (max-width:575.98px) { body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back span { display:none; } }
+    body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover > span.p3-editor-back-inner { background:#00743F; border-color:#00743F; color:#fff; }
+    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner { background:#00A868; border-color:#00A868; color:#fff; }
+    [data-theme="dark"] body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back:hover > span.p3-editor-back-inner { background:#00743F; border-color:#00743F; }
+    @media (max-width:575.98px) { body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > a.p3-editor-back > span.p3-editor-back-inner > span { display:none; } }
 </style>
 @endunless
 

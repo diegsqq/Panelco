@@ -121,7 +121,7 @@ class OnlyOfficeIntegrationTest extends TestCase
             ->assertSee('DocsAPI.DocEditor', false)
             ->assertSee('Back to preview', false)
             ->assertSee(route('documents.preview', $document), false)
-            ->assertSee('col-12 > a.p3-editor-back', false)
+            ->assertSee('col-12 > a.p3-editor-back > span.p3-editor-back-inner', false)
             ->assertDontSee('col-12 > div > a.p3-editor-back', false)
             ->assertDontSee('/content/word', false);
     }
