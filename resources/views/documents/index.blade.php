@@ -103,8 +103,6 @@
     .lib-file-icon { font-size: 1.05rem; }
     .lib-avatar { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; border-radius: 50%; background: #e6f3ea; color: #00743F; font-size: .58rem; font-weight: 700; }
     [data-theme="dark"] .lib-avatar { background: #1d2b24; color: #7fe0ac; }
-    .lib-cat-badge { display: inline-block; padding: .18rem .55rem; border-radius: 2rem; font-size: .68rem; font-weight: 600; background: #e6f3ea; color: #00743F; border: 1px solid #d5e8db; white-space: nowrap; }
-    [data-theme="dark"] .lib-cat-badge { background: #1d2b24; color: #7fe0ac; border-color: #2c3d34; }
     .lib-ver { font-size: .68rem; color: #5a9e7a; background: #e6f3ea; border-radius: .3rem; padding: .08rem .35rem; }
     [data-theme="dark"] .lib-ver { background: #1d2b24; color: #8fa59a; }
 
@@ -457,9 +455,6 @@
                     <div class="lib-detail-doc-title" id="libDetailDocTitle">—</div>
                     <div class="lib-detail-doc-sub" id="libDetailDocSub">—</div>
                 </div>
-                <div class="d-flex gap-2 align-items-center flex-wrap">
-                    <span class="lib-cat-badge" id="libDetailStatus">—</span>
-                </div>
                 <a href="#" class="lib-detail-open-btn" id="libDetailOpenBtn">
                     <i class="bi bi-box-arrow-up-right me-1"></i> Open preview
                 </a>
@@ -543,7 +538,6 @@
         var d = row.dataset;
         document.getElementById('libDetailDocTitle').textContent  = d.title    || '—';
         document.getElementById('libDetailDocSub').textContent    = d.sub      || '—';
-        document.getElementById('libDetailStatus').textContent    = d.status   || '—';
         document.getElementById('libDetailDept').textContent      = d.dept     || '—';
         document.getElementById('libDetailCat').textContent       = d.cat      || '—';
         document.getElementById('libDetailOwner').textContent     = d.uploader || '—';
