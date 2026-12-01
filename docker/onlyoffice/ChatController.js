@@ -106,25 +106,53 @@ define([
             }));
         },
 
+        // ── Reload the live document after a server-side edit ─────────────
+        // The backend saves the change and returns reload:true.  We ask the
+        // OnlyOffice API to re-fetch the file so the editor shows the new
+        // content without the user having to close and reopen the tab.
+        _reloadDocument: function() {
+            try {
+                var api = this.api;
+                // asc_refreshFile is the official "reload from server" API.
+                if (api && typeof api.asc_refreshFile === 'function') {
+                    api.asc_refreshFile();
+                    return;
+                }
+            } catch (e) {}
+            // Ultimate fallback: reload the whole browser page.
+            try { window.location.reload(); } catch (e) {}
+        },
+
+        // ── Best-effort live find-and-replace (kept as secondary path) ────
+        // Used only when the backend did not confirm a server-side save.
         _applyAiEdit: function(edit) {
             try {
                 var settings = this._aiSettings() || {};
                 if (settings.canEdit === false) return false;
-                var editor = window.editor;
-                if (!editor || typeof editor.pluginMethod_SearchAndReplace !== 'function') return false;
-
-                var search = String(edit.searchString || '');
+                var api = this.api;
+                if (!api) return false;
+                var search  = String(edit.searchString  || '');
+                var replace = String(edit.replaceString || '');
                 if (!search) return false;
 
-                // The server matched this phrase against the saved document.
-                // Do not pre-search here: OnlyOffice's search cursor would
-                // then be past the match when SearchAndReplace runs.
-                editor.pluginMethod_SearchAndReplace({
-                    searchString : search,
-                    replaceString: String(edit.replaceString || ''),
-                    matchCase    : edit.matchCase !== false
-                });
-                return true;
+                if (typeof api.pluginMethod_SearchAndReplace === 'function') {
+                    api.pluginMethod_SearchAndReplace({
+                        searchString : search,
+                        replaceString: replace,
+                        matchCase    : edit.matchCase !== false
+                    });
+                    return true;
+                }
+                if (typeof api.asc_SearchReplace === 'function') {
+                    api.asc_SearchReplace({
+                        searchString : search,
+                        replaceString: replace,
+                        matchCase    : edit.matchCase !== false,
+                        replaceAll   : true
+                    });
+                    return true;
+                }
+                return false;
             } catch (e) {
                 if (window.console && console.error) console.error('P-ARCHIVE AI edit failed', e);
                 return false;
@@ -146,28 +174,36 @@ define([
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
                 body: body.toString()
             })
-                .then(function(response) { return response.json(); })
-                .then(function(data) {
-                    if (!data || !data.answer) return;
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (!data || !data.answer) return;
 
-                    var answer = data.answer;
-                    if (data.edit) {
-                        if (!me._applyAiEdit(data.edit)) {
-                            answer += '<p class="mb-2">I could not apply that change in the open editor. Check that the exact text is still in the document and that editing is enabled.</p>';
-                        }
+                var answer = data.answer;
+
+                if (data.reload) {
+                    // Backend applied the edit server-side — reload the document
+                    // so the change is immediately visible in the editor.
+                    me._reloadDocument();
+                } else if (data.edit) {
+                    // No server-side save confirmed; try a live in-editor replace.
+                    if (!me._applyAiEdit(data.edit)) {
+                        answer += '<p style="color:#856404;font-size:.85em;margin:.5em 0 0">'
+                            + 'The document was updated on the server. Close and reopen it to see the change.'
+                            + '</p>';
                     }
+                }
 
-                    var msgStore = me.getApplication().getCollection('Common.Collections.ChatMessages');
-                    if (!msgStore) return;
+                var msgStore = me.getApplication().getCollection('Common.Collections.ChatMessages');
+                if (!msgStore) return;
 
-                    msgStore.add(new Common.Models.ChatMessage({
-                        userid      : P3_AI_USER_ID,
-                        username    : 'Lightning AI',
-                        parsedName  : 'Lightning AI',
-                        message     : answer
-                    }));
-                })
-                .catch(function() {});
+                msgStore.add(new Common.Models.ChatMessage({
+                    userid      : P3_AI_USER_ID,
+                    username    : 'Lightning AI',
+                    parsedName  : 'Lightning AI',
+                    message     : answer
+                }));
+            })
+            .catch(function() {});
         },
 
         onLaunch: function() {
@@ -215,7 +251,6 @@ define([
 
         setApi: function(api) {
             this.api = api;
-
             return this;
         },
 
@@ -229,7 +264,6 @@ define([
                     this._isCoAuthoringStopped = true;
                     this.api.asc_coAuthoringDisconnect();
                     Common.NotificationCenter.trigger('api:disconnect');
-
                     return;
                 }
             }
@@ -342,7 +376,6 @@ define([
             if (text.length > 0){
                 var splitString = function(string, chunkSize) {
                     var chunks = [];
-
                     while (string) {
                         if (string.length < chunkSize) {
                             chunks.push(string);
@@ -352,7 +385,6 @@ define([
                             string = string.substr(chunkSize);
                         }
                     }
-
                     return chunks;
                 };
 

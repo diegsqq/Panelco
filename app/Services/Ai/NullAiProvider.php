@@ -32,4 +32,9 @@ class NullAiProvider implements AiProvider
     {
         return null;
     }
+
+    public function planEdit(string $instruction, string $documentText): ?array
+    {
+        return null;
+    }
 }

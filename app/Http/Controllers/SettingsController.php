@@ -413,6 +413,24 @@ class SettingsController extends Controller
         return redirect()->route('settings.security')->with('status', 'Two-factor authentication turned OFF.');
     }
 
+    /**
+     * AJAX: toggle the three AI feature flags without touching the rest of
+     * the system settings. Returns JSON so the UI can update inline.
+     * Admin only (same guard as the full settings.update route).
+     */
+    public function updateAiToggles(Request $request): \Illuminate\Http\JsonResponse
+    {
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        Setting::setMany([
+            'ai_chat_enabled'     => $request->boolean('ai_chat_enabled')     ? '1' : '0',
+            'ai_autofill_enabled' => $request->boolean('ai_autofill_enabled') ? '1' : '0',
+            'ai_suggest_enabled'  => $request->boolean('ai_suggest_enabled')  ? '1' : '0',
+        ]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function updateTheme(Request $request): RedirectResponse
     {
         $data = $request->validate(['theme' => ['required', 'in:light,dark']]);

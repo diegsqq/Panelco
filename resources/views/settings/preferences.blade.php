@@ -166,10 +166,11 @@
 <label for="settingsAiMaxTokens" class="form-label">Max Tokens</label>
 <input id="settingsAiMaxTokens" name="ai_max_tokens" type="number" min="64" max="8192" class="form-control" value="{{ old('ai_max_tokens', $val('ai_max_tokens', '1024')) }}" required>
 </div>
-<div class="col-12 d-flex flex-wrap gap-3 pt-1">
+<div class="col-12 d-flex flex-wrap gap-3 pt-1 align-items-center">
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_chat_enabled') ? 'true' : 'false' }}" id="aiChatPill"><input type="checkbox" name="ai_chat_enabled" class="d-none" value="1" {{ $on('ai_chat_enabled') ? 'checked' : '' }}><i class="bi bi-chat-dots me-1"></i>Lightning AI</label>
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_autofill_enabled') ? 'true' : 'false' }}" id="aiAutofillPill"><input type="checkbox" name="ai_autofill_enabled" class="d-none" value="1" {{ $on('ai_autofill_enabled') ? 'checked' : '' }}><i class="bi bi-magic me-1"></i>Upload Autofill</label>
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_suggest_enabled') ? 'true' : 'false' }}" id="aiSuggestPill"><input type="checkbox" name="ai_suggest_enabled" class="d-none" value="1" {{ $on('ai_suggest_enabled') ? 'checked' : '' }}><i class="bi bi-tags me-1"></i>Category Suggestions</label>
+<small id="aiToggleStatus" class="d-none text-success" style="font-size:.78rem"></small>
 </div>
 </div>
 </div>
@@ -209,17 +210,57 @@
 
 <script>
 (function () {
-    document.querySelectorAll('label.p3-dept-pill[role="checkbox"]').forEach(function (pill) {
+    // AI feature pills: toggle + save instantly via AJAX (no "Save Settings" click needed).
+    var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+            || document.querySelector('input[name="_token"]')?.value
+            || '';
+    var statusEl = document.getElementById('aiToggleStatus');
+    var pills = document.querySelectorAll('label.p3-dept-pill[role="checkbox"]');
+
+    function save() {
+        var body = new FormData();
+        body.append('ai_chat_enabled',     document.querySelector('input[name="ai_chat_enabled"]')?.checked     ? '1' : '0');
+        body.append('ai_autofill_enabled', document.querySelector('input[name="ai_autofill_enabled"]')?.checked ? '1' : '0');
+        body.append('ai_suggest_enabled',  document.querySelector('input[name="ai_suggest_enabled"]')?.checked  ? '1' : '0');
+        body.append('_token', csrf);
+
+        fetch('{{ route('settings.ai-toggles') }}', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: body
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            if (statusEl) {
+                statusEl.textContent = data.ok ? 'Saved ✓' : 'Save failed';
+                statusEl.classList.remove('text-danger');
+                statusEl.classList.remove('d-none');
+                setTimeout(function () { statusEl.classList.add('d-none'); }, 2000);
+            }
+        }).catch(function () {
+            if (statusEl) {
+                statusEl.textContent = 'Save failed — check connection';
+                statusEl.classList.add('text-danger');
+                statusEl.classList.remove('d-none');
+            }
+        });
+    }
+
+    pills.forEach(function (pill) {
         var input = pill.querySelector('input[type="checkbox"]');
         if (!input) return;
         function sync() { pill.setAttribute('aria-checked', input.checked ? 'true' : 'false'); }
         sync();
-        pill.addEventListener('click', function () { input.checked = !input.checked; sync(); });
+
+        pill.addEventListener('click', function () {
+            input.checked = !input.checked;
+            sync();
+            save();
+        });
         pill.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 input.checked = !input.checked;
                 sync();
+                save();
             }
         });
     });

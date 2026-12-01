@@ -2,20 +2,63 @@
 
 namespace App\Services;
 
+use App\Services\Ai\AiProvider;
+
 /**
  * Turns a short chat instruction such as "change X to Y" into an exact
- * find-and-replace pair. No AI key is needed: the phrase is matched against
- * the document's own text, so the editor receives the exact casing and
- * spacing that appears in the document.
+ * find-and-replace pair. The phrase is matched against the document's own
+ * text, so the editor receives the exact casing and spacing that appears
+ * in the document.
+ *
+ * When the deterministic regex cannot parse the instruction (e.g. "change
+ * the student name to …"), the AI is asked to identify the exact text to
+ * replace using the document's own content as ground truth.
  */
 class DocumentEditService
 {
-    private const VERBS = 'change|replace|set|edit|make';
+    private const VERBS = 'change|replace|set|edit|make|rename|update';
+
+    public function __construct(private AiProvider $ai) {}
 
     /**
      * @return array{searchString: string, replaceString: string, matchCase: bool, occurrences: int}|null
      */
     public function plan(string $instruction, string $documentText): ?array
+    {
+        // 1. Try deterministic regex first (fast, no AI call needed).
+        $result = $this->parseByRegex($instruction, $documentText);
+        if ($result !== null) {
+            return $result;
+        }
+
+        // 2. AI-assisted parse for vague phrasing like "change the name to …"
+        if ($this->looksLikeEditInstruction($instruction) && $this->ai->available()) {
+            $pair = $this->ai->planEdit($instruction, $documentText);
+            if ($pair !== null) {
+                preg_match_all('/' . preg_quote($pair['search'], '/') . '/u', $documentText, $found);
+
+                return [
+                    'searchString' => $pair['search'],
+                    'replaceString' => $pair['replace'],
+                    'matchCase' => true,
+                    'occurrences' => count($found[0] ?? []),
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /** Quick check: does the instruction use an edit verb before trying AI? */
+    private function looksLikeEditInstruction(string $instruction): bool
+    {
+        return (bool) preg_match('/\b(' . self::VERBS . ')\b/iu', $instruction);
+    }
+
+    /**
+     * @return array{searchString: string, replaceString: string, matchCase: bool, occurrences: int}|null
+     */
+    private function parseByRegex(string $instruction, string $documentText): ?array
     {
         $question = trim($instruction);
 
@@ -66,7 +109,8 @@ class DocumentEditService
 
     private function clean(string $value): string
     {
-        return trim($value, " \t\n\r\0\x0B\"'“”‘’");
+        // Strip straight and curly quotes from both ends.
+        return trim($value, " \t\n\r\0\x0B\"'\u{201C}\u{201D}\u{2018}\u{2019}");
     }
 
     /**

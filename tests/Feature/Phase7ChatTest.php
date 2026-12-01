@@ -37,6 +37,11 @@ class FakeChatAiProvider implements AiProvider
     {
         return 'Generated answer from '.count($passages).' passages.';
     }
+
+    public function planEdit(string $instruction, string $documentText): ?array
+    {
+        return null;
+    }
 }
 
 class Phase7ChatTest extends TestCase

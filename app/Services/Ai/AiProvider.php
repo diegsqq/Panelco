@@ -24,4 +24,13 @@ interface AiProvider
      * @return array{category: ?string, confidence: ?float}|null
      */
     public function classify(string $text, array $categoryNames): ?array;
+
+    /**
+     * Turn a natural-language edit instruction into a find/replace pair
+     * using the document's own text (e.g. "change the student's name to
+     * John" → search: current name in the document, replace: "John").
+     *
+     * @return array{search: string, replace: string}|null
+     */
+    public function planEdit(string $instruction, string $documentText): ?array;
 }

@@ -182,9 +182,18 @@ class OnlyOfficeController extends Controller
             ! (bool) ($payload['view'] ?? false)
         );
 
+        // If an edit was applied server-side, bump the document key so
+        // OnlyOffice knows to discard its cache and reload from the server.
+        $reload = false;
+        if (! empty($answer['edit'])) {
+            app(ChatController::class)->applyEditPlanPublic($document, $answer['edit'], $user);
+            $reload = true;
+        }
+
         return response()->json([
             'answer' => MarkdownLite::render($answer['content'])->toHtml(),
-            'edit' => $answer['edit'] ?? null,
+            'edit'   => $answer['edit'] ?? null,
+            'reload' => $reload,
         ])
             ->header('Access-Control-Allow-Origin', (string) config('onlyoffice.url'))
             ->header('Vary', 'Origin');

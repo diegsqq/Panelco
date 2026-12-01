@@ -105,6 +105,7 @@ define([
                 toggleGroup: 'leftMenuGroup'
             });
             this.btnAbout.on('toggle',          this.onBtnMenuToggle.bind(this));
+            this.btnAbout.hide(); // P-ARCHIVE: About button removed per project requirement.
 
             this.btnSupport = new Common.UI.Button({
                 action: 'support',
@@ -535,7 +536,7 @@ define([
         },
 
         setButtons: function () {
-            var allButtons = [this.btnSearchBar, this.btnComments, this.btnChat, this.btnNavigation, this.btnThumbnails, this.btnSupport, this.btnAbout];
+            var allButtons = [this.btnSearchBar, this.btnComments, this.btnChat, this.btnNavigation, this.btnThumbnails, this.btnSupport];
             Common.UI.SideMenu.prototype.setButtons.apply(this, [allButtons]);
         },
 

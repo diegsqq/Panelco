@@ -923,11 +923,17 @@ class DocumentController extends Controller
             if (config('onlyoffice.enabled')) {
                 $previewType = 'onlyoffice';
                 $previewSource = route('documents.edit-content', $document) . '?view=1';
+            } elseif (trim((string) $document->content) !== '') {
+                // The document has been edited in-app — render the HTML in a sandboxed frame.
+                $previewType = 'html';
+                $previewSource = route('documents.preview-html', $document);
             } else {
-                $previewText = trim((string) $document->extracted_text);
-                $previewType = $previewText !== '' ? 'text' : 'error';
-                if ($previewText === '') {
-                    $previewError = 'Word preview needs OnlyOffice, and no extracted text is available for this document.';
+                // Fall back to extracted plain text (decode HTML entities, clean OCR noise).
+                $raw = html_entity_decode(trim((string) $document->extracted_text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $previewText = $raw !== '' ? $raw : null;
+                $previewType = $previewText !== null ? 'text' : 'error';
+                if ($previewText === null) {
+                    $previewError = 'No preview is available for this document. Download it to view the original.';
                 }
             }
         } elseif (str_contains($mime, 'text/') || str_ends_with($filename, '.txt')) {
@@ -959,6 +965,34 @@ class DocumentController extends Controller
             'previewText',
             'previewError'
         ));
+    }
+
+    /**
+     * Serve the in-app HTML content as a self-contained page inside a sandboxed
+     * iframe so the preview looks like a rendered document rather than raw text.
+     */
+    public function previewHtml(Document $document): \Illuminate\Http\Response
+    {
+        $this->authorize('view', $document);
+
+        $content = (string) $document->content;
+
+        // Minimal but clean document shell with the same font/spacing as the editor.
+        $html = '<!DOCTYPE html><html lang="en"><head>'
+            . '<meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            . '<style>'
+            . 'body{margin:2rem auto;max-width:860px;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;'
+            . 'font-size:11pt;line-height:1.5;color:#1a1a1a;background:#fff}'
+            . 'table{border-collapse:collapse;width:100%;margin-bottom:1rem}'
+            . 'td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top}'
+            . 'p{margin:0 0 .5em}h1,h2,h3,h4{margin:.8em 0 .3em}'
+            . 'img{max-width:100%}'
+            . '</style></head><body>'
+            . $content
+            . '</body></html>';
+
+        return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
     public function view(Document $document): StreamedResponse

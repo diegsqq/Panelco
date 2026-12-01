@@ -26,6 +26,11 @@
             </div>
         @elseif($previewType === 'onlyoffice')
             <iframe src="{{ $previewSource }}" title="Document preview of {{ $document->display_title }}" class="p3-preview-frame"></iframe>
+        @elseif($previewType === 'html')
+            <iframe src="{{ $previewSource }}"
+                    title="Document preview of {{ $document->display_title }}"
+                    class="p3-preview-frame"
+                    sandbox="allow-same-origin"></iframe>
         @elseif($previewType === 'text')
             <div class="h-100 overflow-auto p-4">
                 <div class="p3-preview-text" style="max-width:950px;margin:0 auto">{{ $previewText }}</div>

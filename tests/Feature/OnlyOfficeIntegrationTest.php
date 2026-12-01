@@ -40,6 +40,11 @@ class OnlyOfficeIntegrationTest extends TestCase
             {
                 return implode("\n", array_column($passages, 'excerpt'));
             }
+
+            public function planEdit(string $instruction, string $documentText): ?array
+            {
+                return null;
+            }
         });
     }
 
@@ -342,6 +347,11 @@ class OnlyOfficeIntegrationTest extends TestCase
             public function answer(string $question, array $passages): ?string
             {
                 return "I couldn't verify that information from the available documents.";
+            }
+
+            public function planEdit(string $instruction, string $documentText): ?array
+            {
+                return null;
             }
         });
 

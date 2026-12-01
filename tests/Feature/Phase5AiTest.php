@@ -34,6 +34,11 @@ class FakeAiProvider implements AiProvider
     {
         return 'Fake generated answer.';
     }
+
+    public function planEdit(string $instruction, string $documentText): ?array
+    {
+        return null;
+    }
 }
 
 class Phase5AiTest extends TestCase
