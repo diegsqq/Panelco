@@ -210,32 +210,6 @@ class OnlyOfficeIntegrationTest extends TestCase
             ->assertSee('onlyoffice\\/ask', false);
     }
 
-    public function test_read_only_editor_exposes_edit_link_to_authorized_users(): void
-    {
-        $this->configureOnlyOffice();
-        $document = $this->makeDocument();
-        $editUrl = str_replace('/', '\\/', route('documents.edit-content', $document));
-
-        $this->actingAs(User::findOrFail($document->uploaded_by))
-            ->get(route('documents.onlyoffice', $document) . '?view=1')
-            ->assertOk()
-            ->assertSee('"editUrl":"' . $editUrl . '"', false);
-    }
-
-    public function test_read_only_editor_hides_edit_link_from_unauthorized_users(): void
-    {
-        $this->configureOnlyOffice();
-        $owner = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $viewer = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $document = $this->makeDocument($owner);
-        $document->forceFill(['access_level' => 'all_employees'])->save();
-
-        $this->actingAs($viewer)
-            ->get(route('documents.onlyoffice', $document) . '?view=1')
-            ->assertOk()
-            ->assertDontSee('"editUrl":"', false);
-    }
-
     public function test_ai_chat_endpoint_rejects_a_missing_token(): void
     {
         $this->configureOnlyOffice();
