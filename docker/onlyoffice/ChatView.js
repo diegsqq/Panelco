@@ -466,7 +466,7 @@ define([
         textSend: "Send",
         textChat: "Chat",
         textClosePanel: "Close chat",
-        textEnterMessage: "Enter your message here"
+        textEnterMessage: "Ask Lightning AI about this document."
 
     }, Common.Views.Chat || {}))
 });
