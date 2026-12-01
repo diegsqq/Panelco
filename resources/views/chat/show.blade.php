@@ -187,7 +187,6 @@
             <form method="POST" action="{{ route('chat.destroy', $conversation) }}" class="ms-auto" id="deleteConvForm">
                 @csrf @method('DELETE')
                 <button type="button" class="lg-back" title="Delete conversation" onclick="if(confirm('Delete this conversation?')) document.getElementById('deleteConvForm').submit()">
-                    <i class="bi bi-trash3"></i>
                 </button>
             </form>
         </div>
