@@ -357,7 +357,9 @@
                             data-url="{{ route('documents.preview', $doc) }}"
                             data-icon="{{ $fileType[1] }}"
                             data-iconcolor="{{ $fileType[2] }}"
-                            data-initials="{{ $uploaderInitials }}">
+                            data-initials="{{ $uploaderInitials }}"
+                            data-access-level="{{ $accessLevel }}"
+                            data-shared-users="{{ $doc->authorizedUsers->pluck('id')->implode(',') }}">
                             <td><input type="checkbox" class="form-check-input lib-row-check" aria-label="Select {{ $doc->display_title }}"></td>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
@@ -480,10 +482,38 @@
                 <hr class="lib-detail-divider">
                 <div>
                     <div class="lib-detail-section-title mb-2">Access</div>
-                    <a href="#" class="lib-detail-chip clickable" style="color:#00A868;text-decoration:none"><i class="bi bi-people-fill" style="color:#00A868"></i> All employees can view</a>
+                    <a href="#" class="lib-detail-chip clickable" data-bs-toggle="modal" data-bs-target="#shareAccessModal" style="color:#00A868;text-decoration:none"><i class="bi bi-people-fill" style="color:#00A868"></i> <span id="libDetailAccessLabel">All employees can view</span></a>
                 </div>
             </div>
         </div>
+
+    {{-- Share access modal --}}
+    <div class="modal fade" id="shareAccessModal" tabindex="-1" aria-labelledby="shareAccessModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
+            <div class="modal-content p3-modal">
+                <form method="POST" action="#" id="libShareAccessForm">
+                    @csrf
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold" id="shareAccessModalLabel"><i class="bi bi-share me-2" style="color:#00A868"></i>Share access</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-2">
+                        <p class="small text-muted mb-3">Choose who can open this document.</p>
+                        <div class="d-grid gap-2 mb-3">
+                            <label class="up-access-option"><input type="radio" name="access_level" value="private"> <span><span class="fw-semibold d-block">Only you</span><span class="small">Only you can open this document.</span></span></label>
+                            <label class="up-access-option"><input type="radio" name="access_level" value="link"> <span><span class="fw-semibold d-block">Anyone with link</span><span class="small">Anyone signed in with the link can open it.</span></span></label>
+                            <label class="up-access-option"><input type="radio" name="access_level" value="all_employees"> <span><span class="fw-semibold d-block">All employees</span><span class="small">Every employee can open it.</span></span></label>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-p3" id="libApplyShareAccess">Apply sharing</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     </div>{{-- /lib-content-row --}}
 
@@ -539,6 +569,7 @@
     var closeBtn = document.getElementById('libDetailClose');
     var tableCol = document.getElementById('libTableCol');
     var currentRow = null;
+    var accessLabels = { private: 'Only you', link: 'Anyone with link', all_employees: 'All employees' };
 
     function openDetail(row) {
         if (currentRow) currentRow.classList.remove('selected');
@@ -555,6 +586,12 @@
         document.getElementById('libDetailSize').textContent      = d.size     || '—';
         document.getElementById('libDetailVersion').textContent   = d.version  || '—';
         document.getElementById('libDetailOpenBtn').href          = d.url      || '#';
+
+        var accessChipLabel = document.getElementById('libDetailAccessLabel');
+        if (accessChipLabel) {
+            var accessLevel = d.accessLevel || 'private';
+            accessChipLabel.textContent = (accessLabels[accessLevel] || accessLevel) + ' can view';
+        }
 
         var icoEl = document.getElementById('libDetailIcoIcon');
         if (icoEl) { icoEl.className = 'bi ' + (d.icon || 'bi-file-earmark-text'); icoEl.style.color = d.iconcolor || '#00A868'; }
@@ -576,6 +613,28 @@
             openDetail(row);
         });
     });
+
+    /* ── Share access modal population ── */
+    var shareAccessModal = document.getElementById('shareAccessModal');
+    var shareAccessForm = document.getElementById('libShareAccessForm');
+    var sharedUserSelect = document.getElementById('libSharedUserIds');
+    if (shareAccessModal) {
+        shareAccessModal.addEventListener('show.bs.modal', function () {
+            if (!currentRow) return;
+            var d = currentRow.dataset;
+            var accessLevel = d.accessLevel || 'private';
+            var shared = (d.sharedUsers || '').split(',').filter(Boolean);
+            if (shareAccessForm) shareAccessForm.action = '/library/' + (d.id || '') + '/share';
+            shareAccessModal.querySelectorAll('input[name="access_level"]').forEach(function (radio) {
+                radio.checked = radio.value === accessLevel;
+            });
+            if (sharedUserSelect) {
+                Array.from(sharedUserSelect.options).forEach(function (option) {
+                    option.selected = shared.indexOf(option.value) !== -1;
+                });
+            }
+        });
+    }
 
     /* ── Select all checkbox ── */
     var checkAll = document.getElementById('libCheckAll');

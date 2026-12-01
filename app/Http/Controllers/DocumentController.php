@@ -130,12 +130,13 @@ class DocumentController extends Controller
             ->pluck('cnt', 'cat_id');
 
         $uploaders = \App\Models\User::whereIn('id', $uploaderIds)->orderBy('name')->get();
+        $users = \App\Models\User::orderBy('name')->get();
 
         $sort = $validated['sort'] ?? 'newest';
         $documents = $query->paginate(15)->appends($request->except(['page']));
 
         return view('documents.index', compact(
-            'documents', 'search', 'categories', 'folders', 'departments', 'uploaders', 'validated', 'sort',
+            'documents', 'search', 'categories', 'folders', 'departments', 'uploaders', 'users', 'validated', 'sort',
             'deptDocCounts', 'catDocCounts'
         ));
     }
@@ -1598,11 +1599,16 @@ class DocumentController extends Controller
         $this->authorize('update', $document);
 
         $data = $request->validate([
+            'access_level' => ['sometimes', 'required', Rule::in(['private', 'link', 'all_employees'])],
             'user_ids' => ['nullable', 'array'],
             'user_ids.*' => ['integer', 'exists:users,id'],
         ]);
 
+        if (isset($data['access_level'])) {
+            $document->access_level = $data['access_level'];
+        }
         $document->authorizedUsers()->sync($data['user_ids'] ?? []);
+        $document->save();
 
         AuditLog::create([
             'user_id' => $request->user()->id,
