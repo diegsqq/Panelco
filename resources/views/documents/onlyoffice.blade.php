@@ -16,7 +16,7 @@
     body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div > a.p3-editor-back {
         position:fixed;
         top:2.25rem;
-        left:.75rem;
+        right:.75rem;
         z-index:2147483000;
         display:inline-flex;
         align-items:center;
