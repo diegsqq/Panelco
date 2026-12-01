@@ -176,10 +176,10 @@ define([
         },
 
         _onKeyDown: function(event) {
-            if (event.keyCode == Common.UI.Keys.RETURN) {
-                if ((event.ctrlKey || event.metaKey) && !event.altKey) {
-                    this._onBtnAddMessage(event);
-                }
+            // P-ARCHIVE: Enter sends; Shift+Enter keeps the newline.
+            if (event.keyCode == Common.UI.Keys.RETURN && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                this._onBtnAddMessage(event);
             }
         },
 
