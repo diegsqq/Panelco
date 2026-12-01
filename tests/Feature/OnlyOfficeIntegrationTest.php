@@ -119,6 +119,8 @@ class OnlyOfficeIntegrationTest extends TestCase
             ->assertOk()
             ->assertSee('/web-apps/apps/api/documents/api.js', false)
             ->assertSee('DocsAPI.DocEditor', false)
+            ->assertSee('Back to preview', false)
+            ->assertSee(route('documents.preview', $document), false)
             ->assertDontSee('/content/word', false);
     }
 
@@ -133,7 +135,8 @@ class OnlyOfficeIntegrationTest extends TestCase
             ->assertSee('"mode":"view"', false)
             ->assertSee('"edit":false', false)
             ->assertSee('"autosave":false', false)
-            ->assertDontSee('"callbackUrl"', false);
+            ->assertDontSee('"callbackUrl"', false)
+            ->assertDontSee('p3-editor-back', false);
     }
 
     public function test_word_editor_route_is_removed(): void

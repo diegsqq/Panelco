@@ -123,6 +123,7 @@ class OnlyOfficeController extends Controller
             'config' => $config,
             'configToken' => Jwt::sign($config, $secret),
             'editorScript' => config('onlyoffice.url') . '/web-apps/apps/api/documents/api.js',
+            'readOnly' => $readOnly,
         ]);
     }
 
