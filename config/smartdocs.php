@@ -28,14 +28,14 @@ return [
 
     'retrieval' => [
         // Max passages handed to the AI per question.
-        'limit' => 5,
+        'limit' => 12,
         // Minimum relevance score; below this the system answers
         // "no match" instead of generating an unsupported answer.
         'min_score' => 2,
         // Characters of supporting excerpt shown per citation.
-        'excerpt_chars' => 300,
+        'excerpt_chars' => 1200,
         // Full text handed to the AI for document-scoped questions.
-        'full_document_chars' => (int) env('SMARTDOCS_FULL_DOCUMENT_CHARS', 24000),
+        'full_document_chars' => (int) env('SMARTDOCS_FULL_DOCUMENT_CHARS', 48000),
     ],
 
     // Phase 5: AI provider settings (no keys committed; approval required).

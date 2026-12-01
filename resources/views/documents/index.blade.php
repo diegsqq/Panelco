@@ -80,6 +80,9 @@
     /* Dark mode — search bar + recycle bin (inline white styles overridden) */
     [data-theme="dark"] #libTrashBtn { background: #1d2b24 !important; border-color: #2c3d34 !important; color: #c3d0c8 !important; }
     [data-theme="dark"] #libTrashBtn:hover { background: #243324 !important; color: #fff !important; }
+    [data-theme="dark"] #libDeleteBtn { background: #1d2b24 !important; border-color: #2c3d34 !important; color: #ff6b6b !important; }
+    [data-theme="dark"] #libDeleteBtn:hover:not(:disabled) { background: #2a1f1f !important; color: #ff8787 !important; }
+    [data-theme="dark"] #libDeleteBtn:disabled { opacity: 0.4; }
     [data-theme="dark"] #libFilterForm .input-group { border-color: #2c3d34 !important; }
     [data-theme="dark"] #libFilterForm .input-group-text { background: #1d2b24 !important; color: #c3d0c8 !important; }
     [data-theme="dark"] #libFilterForm .form-control { background: #1d2b24 !important; color: #e5eee8 !important; }
@@ -302,6 +305,9 @@
                             @if(collect($validated)->filter(fn($v) => $v !== null && $v !== '' && $v !== 'newest')->isNotEmpty())
                                 <a href="{{ route('documents.library') }}" class="btn btn-sm" style="border:1px solid #d5e8db;color:#5a9e7a;border-radius:.55rem">Clear</a>
                             @endif
+                            <button type="button" id="libDeleteBtn" class="btn btn-sm" style="border:1px solid #d5e8db;color:#dc3545;border-radius:.55rem" title="Delete selected" disabled>
+                                <i class="bi bi-trash3"></i>
+                            </button>
                             <a href="{{ route('documents.export', request()->except(['page'])) }}" class="btn btn-sm" style="border:1px solid #d5e8db;color:#5a9e7a;border-radius:.55rem" title="Export CSV">
                                 <i class="bi bi-download"></i>
                             </a>
@@ -638,9 +644,71 @@
 
     /* ── Select all checkbox ── */
     var checkAll = document.getElementById('libCheckAll');
+    var deleteBtn = document.getElementById('libDeleteBtn');
     if (checkAll) {
         checkAll.addEventListener('change', function () {
             document.querySelectorAll('.lib-row-check').forEach(function (c) { c.checked = checkAll.checked; });
+            updateDeleteButton();
+        });
+    }
+
+    /* ── Enable delete button when rows are selected ── */
+    function updateDeleteButton() {
+        var checked = document.querySelectorAll('.lib-row-check:checked');
+        if (deleteBtn) {
+            deleteBtn.disabled = checked.length === 0;
+        }
+    }
+
+    document.querySelectorAll('.lib-row-check').forEach(function (checkbox) {
+        checkbox.addEventListener('change', updateDeleteButton);
+    });
+
+    /* ── Delete selected documents ── */
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function () {
+            var checked = Array.from(document.querySelectorAll('.lib-row-check:checked'));
+            if (checked.length === 0) return;
+
+            var docIds = checked.map(function (cb) {
+                return cb.closest('tr').getAttribute('data-id');
+            }).filter(Boolean);
+
+            if (docIds.length === 0) return;
+
+            var plural = docIds.length > 1;
+            if (!confirm('Delete ' + docIds.length + ' document' + (plural ? 's' : '') + '? This will move ' + (plural ? 'them' : 'it') + ' to the recycle bin.')) {
+                return;
+            }
+
+            // Create a form and submit for each document
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ route("documents.bulkDelete") }}';
+            form.style.display = 'none';
+
+            var csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = '{{ csrf_token() }}';
+            form.appendChild(csrfInput);
+
+            var methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'DELETE';
+            form.appendChild(methodInput);
+
+            docIds.forEach(function (id) {
+                var idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'document_ids[]';
+                idInput.value = id;
+                form.appendChild(idInput);
+            });
+
+            document.body.appendChild(form);
+            form.submit();
         });
     }
 

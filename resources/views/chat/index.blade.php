@@ -84,7 +84,8 @@
     .lg-composer input::placeholder { color: var(--lg-muted); }
     .lg-composer-actions { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem .55rem; border-top: 1px solid var(--lg-border); }
     .lg-doc-select { flex: 1 1 auto; background: transparent; border: 1px solid var(--lg-border); border-radius: .5rem; color: var(--lg-muted); font-size: .75rem; padding: .28rem .55rem; }
-    #lgForm > div > div.lg-composer-wrap > div.lg-composer-wrap-inner > div.lg-composer > div.lg-composer-actions > select:nth-child(2) { flex: 0 1 160px; max-width: 180px; }
+    #document_id { flex: 0 1 200px; max-width: 220px; }
+    #comparison_document_id { flex: 1 1 auto; }
     .lg-doc-select option { background: var(--lg-surface); color: var(--lg-text); }
     .lg-send-btn { width: 34px; height: 34px; border-radius: 50%; background: #00A868; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s ease; flex: 0 0 34px; color: #fff; font-size: .9rem; }
     .lg-send-btn:hover { background: #00743F; }
@@ -95,6 +96,16 @@
     .lg-chip { background: var(--lg-surface); border: 1px solid var(--lg-border); border-radius: 2rem; color: var(--lg-muted); font-size: .75rem; padding: .35rem .85rem; cursor: pointer; transition: all .15s ease; display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
     .lg-chip:hover { background: var(--lg-soft); border-color: #00A868; color: #00743F; }
     .lg-chip i { color: #00A868; font-size: .8rem; }
+
+    /* ── Knowledge base & quick docs ── */
+    .lg-kb-badge { display: inline-flex; align-items: center; gap: .45rem; background: var(--lg-soft); border: 1px solid var(--lg-border); color: var(--lg-muted); border-radius: 999px; padding: .28rem .8rem; font-size: .74rem; font-weight: 600; margin-top: -.8rem; }
+    .lg-kb-badge i { color: #00A868; }
+    .lg-quick-docs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; max-width: 680px; width: 100%; }
+    .lg-quick-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--lg-faint); margin-right: .2rem; }
+    .lg-quick-doc { display: inline-flex; align-items: center; gap: .35rem; background: var(--lg-surface); border: 1px solid var(--lg-border); border-radius: .6rem; padding: .28rem .65rem; font-size: .74rem; color: var(--lg-text); cursor: pointer; transition: all .15s ease; max-width: 210px; }
+    .lg-quick-doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lg-quick-doc:hover, .lg-quick-doc.active { background: var(--lg-soft); border-color: #00A868; color: #00743F; }
+    .lg-quick-doc i { color: #00A868; font-size: .78rem; flex-shrink: 0; }
 
     /* ── Footer note ── */
     .lg-footnote { font-size: .72rem; color: var(--lg-faint); text-align: center; padding-bottom: .5rem; }
@@ -153,6 +164,10 @@
                 </div>
                 @endif
                 <div class="lg-welcome">Where should we begin?</div>
+                <div class="lg-kb-badge">
+                    <i class="bi bi-database-check"></i>
+                    <span>{{ number_format($availableDocuments->count()) }} document{{ $availableDocuments->count() !== 1 ? 's' : '' }} · {{ number_format($indexedChunkCount ?? 0) }} indexed passages ready</span>
+                </div>
 
                 {{-- Composer --}}
                 <div class="lg-composer-wrap">
@@ -182,13 +197,13 @@
                         </div>
                         @unless($document)
                         <div class="lg-composer-actions">
-                            <select name="document_id" class="lg-doc-select" aria-label="Focus on a document (optional)">
-                                <option value="">All accessible documents</option>
+                            <select name="document_id" id="document_id" class="lg-doc-select" aria-label="Focus on a document (optional)">
+                                <option value="">All accessible documents ({{ $availableDocuments->count() }})</option>
                                 @foreach($availableDocuments as $item)
-                                <option value="{{ $item->id }}" @selected((string)old('document_id') === (string)$item->id)>{{ \Illuminate\Support\Str::limit($item->display_title, 55) }}</option>
+                                <option value="{{ $item->id }}" @selected((string)old('document_id') === (string)$item->id)>{{ \Illuminate\Support\Str::limit($item->display_title, 55) }}@if($item->category) ({{ $item->category->name }})@endif</option>
                                 @endforeach
                             </select>
-                            <select name="comparison_document_id" class="lg-doc-select" aria-label="Compare with (optional)">
+                            <select name="comparison_document_id" id="comparison_document_id" class="lg-doc-select" aria-label="Compare with (optional)">
                                 <option value="">No comparison</option>
                                 @foreach($availableDocuments as $item)
                                 <option value="{{ $item->id }}" @selected((string)old('comparison_document_id') === (string)$item->id)>{{ \Illuminate\Support\Str::limit($item->display_title, 55) }}</option>
@@ -198,6 +213,18 @@
                         @endunless
                         </div>{{-- /lg-composer --}}
                     </div>{{-- /lg-composer-wrap-inner --}}
+
+                    @if(!$document && ($recentDocuments ?? collect())->isNotEmpty())
+                    <div class="lg-quick-docs" aria-label="Quick focus on recent documents">
+                        <span class="lg-quick-label">Recent:</span>
+                        @foreach($recentDocuments as $rdoc)
+                        <button type="button" class="lg-quick-doc" data-doc-id="{{ $rdoc->id }}" title="{{ $rdoc->display_title }}">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <span>{{ $rdoc->display_title }}</span>
+                        </button>
+                        @endforeach
+                    </div>
+                    @endif
 
                     {{-- Suggestion chips --}}
                     <div class="lg-chips">
@@ -250,6 +277,25 @@
             docSelect.closest('.lg-composer-actions').style.display = 'flex';
             docSelect.focus();
         });
+    }
+
+    /* ── Quick recent doc focus ── */
+    var quickDocs = document.querySelectorAll('.lg-quick-doc');
+    if (quickDocs.length && docSelect) {
+        function syncQuickDocs() {
+            quickDocs.forEach(function(btn) {
+                btn.classList.toggle('active', docSelect.value === btn.dataset.docId);
+            });
+        }
+        quickDocs.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                docSelect.value = (docSelect.value === btn.dataset.docId) ? '' : btn.dataset.docId;
+                syncQuickDocs();
+                if (input) input.focus();
+            });
+        });
+        docSelect.addEventListener('change', syncQuickDocs);
+        syncQuickDocs();
     }
 
     /* Chips fill the input and submit */

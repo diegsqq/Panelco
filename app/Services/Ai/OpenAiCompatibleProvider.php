@@ -103,10 +103,10 @@ class OpenAiCompatibleProvider implements AiProvider
 
         $messages = [['role' => 'system', 'content' => $systemPrompt]];
 
-        // Inject conversation history (last 6 turns max to stay within context).
-        foreach (array_slice($history, -6) as $turn) {
+        // Inject conversation history (last 10 turns max to stay within context).
+        foreach (array_slice($history, -10) as $turn) {
             if (isset($turn['role'], $turn['content']) && in_array($turn['role'], ['user', 'assistant'], true)) {
-                $messages[] = ['role' => $turn['role'], 'content' => mb_substr((string) $turn['content'], 0, 800)];
+                $messages[] = ['role' => $turn['role'], 'content' => mb_substr((string) $turn['content'], 0, 1200)];
             }
         }
 
@@ -122,7 +122,7 @@ class OpenAiCompatibleProvider implements AiProvider
                 [
                     'model'       => $this->model,
                     'temperature' => 0.4,
-                    'max_tokens'  => 1200,
+                    'max_tokens'  => 2000,
                     'messages'    => $messages,
                 ]
             );

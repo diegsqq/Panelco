@@ -67,6 +67,7 @@ Route::post('/library/{document}/workflow/assign', [App\Http\Controllers\Documen
 Route::post('/library/{document}/workflow/comments', [App\Http\Controllers\DocumentController::class, 'addDocumentComment'])->name('documents.workflow-comment');
     Route::get('/library/{document}/clone', [App\Http\Controllers\DocumentController::class, 'clone'])->name('documents.clone');
     Route::delete('/library/{document}', [App\Http\Controllers\DocumentController::class, 'destroy'])->name('documents.destroy');
+    Route::delete('/library/bulk-delete', [App\Http\Controllers\DocumentController::class, 'bulkDelete'])->name('documents.bulkDelete');
     Route::get('/trash', [App\Http\Controllers\DocumentController::class, 'trash'])->name('documents.trash');
     Route::post('/trash/{document}/restore', [App\Http\Controllers\DocumentController::class, 'restore'])->withTrashed()->name('documents.restore');
     Route::get('/queue', [App\Http\Controllers\DocumentController::class, 'queue'])->name('queue.index');

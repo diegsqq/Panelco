@@ -30,14 +30,10 @@
 
     /* ── Thread main ── */
     .lg-thread { flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; }
-    .lg-thread-header { flex: 0 0 auto; padding: .65rem 1.5rem; border-bottom: 1px solid #d5e8db; display: flex; align-items: center; gap: .75rem; background: #fff; }
-    .lg-thread-title { font-weight: 600; font-size: .9rem; color: #173528; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lg-back { color: #5f6f66; text-decoration: none; font-size: .82rem; display: flex; align-items: center; gap: .3rem; transition: color .12s; flex: 0 0 auto; }
-    .lg-back:hover { color: #00A868; }
 
     /* ── Messages ── */
     .lg-messages { flex: 1 1 auto; overflow-y: auto; padding: 1.5rem 0; display: flex; flex-direction: column; gap: .5rem; }
-    .lg-msg-wrap { max-width: 720px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .lg-msg-wrap { max-width: 950px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
 
     /* User bubble */
     .lg-msg-user { display: flex; justify-content: flex-end; margin-bottom: .25rem; }
@@ -47,10 +43,10 @@
     /* AI bubble */
     .lg-msg-ai { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: .25rem; }
     .lg-ai-ico { width: 28px; height: 28px; border-radius: 50%; background: #00A868; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .8rem; flex: 0 0 28px; margin-top: .1rem; }
-    .lg-msg-ai-body { flex: 1 1 auto; min-width: 0; color: #173528; font-size: .88rem; line-height: 1.75; }
-    .lg-msg-ai-body p { margin-bottom: .5rem; }
-    .lg-msg-ai-body ul, .lg-msg-ai-body ol { padding-left: 1.25rem; margin-bottom: .5rem; }
-    .lg-msg-ai-body li { margin-bottom: .2rem; }
+    .lg-msg-ai-body { flex: 1 1 auto; min-width: 0; color: #173528; font-size: .95rem; line-height: 1.85; }
+    .lg-msg-ai-body p { margin-bottom: .7rem; }
+    .lg-msg-ai-body ul, .lg-msg-ai-body ol { padding-left: 1.25rem; margin-bottom: .7rem; }
+    .lg-msg-ai-body li { margin-bottom: .35rem; }
     .lg-msg-ai-body strong { color: #00743F; }
     .lg-msg-ai-body code { background: #e6f3ea; border-radius: .3rem; padding: .1em .35em; font-size: .82em; color: #00743F; }
     .lg-msg-ai-body pre { background: #f0f9f3; border-radius: .55rem; padding: .85rem 1rem; overflow-x: auto; margin-bottom: .5rem; }
@@ -70,7 +66,7 @@
 
     /* ── Composer ── */
     .lg-composer-area { flex: 0 0 auto; padding: .75rem 1.5rem 1.1rem; position: relative; }
-    .lg-composer { max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 1.1rem; border: 1px solid #d5e8db; transition: border-color .15s ease; }
+    .lg-composer { max-width: 950px; margin: 0 auto; background: #ffffff; border-radius: 1.1rem; border: 1px solid #d5e8db; transition: border-color .15s ease; }
     .lg-composer:focus-within { border-color: #00A868; }
     .lg-composer-inner { display: flex; align-items: center; gap: .5rem; padding: .65rem .9rem; }
     .lg-plus-btn { width: 28px; height: 28px; border-radius: 50%; background: transparent; border: 1px solid #c5dace; color: #5a9e7a; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s ease; flex: 0 0 28px; font-size: .85rem; }
@@ -103,10 +99,6 @@
     [data-theme="dark"] .lg-conv-delete { color: #666; }
     [data-theme="dark"] .lg-sidebar-foot { border-color: #2a2a2a; }
     [data-theme="dark"] .lg-thread { background: #212121; }
-    [data-theme="dark"] .lg-thread-header { background: #212121; border-color: #2a2a2a; }
-    [data-theme="dark"] .lg-thread-title { color: #ececec; }
-    [data-theme="dark"] .lg-back { color: #666; }
-    [data-theme="dark"] .lg-back:hover { color: #00A868; }
     [data-theme="dark"] .lg-messages { background: #212121; }
     [data-theme="dark"] .lg-msg-user-bubble { background: #2f2f2f; border-color: #3a3a3a; color: #ececec; }
     [data-theme="dark"] .lg-msg-time { color: #555; }
@@ -179,12 +171,6 @@
 
     {{-- ── THREAD ── --}}
     <div class="lg-thread">
-
-        {{-- Header --}}
-        <div class="lg-thread-header">
-            <a href="{{ route('chat.index') }}" class="lg-back"><i class="bi bi-arrow-left"></i></a>
-            <div class="lg-thread-title">{{ $conversation->title }}</div>
-        </div>
 
         {{-- Messages --}}
         <div class="lg-messages" id="lgMessages" aria-live="polite">

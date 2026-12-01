@@ -36,13 +36,32 @@ class ChatController extends Controller
         }
 
         $conversations = Conversation::where('user_id', auth()->id())->latest()->paginate(12);
-        $availableDocuments = app(DocumentRetrievalService::class)
+        $accessibleCompleted = app(DocumentRetrievalService::class)
             ->accessibleDocuments($request->user())
-            ->where('processing_status', 'completed')
-            ->orderByRaw("COALESCE(NULLIF(title, ''), original_filename)")
-            ->get(['id', 'title', 'original_filename']);
+            ->where('processing_status', 'completed');
 
-        return view('chat.index', compact('conversations', 'document', 'availableDocuments'));
+        $availableDocuments = (clone $accessibleCompleted)
+            ->with('category:id,name')
+            ->orderByRaw("COALESCE(NULLIF(title, ''), original_filename)")
+            ->get(['id', 'title', 'original_filename', 'category_id', 'mime_type', 'file_size', 'updated_at']);
+
+        $recentDocuments = (clone $accessibleCompleted)
+            ->with('category:id,name')
+            ->latest('updated_at')
+            ->limit(4)
+            ->get(['id', 'title', 'original_filename', 'category_id', 'mime_type', 'updated_at']);
+
+        $indexedChunkCount = \App\Models\DocumentChunk::query()
+            ->whereIn('document_id', (clone $accessibleCompleted)->select('documents.id'))
+            ->count();
+
+        return view('chat.index', compact(
+            'conversations',
+            'document',
+            'availableDocuments',
+            'recentDocuments',
+            'indexedChunkCount'
+        ));
     }
 
     public function show(Conversation $conversation): View
@@ -308,11 +327,15 @@ class ChatController extends Controller
         }
 
         $ai = app(AiProvider::class);
-        $passages = array_map(fn ($h) => [
-            'title' => $h['document']->title ?? $h['document']->original_filename,
-            'page' => $h['chunk']->page_number,
-            'excerpt' => $h['excerpt'],
-        ], $result['chunks']);
+        $passages = array_map(function ($h) {
+            $baseTitle = $h['document']->title ?? $h['document']->original_filename;
+            $cat = $h['document']->category?->name;
+            return [
+                'title' => $cat ? "{$baseTitle} [{$cat}]" : $baseTitle,
+                'page' => $h['chunk']->page_number,
+                'excerpt' => $h['excerpt'],
+            ];
+        }, $result['chunks']);
 
         $generated = $ai->available() ? $ai->answer($question, $passages, $history) : null;
 

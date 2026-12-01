@@ -1262,6 +1262,40 @@ class DocumentController extends Controller
         return redirect()->route('documents.library')->with('status', 'Document moved to the recycle bin.');
     }
 
+    public function bulkDelete(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'document_ids' => 'required|array',
+            'document_ids.*' => 'required|integer|exists:documents,id',
+        ]);
+
+        $documentIds = $validated['document_ids'];
+        $deletedCount = 0;
+
+        foreach ($documentIds as $docId) {
+            $document = Document::find($docId);
+            if ($document && $request->user()->can('delete', $document)) {
+                $document->delete();
+
+                AuditLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'document.deleted',
+                    'entity_type' => Document::class,
+                    'entity_id' => $docId,
+                    'metadata' => ['bulk_delete' => true],
+                ]);
+
+                $deletedCount++;
+            }
+        }
+
+        $message = $deletedCount === 1 
+            ? 'Document moved to the recycle bin.' 
+            : "$deletedCount documents moved to the recycle bin.";
+
+        return redirect()->route('documents.library')->with('status', $message);
+    }
+
     public function trash(Request $request): View
     {
         abort_unless($request->user()->isManager(), 403);

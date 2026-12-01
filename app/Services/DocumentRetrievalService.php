@@ -49,7 +49,7 @@ class DocumentRetrievalService
                 return ['status' => self::STATUS_NO_MATCH, 'chunks' => []];
             }
 
-            $candidates = DocumentChunk::with('document')
+            $candidates = DocumentChunk::with(['document.category:id,name', 'document.department:id,name'])
                 ->whereHas('document', function ($q) use ($user, $documentId) {
                     $this->applyVisibility($q, $user, $documentId);
                     $q->where('processing_status', 'completed');
@@ -307,6 +307,20 @@ class DocumentRetrievalService
         foreach ($terms as $term) {
             if (str_contains($title, $term)) {
                 $score += 3;
+            }
+        }
+
+        $meta = mb_strtolower(implode(' ', array_filter([
+            $chunk->document->summary ?? '',
+            is_array($chunk->document->keywords) ? implode(' ', $chunk->document->keywords) : ($chunk->document->keywords ?? ''),
+            $chunk->document->category?->name ?? '',
+            $chunk->document->department?->name ?? '',
+        ])));
+        if ($meta !== '') {
+            foreach ($terms as $term) {
+                if (str_contains($meta, $term)) {
+                    $score += 2;
+                }
             }
         }
 
