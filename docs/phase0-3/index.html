@@ -1,0 +1,200 @@
+<title>P-ARCHIVE Redesign Before and After</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a contents strip, then one pair per screen (Before | After), stacked on phones. Red = before, green = after. */
+:root {
+  --canvas: #F4F6F3; --surface: #FFFFFF; --ink: #17201B; --ink-2: #4A5650; --ink-3: #646F69; --line: #DDE3DE;
+  --before: #B42318; --before-soft: #FBE4E1; --after: #1E7A46; --after-soft: #E4F3E9; --brand: #00764A;
+  --font: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --canvas: #0E1512; --surface: #161F1A; --ink: #E7EDE9; --ink-2: #B5C1BA; --ink-3: #8C9A92; --line: #2A3832;
+  --before: #F2867B; --before-soft: #3D1D1A; --after: #5BD08F; --after-soft: #173326; --brand: #3CC384; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --canvas: #0E1512; --surface: #161F1A; --ink: #E7EDE9; --ink-2: #B5C1BA; --ink-3: #8C9A92; --line: #2A3832;
+  --before: #F2867B; --before-soft: #3D1D1A; --after: #5BD08F; --after-soft: #173326; --brand: #3CC384; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+.wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 44px; }
+h1 { font-size: 28px; margin: 0; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0; line-height: 1.3; }
+p { margin: 0; }
+a { color: var(--brand); }
+.muted { color: var(--ink-2); }
+.mono { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+header { display: grid; gap: 10px; max-width: 72ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 4px; }
+.stats div { font-size: 14px; color: var(--ink-2); }
+.stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { font-size: 13px; text-decoration: none; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); }
+.toc a:hover { border-color: var(--brand); color: var(--ink); }
+.pair { display: grid; gap: 12px; scroll-margin-top: 16px; }
+.pair-head { display: grid; gap: 4px; }
+.pair-head .row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.pair-head ul { margin: 2px 0 0; padding-left: 18px; color: var(--ink-2); display: grid; gap: 2px; max-width: 80ch; font-size: 14px; }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.shots.phone { grid-template-columns: repeat(2, minmax(0, 260px)); }
+figure { margin: 0; display: grid; gap: 6px; }
+figcaption { font-size: 12px; font-weight: 700; justify-self: start; padding: 1px 8px; border-radius: 4px; }
+.b figcaption { background: var(--before-soft); color: var(--before); }
+.a figcaption { background: var(--after-soft); color: var(--after); }
+figure img { width: 100%; max-width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.b img { border-color: var(--before); }
+.a img { border-color: var(--after); }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; }
+.note ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+@media (max-width: 700px) { .shots, .shots.phone { grid-template-columns: 1fr; } h1 { font-size: 23px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="mono">P-ARCHIVE · Phases 0 to 3 · 2 Dec 2026</p>
+    <h1>The redesign so far: before and after</h1>
+    <p class="muted">Same screens, same data and same admin account, captured at the start of the audit and again now. Every change below is on <span class="mono">main</span>.</p>
+    <div class="stats">
+      <div><b>18</b> screens compared</div>
+      <div><b>6</b> pushed commits</div>
+      <div>Tests <b>312</b> passing (was 7 files failing, 2 crashing)</div>
+      <div>Distinct colours <b>230 → 46</b> tokens</div>
+    </div>
+    <nav class="toc" aria-label="Screens">
+      <a href="#login">Login</a><a href="#dashboard">Dashboard</a><a href="#library">Library</a><a href="#upload">Upload</a><a href="#preview">Preview</a><a href="#chat">Lightning AI</a><a href="#thread">AI answer</a><a href="#notifications">Notifications</a><a href="#processing">Processing</a><a href="#reviews">Review queue</a><a href="#account">My Account</a><a href="#security">Security</a><a href="#users">Users</a><a href="#storage">Storage</a><a href="#help">Help</a><a href="#dark">Dark mode</a><a href="#phone">Phone</a>
+    </nav>
+  </header>
+
+  <section class="pair" id="login">
+    <div class="pair-head"><div class="row"><h2>Login</h2><span class="mono">P0-1 · Phase 1</span></div>
+      <ul><li>The default password is no longer printed on the page.</li><li>New typeface and colours; the green panel keeps its white text.</li><li>Anyone still on a shared or temporary password must choose a new one after signing in.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/login-before.jpg" alt="Login page with 'Default password: P@55w0rd' printed under the form"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/login-after.jpg" alt="Login page with only 'Need access? Contact your administrator.'"></figure></div>
+  </section>
+
+  <section class="pair" id="dashboard">
+    <div class="pair-head"><div class="row"><h2>Dashboard</h2><span class="mono">P3-1 to P3-4 · Phase 2</span></div>
+      <ul><li>"Welcome back, Admin!" became "Dashboard" with "33 items need your attention."</li><li>New "Needs your attention" list: turn on 2FA, 22 to review, 8 failed files, 3 reset requests.</li><li>One Recent activity list (Mine / Shared with me) replaced three file lists; the six busiest folders replaced the carousel of empty ones.</li><li>The menu now has Work and Admin sections with gold counts.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/dashboard-before.jpg" alt="Old dashboard with greeting, folder carousel and three file lists"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/dashboard-after.jpg" alt="New dashboard with attention list, recent activity and top folders"></figure></div>
+  </section>
+
+  <section class="pair" id="library">
+    <div class="pair-head"><div class="row"><h2>Library</h2><span class="mono">P3-5 to P3-8</span></div>
+      <ul><li>The green slogan and stat strip became a plain "Library" title.</li><li>Folders are a list beside the table instead of a carousel.</li><li>One fact per column (Owner, Modified, Version, Access); the page scrolls instead of the table.</li><li>Access now says who can open each file: Only you, Owner only, All employees, Anyone with link.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/library-before.jpg" alt="Old library with slogan, stat strip, folder carousel and mixed columns"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/library-after.jpg" alt="New library with folder list and clear columns"></figure></div>
+  </section>
+
+  <section class="pair" id="upload">
+    <div class="pair-head"><div class="row"><h2>Upload</h2><span class="mono">P3-10 · P3-11 · P2-6</span></div>
+      <ul><li>No 01 / 02 step numbers and no "Good to know" tiles; the limits are one line inside the drop zone.</li><li>The Upload button sits at the end of the form and names the count ("Upload 3 files").</li><li>Aligned left with the other pages instead of a narrow centred column.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/upload-before.jpg" alt="Old upload page with numbered steps, tips column and button at the top"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/upload-after.jpg" alt="New upload page with one drop zone and the button at the bottom"></figure></div>
+  </section>
+
+  <section class="pair" id="preview">
+    <div class="pair-head"><div class="row"><h2>Opening a document</h2><span class="mono">P0-2 · P0-3 · P3-12</span></div>
+      <ul><li>With the editor server off, this used to be a blank page with a Docker command.</li><li>Now it shows the app's own read-only copy inside the normal layout, with a breadcrumb, Download, Edit details and Edit document.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/preview-before.jpg" alt="Blank page with a red docker compose message"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/preview-after.jpg" alt="Document preview with breadcrumb and action buttons"></figure></div>
+  </section>
+
+  <section class="pair" id="chat">
+    <div class="pair-head"><div class="row"><h2>Lightning AI: start</h2><span class="mono">P3-14 · P3-16 · Phase 2</span></div>
+      <ul><li>"Where should we begin?" became "Ask about your documents", with one line saying what it searches.</li><li>Three specific suggestions instead of eleven chips, buttons and pickers; the pickers sit behind "Search options".</li><li>The chat now sits inside the main layout; history is grouped by date.</li><li>Answers come from your documents only, never general knowledge.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/chat-before.jpg" alt="Old chat start screen in its own layout with many chips"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/chat-after.jpg" alt="New chat start screen inside the main layout"></figure></div>
+  </section>
+
+  <section class="pair" id="thread">
+    <div class="pair-head"><div class="row"><h2>Lightning AI: answer</h2><span class="mono">P3-15 · P3-16 · P3-32</span></div>
+      <ul><li>Five large source boxes became a numbered list, three shown and the rest under "Show 2 more"; the [1] marks in the answer link to them.</li><li>You can rename the open conversation.</li><li>New answers are asked to be short and direct, without empty sections. This answer predates that change.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/thread-before.jpg" alt="Old answer with five large source cards"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/thread-after.jpg" alt="Same answer with a compact numbered source list"></figure></div>
+  </section>
+
+  <section class="pair" id="notifications">
+    <div class="pair-head"><div class="row"><h2>Notifications</h2><span class="mono">P3-17 · P3-18</span></div>
+      <ul><li>One list with dividers instead of a card per alert.</li><li>READ / UNREAD badges and the coloured edge are gone; unread items are bold.</li><li>Reset requests show a gold "Needs action" badge and a "Review request" button.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/notifications-before.jpg" alt="Old notifications as separate cards with several badges"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/notifications-after.jpg" alt="New notifications as one list with Needs action badges"></figure></div>
+  </section>
+
+  <section class="pair" id="processing">
+    <div class="pair-head"><div class="row"><h2>Processing</h2><span class="mono">P0-11 · P3-19</span></div>
+      <ul><li>The status counts are now filter tabs.</li><li>Unsupported files offer "Replace file" instead of a Retry that can never work.</li><li>Reachable from the menu, with a count of failed files.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/processing-before.jpg" alt="Old processing queue"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/processing-after.jpg" alt="New processing page with filter tabs"></figure></div>
+  </section>
+
+  <section class="pair" id="reviews">
+    <div class="pair-head"><div class="row"><h2>Review queue</h2><span class="mono">P3-20</span></div>
+      <ul><li>The suggested category and department lead each row instead of small grey text.</li><li>Accept, Change and Reject sit on the row; the repeated yellow badge is gone.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/reviews-before.jpg" alt="Old classification review queue"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/reviews-after.jpg" alt="New review queue with inline actions"></figure></div>
+  </section>
+
+  <section class="pair" id="account">
+    <div class="pair-head"><div class="row"><h2>Settings: My Account</h2><span class="mono">P3-22 · P3-23 · Phase 2</span></div>
+      <ul><li>Settings now keeps the main menu; admin tools moved to the sidebar's Admin section.</li><li>One "Your details" form with one Save button, without the decorative field icons.</li><li>App, AI and session settings moved to an admin-only System page.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/account-before.jpg" alt="Old My Account page in its own layout"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/account-after.jpg" alt="New My Account page inside the main layout"></figure></div>
+  </section>
+
+  <section class="pair" id="security">
+    <div class="pair-head"><div class="row"><h2>Privacy and security</h2><span class="mono">P0-7 · P3-24 · test fixes</span></div>
+      <ul><li>The page used to load with an admin card above its own title.</li><li>The two-factor setup section had been missing since 16 Nov, so nobody could turn 2FA on. It is back.</li><li>Admins without 2FA see a warning.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/security-before.jpg" alt="Old security page with a card above the title and no 2FA section"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/security-after.jpg" alt="New security page with warning and Enable 2FA"></figure></div>
+  </section>
+
+  <section class="pair" id="users">
+    <div class="pair-head"><div class="row"><h2>Admin: Users</h2><span class="mono">P3-25</span></div>
+      <ul><li>Roles look different at a glance; 2FA shows a tick or a dash instead of a yellow pill on every row.</li><li>"Active" is plain text; only "Inactive" stands out. Bigger Edit buttons.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/users-before.jpg" alt="Old users table"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/users-after.jpg" alt="New users table"></figure></div>
+  </section>
+
+  <section class="pair" id="storage">
+    <div class="pair-head"><div class="row"><h2>Admin: Storage</h2><span class="mono">P0-10 · P3-29</span></div>
+      <ul><li>A small floating card became a full-width table with a bar per department.</li><li>The duplicate departments (FSD, OGM, ISD) were merged.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/storage-before.jpg" alt="Old storage card with duplicate departments"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/storage-after.jpg" alt="New storage table with bars"></figure></div>
+  </section>
+
+  <section class="pair" id="help">
+    <div class="pair-head"><div class="row"><h2>Help</h2><span class="mono">P3-30</span></div>
+      <ul><li>A green banner and a grid of links became nine short answers to common questions.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/help-before.jpg" alt="Old help page with gradient banner and link cards"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/help-after.jpg" alt="New help page with expandable answers"></figure></div>
+  </section>
+
+  <section class="pair" id="dark">
+    <div class="pair-head"><div class="row"><h2>Dark mode</h2><span class="mono">Phase 1</span></div>
+      <ul><li>Colours come from one set of tokens, so dark mode matches light mode.</li><li>The stray blue table headings and the button that changed colour between themes are gone.</li></ul></div>
+    <div class="shots"><figure class="b"><figcaption>Before</figcaption><img src="img/dark-before.jpg" alt="Old dashboard in dark mode"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/dark-after.jpg" alt="New dashboard in dark mode"></figure></div>
+  </section>
+
+  <section class="pair" id="phone">
+    <div class="pair-head"><div class="row"><h2>On a phone</h2><span class="mono">P0-9 · Phase 3</span></div>
+      <ul><li>Dashboard: table headings no longer overlap; lists fit the screen.</li><li>Library: no sideways overflow; the table keeps name, date and menu.</li></ul></div>
+    <div class="shots phone"><figure class="b"><figcaption>Before</figcaption><img src="img/phone-dashboard-before.jpg" alt="Old phone dashboard with overlapping headings"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/phone-dashboard-after.jpg" alt="New phone dashboard"></figure></div>
+    <div class="shots phone"><figure class="b"><figcaption>Before</figcaption><img src="img/phone-library-before.jpg" alt="Old phone library overflowing"></figure>
+      <figure class="a"><figcaption>After</figcaption><img src="img/phone-library-after.jpg" alt="New phone library fitting the screen"></figure></div>
+  </section>
+
+  <section class="note">
+    <h2>Not shown here</h2>
+    <ul>
+      <li>Behind-the-scenes work: one shared stylesheet, colour and type tokens, IBM Plex, page styles moved out of the views, and the test suite made green without calling the real AI.</li>
+      <li>Admin Categories, Departments, Audit log and System health changed too (keyword counts, coloured action types, one health banner).</li>
+      <li>Still open: the Library detail panel, permanent delete in the Recycle bin, email changes and editor templates. These wait on your decisions.</li>
+      <li>Next: Phase 4 (wording) and Phase 5 (checks).</li>
+    </ul>
+  </section>
+</div>

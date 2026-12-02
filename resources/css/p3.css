@@ -658,7 +658,7 @@ a.p3-list-title:hover { color: var(--brand-ink); text-decoration: underline; }
 .p3-list-actions { display: flex; align-items: center; gap: .375rem; flex: 0 0 auto; }
 .p3-list-empty { padding: 2.5rem 1rem; text-align: center; color: var(--ink-3); }
 .p3-list-group { padding: .5rem 1rem; background: var(--surface-2); font-size: var(--fs-meta); font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line-soft); }
-@media (max-width: 575.98px) { .p3-list-row { flex-wrap: wrap; } .p3-list-actions { width: 100%; } }
+@media (max-width: 575.98px) { .p3-list-row:has(.p3-list-actions) { flex-wrap: wrap; } .p3-list-actions { width: 100%; } }
 /* Filter tabs above a list */
 .p3-tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .75rem; }
 .p3-tab { padding: .3125rem .75rem; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
