@@ -30,24 +30,24 @@ class SettingsFeaturesTest extends TestCase
         $this->actingAs($user)
             ->get(route('settings.index'))
             ->assertOk()
-            ->assertSee('My Account')
-            ->assertDontSee('App Basics')
-            ->assertDontSee('AI Settings')
+            ->assertSee('My account')
+            ->assertDontSee('App basics')
+            ->assertDontSee('AI settings')
             ->assertDontSee('View only');
 
         // Security + Preferences live on their own sidebar sub-pages.
         $this->actingAs($user)
             ->get(route('settings.security'))
             ->assertOk()
-            ->assertSee('Change Password')
-            ->assertSee('Two-Factor Authentication')
-            ->assertDontSee('App Basics');
+            ->assertSee('Change password')
+            ->assertSee('Two-factor authentication')
+            ->assertDontSee('App basics');
 
         $this->actingAs($user)
             ->get(route('settings.preferences'))
             ->assertOk()
             ->assertSee('Appearance')
-            ->assertSee('Email Notifications');
+            ->assertSee('Email notifications');
     }
 
     public function test_admin_still_sees_system_settings_cards(): void
@@ -57,16 +57,16 @@ class SettingsFeaturesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('settings.index'))
             ->assertOk()
-            ->assertDontSee('App Basics')
-            ->assertDontSee('AI Settings');
+            ->assertDontSee('App basics')
+            ->assertDontSee('AI settings');
 
         // System settings moved to their own admin page (audit P3-22).
         $this->get(route('settings.system'))
             ->assertOk()
-            ->assertSee('App Basics')
-            ->assertSee('AI Settings')
+            ->assertSee('App basics')
+            ->assertSee('AI settings')
             ->assertSee('Documents')
-            ->assertSee('Save Settings');
+            ->assertSee('Save settings');
     }
 
     public function test_profile_update_saves_names_job_title_and_organization(): void

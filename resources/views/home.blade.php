@@ -161,7 +161,7 @@
     <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
         <div class="modal-content" style="border-radius:var(--radius-lg);overflow:hidden;">
             <div class="modal-header" style="background:var(--brand-ink);color:#fff;border:0;">
-                <h5 class="modal-title" id="passwordResetPopupLabel"><i class="bi bi-check-circle-fill me-2"></i>Password Reset Approved</h5>
+                <h5 class="modal-title" id="passwordResetPopupLabel"><i class="bi bi-check-circle-fill me-2"></i>Password reset approved</h5>
             </div>
             <div class="modal-body text-center py-4">
                 <div class="mb-3">

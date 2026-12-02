@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('settings-content')
-<h4>{{ isset($department) ? 'Edit Department' : 'New Department' }}</h4>
+<h4>{{ isset($department) ? 'Edit department' : 'New department' }}</h4>
 <p class="text-muted">Use the approved PANELCO III department name or acronym exactly as provided.</p>
 <div class="card card-p3 p-4">
 <form method="POST" action="{{ isset($department) ? route('admin.departments.update', $department) : route('admin.departments.store') }}">

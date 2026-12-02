@@ -526,7 +526,7 @@ class DocumentController extends Controller
 
         return response()->json([
             'ok' => true,
-            'saved_at' => $document->content_updated_at->format('M d, Y H:i:s'),
+            'saved_at' => $document->content_updated_at->format('d M Y, H:i:s'),
             'content_length' => mb_strlen((string) $document->content),
         ]);
     }

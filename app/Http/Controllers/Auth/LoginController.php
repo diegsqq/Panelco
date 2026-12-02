@@ -94,7 +94,7 @@ class LoginController extends Controller
         try {
             Mail::to($user->email)->send(new SecurityAlert(
                 'New sign-in to your P-ARCHIVE account',
-                'A new sign-in to your P-ARCHIVE account was detected from ' . request()->ip() . ' at ' . now()->format('M d, Y h:i A') . '. If this was not you, change your password immediately.'
+                'A new sign-in to your P-ARCHIVE account was detected from ' . request()->ip() . ' at ' . now()->format('d M Y, H:i') . '. If this was not you, change your password immediately.'
             ));
         } catch (\Throwable $e) {
             report($e);

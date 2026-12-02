@@ -44,7 +44,7 @@
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-key"></i></span>
-<div><div class="fw-semibold">{{ __('settings.change_password') }}</div><small class="text-muted">At least 12 characters with uppercase and lowercase letters, a number, and a symbol.</small></div>
+<div><div class="fw-semibold">{{ __('settings.change_password') }}</div></div>
 </div>
 <form method="POST" action="{{ route('settings.password') }}">
 @csrf
@@ -56,7 +56,7 @@
 <button type="button" class="btn btn-outline-secondary pw-toggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
 </div>
 <div class="mb-3">
-<label class="form-label">{{ __('settings.new_password') }} <span class="text-muted small">{{ __('settings.new_password_hint') }}</span></label>
+<label class="form-label">{{ __('settings.new_password') }}</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
 <input type="password" name="password" id="newPw" class="form-control" required minlength="12" autocomplete="new-password">
 <button type="button" class="btn btn-outline-secondary pw-toggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
@@ -80,7 +80,7 @@
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-phone-shield"></i></span>
-<div><div class="fw-semibold">Two-Factor Authentication (2FA)</div><small class="text-muted">Google Authenticator or any TOTP app — no SMS needed.</small></div>
+<div><div class="fw-semibold">Two-factor authentication (2FA)</div><small class="text-muted">Google Authenticator or any TOTP app — no SMS needed.</small></div>
 </div>
 
 <div class="mt-2">
@@ -92,7 +92,7 @@
 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
 <form method="POST" action="{{ route('settings.2fa.disable') }}">
 @csrf
-<button class="btn btn-outline-danger" onclick="return confirm('Turn off two-factor authentication? Your account will be less protected.')"><i class="bi bi-shield-x me-1"></i>Turn OFF 2FA</button>
+<button class="btn btn-outline-danger" onclick="return confirm('Turn off two-factor authentication? Your account will be less protected.')"><i class="bi bi-shield-x me-1"></i>Turn off 2FA</button>
 </form>
 <span class="p3-security-chip"><i class="bi bi-phone me-1"></i>Authenticator app active</span>
 </div>
@@ -108,7 +108,7 @@
 <form method="POST" action="{{ route('settings.2fa.confirm') }}" class="d-flex gap-2 flex-wrap align-items-center">
 @csrf
 <input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="one-time-code" required>
-<button class="btn btn-outline-success px-3"><i class="bi bi-shield-check me-1"></i>Activate 2FA</button>
+<button class="btn btn-outline-success px-3"><i class="bi bi-shield-check me-1"></i>Turn on 2FA</button>
 </form>
 @elseif($pending2fa)
 <div class="alert alert-danger" role="alert">
@@ -126,7 +126,7 @@
 <div class="p3-security-note mb-3"><i class="bi bi-lightbulb-fill me-1"></i>Recommended — blocks sign-in even if your password leaks.</div>
 <form method="POST" action="{{ route('settings.2fa.setup') }}">
 @csrf
-<button class="btn btn-outline-success px-4"><i class="bi bi-shield-lock me-1"></i>Enable 2FA</button>
+<button class="btn btn-outline-success px-4"><i class="bi bi-shield-lock me-1"></i>Turn on 2FA</button>
 </form>
 @endif
 </div>
@@ -140,7 +140,7 @@
 <div class="card card-p3 p-4 mt-4">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div>
-<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-in activity</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-ins</h5>
 <small class="text-muted">Your latest successful and failed sign-ins, 2FA events, and sign-outs. Only you can see this account history.</small>
 </div>
 <span class="badge text-bg-secondary">Last 20 events</span>
@@ -168,7 +168,7 @@
 @if(!empty($event->metadata['user_agent'])) · {{ \Illuminate\Support\Str::limit($event->metadata['user_agent'], 140) }}@endif
 </div>
 </div>
-<time class="small text-muted text-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->format('M d, Y H:i') }}</time>
+<time class="small text-muted text-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->format('d M Y, H:i') }}</time>
 </div>
 @empty
 <p class="text-muted mb-0">No sign-in activity has been recorded yet.</p>

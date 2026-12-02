@@ -22,7 +22,7 @@
 @csrf
 
 {{-- Header --}}
-<x-page-header title="Upload" description="Upload files or a whole folder. For a single file, P-ARCHIVE suggests the details; you can change them before uploading." />
+<x-page-header title="Upload" description="Add files or a folder. For one file, P-ARCHIVE suggests the details." />
 
 {{-- Step 1 --}}
 <div class="up-section">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<x-page-header title="Recycle bin" description="Deleted documents stay here, with their versions, until a manager or administrator restores them." />
+<x-page-header title="Recycle bin" description="Deleted documents stay here until a manager or admin restores them." />
 
 @error('document')<div class="alert alert-danger">{{ $message }}</div>@enderror
 

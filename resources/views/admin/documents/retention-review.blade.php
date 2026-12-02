@@ -27,7 +27,7 @@
                         <td class="fw-semibold">{{ $document->title }}</td>
                         <td>{{ $document->department?->name ?? '—' }}</td>
                         <td>{{ $document->uploader?->name ?? 'Unknown' }}</td>
-                        <td class="text-nowrap">{{ $document->expiration_date->format('M d, Y') }}</td>
+                        <td class="text-nowrap">{{ $document->expiration_date->format('d M Y') }}</td>
                         <td>
                             <span class="badge {{ $isExpired ? 'text-bg-danger' : 'text-bg-warning' }}">
                                 {{ $isExpired ? 'Expired' : 'Expires soon' }}
@@ -38,7 +38,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted p-4">No expired or soon-to-expire documents.</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted p-4">No documents have expired or expire in the next {{ $upcomingDays }} days.</td></tr>
                 @endforelse
             </tbody>
         </table>

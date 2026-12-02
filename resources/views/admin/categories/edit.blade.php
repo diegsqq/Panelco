@@ -2,7 +2,7 @@
 @section('form-page', true)
 @section('settings-content')
 <div class="mb-3">
-    <h4 class="p3-page-title mb-0">Edit Category</h4>
+    <h4 class="p3-page-title mb-0">Edit category</h4>
     <small class="text-muted">Update how documents are classified into “{{ $category->name }}”.</small>
 </div>
 <div class="card card-p3 p-4">
@@ -13,7 +13,7 @@
     <input name="name" class="form-control" value="{{ old('name', $category->name) }}" placeholder="e.g. Maintenance" required>
 </div>
 <div class="mb-3">
-    <label class="form-label fw-semibold">Parent Category <span class="text-muted fw-normal">(optional, for subfolders)</span></label>
+    <label class="form-label fw-semibold">Parent category <span class="text-muted fw-normal">(optional, for subfolders)</span></label>
     <select name="parent_id" class="form-select">
         <option value="">— None (top-level) —</option>
         @foreach ($categories ?? [] as $c)
@@ -38,7 +38,7 @@
     <div class="form-text" id="aiKwMsg">Keywords match complete words or phrases in extracted text; review suggestions before saving.</div>
 </div>
 <div class="d-flex gap-2">
-    <button class="btn px-4"><i class="bi bi-check-lg me-1"></i>Save Changes</button>
+    <button class="btn px-4"><i class="bi bi-check-lg me-1"></i>Save changes</button>
     <a href="{{ route('admin.categories.index') }}" class="btn btn-outline-secondary">Cancel</a>
 </div>
 </form>

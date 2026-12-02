@@ -2,7 +2,7 @@
 @section('form-page', true)
 @section('settings-content')
 <div class="mb-3">
-    <h4 class="p3-page-title mb-0">New Category</h4>
+    <h4 class="p3-page-title mb-0">New category</h4>
     <small class="text-muted">Create a category to auto-classify uploaded documents.</small>
 </div>
 <div class="card card-p3 p-4">
@@ -13,7 +13,7 @@
     <input name="name" class="form-control" value="{{ old('name') }}" placeholder="e.g. Maintenance" required>
 </div>
 <div class="mb-3">
-    <label class="form-label fw-semibold">Parent Category <span class="text-muted fw-normal">(optional, for subfolders)</span></label>
+    <label class="form-label fw-semibold">Parent category <span class="text-muted fw-normal">(optional, for subfolders)</span></label>
     <select name="parent_id" class="form-select">
         <option value="">— None (top-level) —</option>
         @foreach ($categories ?? [] as $c)

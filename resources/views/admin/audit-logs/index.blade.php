@@ -3,7 +3,7 @@
 @section('settings-content')
 @vite('resources/css/pages/admin-audit-logs-index.css')
 <div class="mb-3">
-    <h4 class="p3-page-title">Audit Logs</h4>
+    <h4 class="p3-page-title">Audit log</h4>
     <form method="GET" class="d-flex flex-wrap gap-2" role="search">
         <select name="category" class="form-select form-select-sm w-auto" aria-label="Filter by event category">
         <option value="">All activity</option>
@@ -42,10 +42,10 @@
         @if($log->metadata['user_agent'] ?? false)<small class="text-muted p3-truncate" style="max-width:18rem" title="{{ $log->metadata['user_agent'] }}">{{ \Illuminate\Support\Str::limit($log->metadata['user_agent'], 60) }}</small>@endif
         @if($log->metadata['note'] ?? false)<div class="mt-1">{{ $log->metadata['note'] }}</div>@endif
                 </td>
-                <td class="text-nowrap" title="{{ $log->created_at }}">{{ $log->created_at->format('M d, H:i') }}</td>
+                <td class="text-nowrap" title="{{ $log->created_at }}">{{ $log->created_at->format('d M, H:i') }}</td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center text-muted p-4">No logs yet.</td></tr>
+            <tr><td colspan="6" class="text-center text-muted p-4">No activity matches these filters. Clear a filter to see more.</td></tr>
             @endforelse
         </tbody>
     </table>

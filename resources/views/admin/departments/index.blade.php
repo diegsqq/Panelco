@@ -11,7 +11,7 @@
 @forelse ($departments as $d)
 <tr><td class="fw-semibold">{{ $d->name }}</td><td><small class="text-muted">{{ \Illuminate\Support\Str::limit($d->description ?: '—', 80) }}</small></td><td>@php $kw = array_filter(array_map('trim', explode(',', (string) $d->keywords))); @endphp<span class="text-muted" title="{{ implode(', ', $kw) }}">{{ count($kw) ? count($kw).' keywords' : '—' }}</span></td><td class="tabular">{{ $d->users_count }}</td><td class="tabular">{{ $d->documents_count }}</td><td class="text-end"><a href="{{ route('admin.departments.edit', $d) }}" class="btn btn-sm btn-outline-secondary px-3">Edit</a></td></tr>
 @empty
-<tr><td colspan="6" class="text-center text-muted p-4">No departments yet.</td></tr>
+<tr><td colspan="6" class="text-center text-muted p-4">No departments yet. Add one with New department.</td></tr>
 @endforelse
 </tbody>
 </table>

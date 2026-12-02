@@ -2,7 +2,7 @@
 @section('form-page', true)
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-<h4 class="p3-page-title">Edit User</h4>
+<h4 class="p3-page-title">Edit user</h4>
 <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Users</a>
 </div>
 <div class="card card-p3 p-4">
@@ -19,7 +19,7 @@
 @method('PUT')
 <div class="row g-3">
 <div class="col-md-6">
-<label class="form-label">Full Name</label>
+<label class="form-label">Full name</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span><input name="name" class="form-control" value="{{ old('name', $user->name) }}" required></div>
 </div>
 <div class="col-md-6">
@@ -40,7 +40,7 @@
 <select name="role" class="form-select" required>@foreach (array_filter(\App\Models\User::ROLES, fn ($r) => $r !== \App\Models\User::ROLE_MANAGER || $user->role === \App\Models\User::ROLE_MANAGER) as $r)<option value="{{ $r }}" {{ old('role', $user->role) === $r ? 'selected' : '' }}>{{ \App\Models\User::roleLabel($r) }}</option>@endforeach</select>
 </div>
 <div class="col-md-4">
-<label class="form-label">Primary Department</label>
+<label class="form-label">Primary department</label>
 <select name="department_id" class="form-select"><option value="">— None —</option>@foreach ($departments as $d)<option value="{{ $d->id }}" {{ (string) old('department_id', $user->department_id) === (string) $d->id ? 'selected' : '' }}>{{ $d->name }}</option>@endforeach</select>
 </div>
 @unless ($user->isAdmin())
@@ -64,7 +64,7 @@
 @endunless
 </div>
 <div class="d-flex gap-2 mt-4">
-<button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>Save Changes</button>
+<button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>Save changes</button>
 <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
 </div>
 </form>
@@ -91,7 +91,7 @@ All departments (administrator access)
 <dt class="col-sm-4 text-muted">Last successful sign-in</dt>
 <dd class="col-sm-8">
 @if ($lastSuccessfulSignIn)
-<time datetime="{{ $lastSuccessfulSignIn->created_at->toIso8601String() }}">{{ $lastSuccessfulSignIn->created_at->format('M d, Y H:i') }}</time>
+<time datetime="{{ $lastSuccessfulSignIn->created_at->toIso8601String() }}">{{ $lastSuccessfulSignIn->created_at->format('d M Y, H:i') }}</time>
 @else
 No successful sign-in recorded
 @endif
@@ -103,7 +103,7 @@ No successful sign-in recorded
 <small class="text-muted d-block mb-3">Record the review outcome for the audit trail. This does not change account access.</small>
 @if ($latestAccessReview)
 <div class="border rounded p-3 mb-3">
-<div class="small text-muted mb-1">Last reviewed by {{ $latestAccessReview->user?->name ?? 'an administrator' }} on {{ $latestAccessReview->created_at->format('M d, Y H:i') }}</div>
+<div class="small text-muted mb-1">Last reviewed by {{ $latestAccessReview->user?->name ?? 'an administrator' }} on {{ $latestAccessReview->created_at->format('d M Y, H:i') }}</div>
 <div>{{ $latestAccessReview->metadata['note'] ?? '' }}</div>
 </div>
 @else
@@ -134,7 +134,7 @@ No successful sign-in recorded
 <div class="card card-p3 p-4 mt-4">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div>
-<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-in activity</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-ins</h5>
 <small class="text-muted">Recent authentication events for this account, visible to administrators.</small>
 </div>
 <span class="badge text-bg-secondary">Last 20 events</span>
@@ -162,7 +162,7 @@ No successful sign-in recorded
 @if(!empty($event->metadata['user_agent'])) · {{ \Illuminate\Support\Str::limit($event->metadata['user_agent'], 140) }}@endif
 </div>
 </div>
-<time class="small text-muted text-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->format('M d, Y H:i') }}</time>
+<time class="small text-muted text-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->format('d M Y, H:i') }}</time>
 </div>
 @empty
 <p class="text-muted mb-0">No sign-in activity has been recorded for this account yet.</p>

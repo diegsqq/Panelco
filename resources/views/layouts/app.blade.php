@@ -107,7 +107,7 @@
                                         <div class="fw-semibold" style="font-size:var(--fs-table);">{{ $n->title }}</div>
                                         <div class="text-muted small" style="white-space:normal;overflow-wrap:anywhere;">{{ $n->message }}</div>
                                         <div class="text-muted" style="font-size:var(--fs-meta);">{{ $n->created_at?->diffForHumans() }}</div>
-                                        <div class="text-primary small mt-1" style="font-size:var(--fs-meta);"><i class="bi bi-arrow-right me-1"></i>Click to review</div>
+                                        <div class="text-primary small mt-1" style="font-size:var(--fs-meta);">Review request</div>
                                     </div>
                                 </a>
                                 @else
@@ -214,7 +214,7 @@
                     </div>
 
                     <div class="smn-section">Account</div>
-                    <button class="smn-item active" data-panel="account"><i class="bi bi-person-circle"></i> My Account</button>
+                    <button class="smn-item active" data-panel="account"><i class="bi bi-person-circle"></i> My account</button>
                     <button class="smn-item" data-panel="security"><i class="bi bi-shield-lock"></i> Privacy &amp; Security</button>
                     <button class="smn-item" data-panel="appearance"><i class="bi bi-palette"></i> Appearance</button>
                     <button class="smn-item" data-panel="notifications"><i class="bi bi-bell"></i> Notifications</button>
@@ -234,7 +234,7 @@
 
                     {{-- ── Account panel ── --}}
                     <div class="s-panel" id="sPanel-account">
-                        <div class="s-panel-title">My Account</div>
+                        <div class="s-panel-title">My account</div>
                         <div class="s-panel-sub">Profile picture and personal details.</div>
 
                         {{-- Avatar + name hero --}}

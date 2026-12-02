@@ -120,7 +120,7 @@ class AuthenticationAuditTest extends TestCase
 
         $this->actingAs($user)->get(route('settings.security'))
             ->assertOk()
-            ->assertSee('Recent sign-in activity')
+            ->assertSee('Recent sign-ins')
             ->assertSee('Signed in successfully')
             ->assertSee('Failed sign-in attempt')
             ->assertSee('Sign-in temporarily locked')

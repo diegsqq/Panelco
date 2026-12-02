@@ -12,7 +12,7 @@
             <form method="POST" action="{{ route('two-factor.verify') }}">
                 @csrf
                 <div class="mb-3">
-                    <label for="code" class="form-label">Authentication Code</label>
+                    <label for="code" class="form-label">Authentication code</label>
                     <input id="code" name="code" class="form-control @error('code') is-invalid @enderror text-center"
                         style="letter-spacing:6px;font-size:var(--fs-page);font-weight:700;max-width:220px;margin:0 auto"
                         inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required autofocus

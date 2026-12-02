@@ -562,7 +562,7 @@ class ChatController extends Controller
         $q = mb_strtolower(trim($question));
 
         if (preg_match('/^(hi|hello|hey|good\s?(morning|afternoon|evening)|kumusta|magandang\s?\w*)\b/', $q)) {
-            return "Hello! I'm Lightning, PANELCO III's document assistant. Ask me anything — about your uploaded documents, or any general question you have.";
+            return "Hello. I'm Lightning AI. Ask me about the documents you can open in P-ARCHIVE, and I will answer with the source.";
         }
 
         if (preg_match('/who are you|what are you|your name|about yourself/', $q)) {

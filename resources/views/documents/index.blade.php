@@ -129,7 +129,7 @@
                         <tr class="lib-doc-row" data-id="{{ $doc->id }}"
                             data-title="{{ $doc->display_title }}"
                             data-sub="{{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }} / {{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}"
-                            data-modified="{{ $doc->updated_at?->format('M d, Y') ?? '—' }}"
+                            data-modified="{{ $doc->updated_at?->format('d M Y') ?? '—' }}"
                             data-status="{{ ucfirst($doc->processing_status ?? 'pending') }}"
                             data-version="v{{ $doc->version_number ?? '1' }}"
                             data-dept="{{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}"
@@ -199,7 +199,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5">
                                 <i class="bi bi-folder2-open fs-2" style="color:var(--ink-3)"></i>
-                                <p class="fw-semibold mt-2 mb-2" style="color:var(--ink-3)">No documents found.</p>
+                                <p class="fw-semibold mt-2 mb-2" style="color:var(--ink-3)">No documents match this view. Clear the search or filters, or upload a document.</p>
                                 <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:var(--brand);color:#fff;border-radius:var(--radius-lg)">Upload a document</a>
                             </td>
                         </tr>

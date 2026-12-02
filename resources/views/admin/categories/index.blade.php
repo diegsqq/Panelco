@@ -14,7 +14,7 @@
         <tr><td class="ps-4"><span class="text-muted me-1" aria-hidden="true">└</span>{{ $child->name }}</td><td>@php $kw = array_filter(array_map('trim', explode(',', (string) $child->keywords))); @endphp<span class="text-muted" title="{{ implode(', ', $kw) }}">{{ count($kw) ? count($kw).' keywords' : '—' }}</span></td><td class="tabular">{{ $child->documents_count }}</td><td class="text-end"><a href="{{ route('admin.categories.edit', $child) }}" class="btn btn-sm btn-outline-secondary px-3">Edit</a></td></tr>
     @endforeach
 @empty
-    <tr><td colspan="4" class="text-center text-muted p-4">No categories yet.</td></tr>
+    <tr><td colspan="4" class="text-center text-muted p-4">No categories yet. Add one with New category.</td></tr>
 @endforelse
 </tbody>
 </table>

@@ -219,7 +219,7 @@ class Phase9AdminTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.users.edit', $user))
             ->assertOk()
-            ->assertSee('Recent sign-in activity')
+            ->assertSee('Recent sign-ins')
             ->assertSee('Signed in successfully')
             ->assertSee('Sign-in temporarily locked')
             ->assertSee('192.0.2.20')
@@ -263,7 +263,7 @@ class Phase9AdminTest extends TestCase
             ->assertSee('Review Primary Department')
             ->assertSee('Review Additional Department')
             ->assertSee('Enabled')
-            ->assertSee($lastSuccessfulSignIn->created_at->format('M d, Y H:i'));
+            ->assertSee($lastSuccessfulSignIn->created_at->format('d M Y, H:i'));
     }
 
     public function test_admin_can_record_audited_access_review_notes_without_changing_user_access(): void

@@ -65,4 +65,25 @@ class NavigationTest extends TestCase
 
         $this->assertSame([], $offenders, 'Views still mention SmartDocs: '.implode(', ', $offenders));
     }
+
+    public function test_views_avoid_filler_phrases(): void
+    {
+        // Audit P4-1: no greetings, slogans or chatbot openers in the interface.
+        $banned = ['Welcome back', 'Glad to have you back', "Let's get started", 'Where should we begin', 'Everything is up to date', 'Your documents, connected', 'Click to review'];
+        $offenders = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php') || str_contains($file->getPathname(), 'welcome.blade.php')) {
+                continue;
+            }
+            $text = preg_replace(['/\{\{--.*?--\}\}/s', '/<!--.*?-->/s'], '', file_get_contents($file->getPathname()));
+            foreach ($banned as $phrase) {
+                if (stripos($text, $phrase) !== false) {
+                    $offenders[] = basename($file->getPathname()).': '.$phrase;
+                }
+            }
+        }
+
+        $this->assertSame([], $offenders, 'Filler phrases found: '.implode(', ', $offenders));
+    }
 }

@@ -24,15 +24,15 @@
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-window"></i></span>
-<div><div class="fw-semibold">App Basics</div><small class="text-muted">Name and contact shown across the system.</small></div>
+<div><div class="fw-semibold">App basics</div><small class="text-muted">Name and contact shown across the system.</small></div>
 </div>
 <div class="row g-3">
 <div class="col-md-8">
-<label for="settingsAppName" class="form-label">App Name</label>
+<label for="settingsAppName" class="form-label">App name</label>
 <input id="settingsAppName" name="app_name" class="form-control" value="{{ old('app_name', $val('app_name', config('app.name'))) }}" required>
 </div>
 <div class="col-md-4">
-<label for="settingsSupportEmail" class="form-label">Support Email</label>
+<label for="settingsSupportEmail" class="form-label">Support email</label>
 <input id="settingsSupportEmail" name="support_email" type="email" class="form-control" value="{{ old('support_email', $val('support_email')) }}" placeholder="it@panelco.gov.ph">
 </div>
 </div>
@@ -43,11 +43,11 @@
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-robot"></i></span>
-<div><div class="fw-semibold">AI Settings</div><small class="text-muted">Model behavior and feature toggles.</small></div>
+<div><div class="fw-semibold">AI settings</div><small class="text-muted">Model behavior and feature toggles.</small></div>
 </div>
 <div class="row g-3">
 <div class="col-md-6">
-<label for="settingsAiModel" class="form-label">Model Override <span class="text-muted small">(blank = .env)</span></label>
+<label for="settingsAiModel" class="form-label">Model override <span class="text-muted small">(blank = .env)</span></label>
 <input id="settingsAiModel" name="ai_model" class="form-control" value="{{ old('ai_model', $val('ai_model')) }}" placeholder="gpt-4o-mini">
 </div>
 <div class="col-md-3">
@@ -55,7 +55,7 @@
 <input id="settingsAiTemperature" name="ai_temperature" type="number" step="0.1" min="0" max="2" class="form-control" value="{{ old('ai_temperature', $val('ai_temperature', '0.2')) }}" required>
 </div>
 <div class="col-md-3">
-<label for="settingsAiMaxTokens" class="form-label">Max Tokens</label>
+<label for="settingsAiMaxTokens" class="form-label">Max tokens</label>
 <input id="settingsAiMaxTokens" name="ai_max_tokens" type="number" min="64" max="8192" class="form-control" value="{{ old('ai_max_tokens', $val('ai_max_tokens', '1024')) }}" required>
 </div>
 <div class="col-12 d-flex flex-wrap gap-3 pt-1 align-items-center">
@@ -76,11 +76,11 @@
 </div>
 <div class="row g-3">
 <div class="col-md-4">
-<label for="settingsUploadMaxKb" class="form-label">Max Upload (KB) <span class="text-muted small">(max 1 GB)</span></label>
+<label for="settingsUploadMaxKb" class="form-label">Max upload (KB) <span class="text-muted small">(max 1 GB)</span></label>
 <input id="settingsUploadMaxKb" name="upload_max_kb" type="number" min="1024" max="1048576" step="1024" class="form-control" value="{{ old('upload_max_kb', $val('upload_max_kb', '1048576')) }}" required>
 </div>
 <div class="col-md-8">
-<label for="settingsAllowedExtensions" class="form-label">Allowed Extensions <span class="text-muted small">(comma-separated)</span></label>
+<label for="settingsAllowedExtensions" class="form-label">Allowed file types <span class="text-muted small">(comma-separated)</span></label>
 <input id="settingsAllowedExtensions" name="allowed_extensions" class="form-control" value="{{ old('allowed_extensions', $val('allowed_extensions', 'pdf,docx,txt,png,jpg,jpeg')) }}" required>
 </div>
 <div class="col-md-6">
@@ -94,7 +94,7 @@
 </div>
 
 <div class="d-flex gap-2 mt-3">
-<button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>Save Settings</button>
+<button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>Save settings</button>
 <a href="{{ route('settings.preferences') }}" class="btn btn-outline-secondary px-4">Reset</a>
 </div>
 </form>
@@ -113,13 +113,13 @@
 @method('PUT')
 <div class="row g-3">
 <div class="col-md-6">
-<label class="form-label">Session Timeout (minutes)</label>
+<label class="form-label">Session timeout (minutes)</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-clock"></i></span>
 <input name="session_timeout_minutes" type="number" min="5" max="1440" class="form-control" value="{{ old('session_timeout_minutes', $val('session_timeout_minutes', config('session.lifetime'))) }}" required></div>
 <small class="text-muted">5 – 1440 minutes. Users are signed out after this idle period.</small>
 </div>
 <div class="col-md-6">
-<label class="form-label">Audit Log Retention (days)</label>
+<label class="form-label">Audit log retention (days)</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-journal-text"></i></span>
 <input name="audit_retention_days" type="number" min="1" max="3650" class="form-control" value="{{ old('audit_retention_days', $val('audit_retention_days', '90')) }}" required></div>
 <small class="text-muted">1 – 3650 days. Older audit entries are purged automatically.</small>
@@ -130,11 +130,11 @@
 @else
 <div class="row g-3">
 <div class="col-md-6">
-<label class="form-label">Session Timeout (minutes)</label>
+<label class="form-label">Session timeout (minutes)</label>
 <input type="number" class="form-control" value="{{ $val('session_timeout_minutes', '120') }}" disabled>
 </div>
 <div class="col-md-6">
-<label class="form-label">Audit Log Retention (days)</label>
+<label class="form-label">Audit log retention (days)</label>
 <input type="number" class="form-control" value="{{ $val('audit_retention_days', '90') }}" disabled>
 </div>
 </div>
@@ -147,7 +147,7 @@
 
 <script>
 (function () {
-    // AI feature pills: toggle + save instantly via AJAX (no "Save Settings" click needed).
+    // AI feature pills: toggle + save instantly via AJAX (no "Save settings" click needed).
     var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
             || document.querySelector('input[name="_token"]')?.value
             || '';

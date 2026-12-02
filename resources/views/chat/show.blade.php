@@ -78,7 +78,7 @@
                 <div class="lg-msg-user">
                     <div>
                         <div class="lg-msg-user-bubble">{{ $msg->content }}</div>
-                        <div class="lg-msg-time text-end">{{ $msg->created_at->format('g:i A') }}</div>
+                        <div class="lg-msg-time text-end">{{ $msg->created_at->format('d M Y, H:i') }}</div>
                     </div>
                 </div>
                 @else
@@ -95,7 +95,7 @@
                                 }
                             @endphp
                             {!! $answerHtml !!}
-                            <div class="lg-msg-time">{{ $msg->created_at->format('g:i A') }}</div>
+                            <div class="lg-msg-time">{{ $msg->created_at->format('d M Y, H:i') }}</div>
                         </div>
                         @if($msg->sources->isNotEmpty())
                         {{-- Compact numbered sources, first three shown (audit P3-15) --}}

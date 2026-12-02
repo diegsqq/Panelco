@@ -49,7 +49,7 @@ class PasswordResetRequestController extends Controller
         return response()->json([
             'status' => $resetRequest->status,
             'admin_note' => $resetRequest->admin_note,
-            'reviewed_at' => $resetRequest->reviewed_at?->format('M d, Y h:i A'),
+            'reviewed_at' => $resetRequest->reviewed_at?->format('d M Y, H:i'),
         ]);
     }
 

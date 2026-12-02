@@ -15,7 +15,7 @@
 
         <div class="cfg-nav-section">Personal</div>
         <a class="cfg-nav-item {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}">
-            <i class="bi bi-person-circle"></i> My Account
+            <i class="bi bi-person-circle"></i> My account
         </a>
         <a class="cfg-nav-item {{ request()->routeIs('settings.security') ? 'active' : '' }}" href="{{ route('settings.security') }}">
             <i class="bi bi-shield-lock"></i> Privacy and security

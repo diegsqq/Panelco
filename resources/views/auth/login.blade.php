@@ -18,16 +18,14 @@
 
             </div>
             <div class="login-copy">
-                <div class="login-eyebrow">Your cooperative, connected</div>
                 <h1>Find the right record. Get a clear answer.</h1>
             </div>
         </section>
 
         <section class="login-form-panel">
             <div class="login-form-content">
-                <div class="login-eyebrow" style="color:var(--brand-ink)">Welcome back</div>
-                <h2>Employee login</h2>
-                <p class="login-subtitle">Sign in with your PANELCO III account to continue.</p>
+                <h2>Sign in</h2>
+                <p class="login-subtitle">Use your PANELCO III employee ID and password.</p>
                 @if ($errors->any())
                     <div class="alert alert-danger mb-3" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -41,13 +39,13 @@
                     @csrf
                     <div class="mb-3">
                         <label for="employee_id" class="form-label">Employee ID</label>
-                        <input id="employee_id" type="text" class="form-control @error('employee_id') is-invalid @enderror" name="employee_id" value="{{ old('employee_id') }}" required autocomplete="username" autofocus placeholder="00000" maxlength="5" pattern="[0-9]{5}" inputmode="numeric">
+                        <input id="employee_id" type="text" class="form-control @error('employee_id') is-invalid @enderror" name="employee_id" value="{{ old('employee_id') }}" required autocomplete="username" autofocus placeholder="5-digit ID, e.g. 00123" maxlength="5" pattern="[0-9]{5}" inputmode="numeric">
                         @error('employee_id')<span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
                         <div class="input-group">
-                            <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="Enter your password">
+                            <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
                             <button type="button" class="btn btn-outline-secondary" id="pwToggle" aria-label="Show password" aria-controls="password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                         </div>
                         @error('password')<span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>@enderror
@@ -57,9 +55,9 @@
                             <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                             <label class="form-check-label small text-secondary" for="remember">Remember me</label>
                         </div>
-                        <a class="small text-nowrap text-decoration-none" href="{{ route('password.reset.request') }}">Forgot your password? <i class="bi bi-envelope me-1"></i></a>
+                        <a class="small text-nowrap text-decoration-none" href="{{ route('password.reset.request') }}">Forgot your password?</a>
                     </div>
-                    <button type="submit" class="btn login-submit w-100">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="submit" class="btn login-submit w-100">Sign in</button>
                 </form>
                 <div class="login-help"><i class="bi bi-info-circle me-1"></i> Need access? Contact your administrator.</div>
             </div>

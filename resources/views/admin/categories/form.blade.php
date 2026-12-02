@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('settings-content')
-<h4>{{ isset($category) ? 'Edit Category' : 'New Category' }}</h4>
+<h4>{{ isset($category) ? 'Edit category' : 'New category' }}</h4>
 <div class="card card-p3 p-4">
 <form method="POST" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
 @csrf @if(isset($category)) @method('PUT') @endif

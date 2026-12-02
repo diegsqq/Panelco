@@ -35,7 +35,7 @@ class UploadSuggestTest extends TestCase
             // Upload page redesign: access is a plain select, the share-access modal is gone.
             ->assertSee('id="accessLevel', false)
             ->assertSee('name="access_level"', false)
-            ->assertSee('Upload files or a whole folder', false)
+            ->assertSee('Add files or a folder', false)
             ->assertSee('AbortController', false)
             ->assertDontSee('req.abort', false)
             ->assertDontSee('SmartDocs will fill', false);

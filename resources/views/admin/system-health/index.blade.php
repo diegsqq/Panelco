@@ -5,7 +5,7 @@
         <h3 class="p3-page-title">System health</h3>
         <p class="text-muted mb-0">Read-only status for core P-ARCHIVE services and processing queues.</p>
     </div>
-    <span class="small text-muted">Checked {{ now()->format('M d, Y H:i:s') }}</span>
+    <span class="small text-muted">Checked {{ now()->format('d M Y, H:i:s') }}</span>
 </div>
 
 <div class="alert alert-{{ ['ok' => 'success', 'warning' => 'warning', 'error' => 'danger'][$health['status']] }}" role="{{ $health['status'] === 'error' ? 'alert' : 'status' }}">
@@ -105,10 +105,10 @@
                 {{ $backup['status'] === 'ok' ? 'Current' : 'Needs attention' }}
             </span>
             @if($backup['last_backup_at'])
-                <p class="mb-0 mt-2">Latest backup: <span class="fw-semibold">{{ $backup['last_backup_at']->timezone(config('app.timezone'))->format('M d, Y H:i:s') }}</span></p>
+                <p class="mb-0 mt-2">Latest backup: <span class="fw-semibold">{{ $backup['last_backup_at']->timezone(config('app.timezone'))->format('d M Y, H:i:s') }}</span></p>
             @endif
             @if($backup['integrity_verified_at'])
-                <p class="mb-0">Integrity verified: <span class="fw-semibold">{{ $backup['integrity_verified_at']->timezone(config('app.timezone'))->format('M d, Y H:i:s') }}</span></p>
+                <p class="mb-0">Integrity verified: <span class="fw-semibold">{{ $backup['integrity_verified_at']->timezone(config('app.timezone'))->format('d M Y, H:i:s') }}</span></p>
             @endif
             <small class="text-muted mt-2">{{ $backup['detail'] }}</small>
             <small class="text-muted mt-2">{{ $backup['integrity']['detail'] }}</small>

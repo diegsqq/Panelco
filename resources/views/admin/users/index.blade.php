@@ -2,7 +2,7 @@
 @section('settings-content')
 @php $openForm = $errors->any() || count(old()) > 0; @endphp
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
-<h4 class="p3-page-title">User Management</h4>
+<h4 class="p3-page-title">Users</h4>
 <div class="d-flex align-items-center gap-2 ms-auto">
 <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex align-items-center gap-2">
 <label for="accessReviewFilter" class="small text-muted text-nowrap">Access review</label>
@@ -18,7 +18,7 @@
 </select>
 <noscript><button class="btn btn-sm btn-outline-secondary">Filter</button></noscript>
 </form>
-<button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#newUserModal"><i class="bi bi-person-plus-fill me-1"></i>New User</button>
+<button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#newUserModal"><i class="bi bi-person-plus-fill me-1"></i>New user</button>
 </div>
 </div>
 @if (($filters['access_review'] ?? '') === 'dormant')
@@ -31,7 +31,7 @@
 <div class="d-flex align-items-center gap-2">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-plus-fill"></i></span>
 <div>
-<div id="newUserModalLabel" class="fw-semibold">Create Employee Account</div>
+<div id="newUserModalLabel" class="fw-semibold">Create employee account</div>
 <small class="text-muted">New accounts default to Employee. Change the role only when elevated access is required.</small>
 </div>
 </div>
@@ -42,7 +42,7 @@
 @csrf
 <div class="row g-3">
 <div class="col-md-6">
-<label for="newUserName" class="form-label">Full Name</label>
+<label for="newUserName" class="form-label">Full name</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span><input id="newUserName" name="name" class="form-control" value="{{ old('name') }}" placeholder="Juan Dela Cruz" required></div>
 </div>
 <div class="col-md-6">
@@ -56,7 +56,7 @@
 <small class="text-muted">8+ characters, uppercase and lowercase, number, and symbol.</small>
 </div>
 <div class="col-md-6">
-<label for="newUserPwConfirm" class="form-label">Confirm Password</label>
+<label for="newUserPwConfirm" class="form-label">Confirm password</label>
 <div class="input-group"><span class="input-group-text"><i class="bi bi-lock-fill"></i></span><input id="newUserPwConfirm" name="password_confirmation" type="password" class="form-control" minlength="8" autocomplete="new-password" required><button type="button" class="btn btn-outline-secondary pw-toggle" data-pw-target="newUserPwConfirm" aria-label="Show password" title="Show password"><i class="bi bi-eye"></i></button></div>
 </div>
 <div class="col-md-4">
@@ -64,7 +64,7 @@
 <select id="newUserRole" name="role" class="form-select" required>@foreach ([\App\Models\User::ROLE_EMPLOYEE, \App\Models\User::ROLE_ADMIN] as $r)<option value="{{ $r }}" {{ old('role', \App\Models\User::ROLE_EMPLOYEE) === $r ? 'selected' : '' }}>{{ \App\Models\User::roleLabel($r) }}</option>@endforeach</select>
 </div>
 <div class="col-md-4">
-<label for="newUserDepartment" class="form-label">Primary Department</label>
+<label for="newUserDepartment" class="form-label">Primary department</label>
 <select id="newUserDepartment" name="department_id" class="form-select"><option value="">— None —</option>@foreach ($departments as $d)<option value="{{ $d->id }}" {{ (string) old('department_id') === (string) $d->id ? 'selected' : '' }}>{{ $d->name }}</option>@endforeach</select>
 </div>
 </div>
@@ -87,7 +87,7 @@
 <td><span class="p3-badge {{ $u->role === \App\Models\User::ROLE_ADMIN ? 'p3-role-admin' : ($u->role === \App\Models\User::ROLE_MANAGER ? 'p3-role-manager' : '') }}">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
 <td>@if($u->is_active)<span class="text-muted">Active</span>@else<span class="p3-badge p3-badge-danger">Inactive</span>@endif</td>
 <td>@if($u->two_factor_enabled)<i class="bi bi-check-lg text-success" aria-hidden="true"></i><span class="visually-hidden">Enabled</span>@else<span class="text-muted" aria-label="Not enabled">—</span>@endif</td>
-<td>{{ $u->department?->name ?? '—' }}</td><td class="text-nowrap">{{ $u->last_successful_sign_in_at ? \Illuminate\Support\Carbon::parse($u->last_successful_sign_in_at)->format('M d, Y') : 'Never' }}</td>
+<td>{{ $u->department?->name ?? '—' }}</td><td class="text-nowrap">{{ $u->last_successful_sign_in_at ? \Illuminate\Support\Carbon::parse($u->last_successful_sign_in_at)->format('d M Y') : 'Never' }}</td>
 <td class="text-end"><a href="{{ route('admin.users.edit', $u) }}" class="btn btn-sm btn-outline-secondary px-3">Edit</a></td>
 </tr>
 @empty

@@ -6,8 +6,8 @@
     $val = fn (string $key, string $default = '') => $s[$key] ?? $default;
     $on = fn (string $key, string $default = '1') => $val($key, $default) === '1';
 @endphp
-<div class="p3-page-title cfg-page-title">My Account</div>
-<div class="cfg-page-sub">Profile picture, personal details and verification.</div>
+<div class="p3-page-title cfg-page-title">My account</div>
+<div class="cfg-page-sub">Your photo and the details other people see.</div>
 
 <div class="row g-4 mb-1">
 <div class="col-12">
@@ -18,10 +18,7 @@
     $fallbackLast = $me->last_name ?: (str_contains($fullName, ' ') ? substr($fullName, strlen(explode(' ', $fullName)[0]) + 1) : '');
 @endphp
 <div class="card card-p3 p-4">
-<div class="d-flex align-items-center gap-2 mb-4">
-<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-circle"></i></span>
-<div><div class="fw-semibold">{{ __('settings.my_account') }}</div><small class="text-muted">{{ __('settings.my_account_hint') }}</small></div>
-</div>
+<div class="fw-semibold mb-3">Photo</div>
 
 {{-- Avatar + identity --}}
 <div class="d-flex align-items-center gap-4 mb-4 pb-4 flex-wrap" style="border-bottom:1px dashed var(--p3-card-border)">
@@ -98,7 +95,7 @@
 @csrf
 @method('PUT')
 <input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
-<button class="btn btn-sm btn-outline-success px-3">Verify Email</button>
+<button class="btn btn-sm btn-outline-success px-3">Verify email</button>
 </form>
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
@@ -116,7 +113,7 @@
 @csrf
 @method('PUT')
 <input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
-<button class="btn btn-sm btn-outline-success px-3">Verify Number</button>
+<button class="btn btn-sm btn-outline-success px-3">Verify number</button>
 </form>
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
