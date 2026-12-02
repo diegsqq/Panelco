@@ -328,7 +328,7 @@ small, .small { font-size: var(--fs-meta); }
         .p3-conv-card { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
         .p3-conv-card > div { flex-shrink: 0; }
         .p3-conv-foot { position: sticky; bottom: 0; z-index: 5; margin-top: auto; padding: .45rem 0 .35rem; background: inherit; }
-        .form-control:focus, .form-select:focus, .btn:focus-visible, a:focus-visible { box-shadow: 0 0 0 .25rem rgba(0,168,104,.25); outline: none; }
+        .form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px var(--brand-soft); }
         .p3-skip-link { position: fixed; top: -4rem; left: 1rem; z-index: 2000; padding: .6rem 1rem; background: var(--surface); color: var(--brand-ink); border: 2px solid var(--brand-ink); border-radius: var(--radius); }
         .p3-skip-link:focus { top: 1rem; }
         .form-select.p3-chosen { color: var(--ink); } /* filled fields are not success states (audit P3-13) */
@@ -675,3 +675,12 @@ a.p3-list-title:hover { color: var(--brand-ink); text-decoration: underline; }
 .p3-faq[open] > summary::after { content: "–"; }
 .p3-faq > summary:hover { background: var(--surface-2); }
 .p3-faq-answer { padding: 0 1rem .875rem; color: var(--ink-2); max-width: 68ch; }
+
+/* Keyboard focus (audit P5-4): fields whose own outline is removed show it on their wrapper instead. */
+.lg-composer:focus-within, .nf-search:focus-within, .wd-mini-search:focus-within, .wd-search:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
+.cfg-search input:focus-visible, .p3-faq > summary:focus-visible, .lg-options > summary:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; }
+.wd-ctx-item:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: -2px; }
+.p3-list-row:focus-visible, .lib-rail-link:focus-visible, .p3-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+/* Bootstrap removes the outline on these and uses a faint shadow; keep one clear ring everywhere. */
+.nav-link:focus-visible, .dropdown-item:focus-visible, .page-link:focus-visible, .btn-close:focus-visible, .form-check-input:focus-visible, .list-group-item:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; box-shadow: none !important; }
+.p3-sidebar .nav-link:focus-visible, .dropdown-item:focus-visible { outline-offset: -2px; }

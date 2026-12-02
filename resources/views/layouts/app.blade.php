@@ -131,7 +131,7 @@
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
                                 <a href="#" class="dropdown-item py-2 text-center text-decoration-none text-muted small" id="markAllRead">
-                                    <i class="bi bi-check-lg me-1"></i>Mark all as read
+                                    <i class="bi bi-check-lg me-1"></i>Mark all read
                                 </a>
                             </li>
                             <li>
@@ -265,18 +265,18 @@
                             <div class="s-row">
                                 <div class="s-row-ico green"><i class="bi bi-person"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">Full name</div><div class="s-row-sub">{{ auth()->user()->name }}</div></div>
-                                <a href="{{ route('settings.index') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.index') }}" class="s-row-action" aria-label="Change full name in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                             <div class="s-row">
                                 <div class="s-row-ico green"><i class="bi bi-envelope"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">ID number</div><div class="s-row-sub">{{ auth()->user()->employee_id }}</div></div>
-                                <a href="{{ route('settings.index') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.index') }}" class="s-row-action" aria-label="Change id number in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                             @if(auth()->user()->phone)
                             <div class="s-row">
                                 <div class="s-row-ico green"><i class="bi bi-phone"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">Phone</div><div class="s-row-sub">{{ auth()->user()->phone }}</div></div>
-                                <a href="{{ route('settings.index') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.index') }}" class="s-row-action" aria-label="Change phone in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                             @endif
                             <div class="s-row">
@@ -296,7 +296,7 @@
                             <div class="s-row">
                                 <div class="s-row-ico green"><i class="bi bi-key"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">Password</div><div class="s-row-sub">Change your account password</div></div>
-                                <a href="{{ route('settings.security') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.security') }}" class="s-row-action" aria-label="Change password in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                         </div>
 
@@ -305,7 +305,7 @@
                             <div class="s-row">
                                 <div class="s-row-ico"><i class="bi bi-clock-history"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">Sign-in history</div><div class="s-row-sub">View your recent sign-in events</div></div>
-                                <a href="{{ route('settings.security') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.security') }}" class="s-row-action" aria-label="Change sign-in history in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                         </div>
                     </div>
@@ -344,7 +344,7 @@
                             <div class="s-row">
                                 <div class="s-row-ico green"><i class="bi bi-globe2"></i></div>
                                 <div class="s-row-body"><div class="s-row-label">Interface language</div><div class="s-row-sub">{{ (auth()->user()->locale ?? 'en') === 'tl' ? 'Tagalog / Filipino' : 'English' }}</div></div>
-                                <a href="{{ route('settings.preferences') }}" class="s-row-action" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
+                                <a href="{{ route('settings.preferences') }}" class="s-row-action" aria-label="Change interface language in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                         </div>
                     </div>

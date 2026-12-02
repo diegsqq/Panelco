@@ -17,7 +17,7 @@
             <button class="nf-filter" data-filter="unread">Unread <span class="nf-count" id="cUnread">{{ $unreadCount }}</span></button>
             <button class="nf-filter" data-filter="read">Read <span class="nf-count" id="cRead">{{ count($notifications) - $unreadCount }}</span></button>
             <button class="nf-btn primary" id="markAllReadPage" {{ $unreadCount === 0 ? 'disabled' : '' }} style="margin-left:.35rem;">
-                <i class="bi bi-check2-all"></i> Mark all as read
+                <i class="bi bi-check2-all"></i> Mark all read
             </button>
         </div>
         <div class="nf-search">

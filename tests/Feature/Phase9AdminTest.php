@@ -533,7 +533,7 @@ class Phase9AdminTest extends TestCase
             ->assertDontSee('No expiration date')
             ->assertSee('Expired')
             ->assertSee('Expires soon')
-            ->assertSee('does not archive or delete documents');
+            ->assertSee('Nothing here is archived or deleted.');
 
         $this->actingAs($employee)
             ->get(route('admin.documents.retention-review'))

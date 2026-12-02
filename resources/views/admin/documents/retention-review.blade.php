@@ -3,7 +3,7 @@
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
     <div>
         <h3 class="p3-page-title">Document expiration review</h3>
-        <p class="text-muted mb-0">Review expired documents and documents due to expire within {{ $upcomingDays }} days. This page does not archive or delete documents.</p>
+        <p class="text-muted mb-0">Expired documents and those due within {{ $upcomingDays }} days. Nothing here is archived or deleted.</p>
     </div>
 </div>
 
