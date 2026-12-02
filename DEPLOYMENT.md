@@ -9,6 +9,7 @@
 |---|---|---|
 | PHP | 8.3+ with curl, fileinfo, mbstring, openssl, pdo_mysql, pdo_sqlite, sqlite3, zip, gd | Same, via IT-managed install |
 | Composer | 2.x | Build machine only |
+| Node.js | 20+ (for `npm run build`) | Build machine only; ship the generated `public/build/` folder |
 | Database | SQLite (dev) | **MySQL 8.x (IT-installed)** |
 | Queue | `smartdocs:process` / `queue:work` manually | Queue worker as a service |
 | OCR | Not installed (images fail gracefully) | **Tesseract OCR (IT-installed)** |
@@ -19,9 +20,13 @@
 ```powershell
 cd "C:\path\to\SmartDocs"
 composer install --no-dev --optimize-autoloader
+npm ci
+npm run build   # builds resources/css/p3.css into public/build (pages fail without it)
 Copy-Item .env.example .env
 php artisan key:generate
 ```
+
+The UI fonts (IBM Plex Sans and Mono) and Bootstrap load from Google Fonts and jsDelivr. If the server has no internet access, the app falls back to Segoe UI and needs Bootstrap served locally.
 
 Edit `.env`:
 

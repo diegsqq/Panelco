@@ -5,7 +5,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/sass/app.scss',
+                'resources/css/p3.css',
                 'resources/js/app.js',
             ],
             refresh: true,

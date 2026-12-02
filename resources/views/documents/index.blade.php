@@ -11,145 +11,145 @@
     .lib-page > *:not(#libContentRow) { flex: 0 0 auto; }
 
     /* ── Header ── */
-    .lib-hero-title { font-size: 1.55rem; font-weight: 800; color: #00743F; line-height: 1.2; }
-    .lib-hero-sub   { color: #5a9e7a; font-size: .85rem; margin-top: .2rem; }
-    [data-theme="dark"] .lib-hero-title { color: #7fe0ac; }
-    [data-theme="dark"] .lib-hero-sub   { color: #8fa59a; }
+    .lib-hero-title { font-size: 1.55rem; font-weight: 800; color: var(--brand-ink); line-height: 1.2; }
+    .lib-hero-sub   { color: var(--ink-3); font-size: .85rem; margin-top: .2rem; }
+    [data-theme="dark"] .lib-hero-title { color: var(--brand-ink); }
+    [data-theme="dark"] .lib-hero-sub   { color: var(--ink-3); }
 
     /* ── Stat bar ── */
-    .lib-stat-bar { display: flex; align-items: center; gap: 0; background: #fff; border: 1px solid #ebebeb; border-radius: 1rem; overflow: hidden; flex-wrap: wrap; }
-    [data-theme="dark"] .lib-stat-bar { background: #16211c; border-color: #26362e; }
-    .lib-stat-item { display: flex; align-items: center; gap: .7rem; padding: 1rem 1.5rem; border-right: 1px solid #f0f0f0; flex: 1 1 0; min-width: 0; }
+    .lib-stat-bar { display: flex; align-items: center; gap: 0; background: #fff; border: 1px solid var(--line-soft); border-radius: 1rem; overflow: hidden; flex-wrap: wrap; }
+    [data-theme="dark"] .lib-stat-bar { background: var(--surface); border-color: var(--line); }
+    .lib-stat-item { display: flex; align-items: center; gap: .7rem; padding: 1rem 1.5rem; border-right: 1px solid var(--line-soft); flex: 1 1 0; min-width: 0; }
     .lib-stat-item:last-child { border-right: 0; }
-    [data-theme="dark"] .lib-stat-item { border-color: #26362e; }
-    .lib-stat-ico  { width: 38px; height: 38px; border-radius: .6rem; background: #f4f4f6; display: flex; align-items: center; justify-content: center; color: #7b7fa8; font-size: 1.05rem; flex: 0 0 38px; }
-    .lib-stat-val  { font-weight: 800; font-size: 1.3rem; color: #1a1a2e; line-height: 1.1; }
-    .lib-stat-lbl  { font-size: .72rem; color: #9a9ab0; margin-top: .1rem; }
+    [data-theme="dark"] .lib-stat-item { border-color: var(--line); }
+    .lib-stat-ico  { width: 38px; height: 38px; border-radius: .6rem; background: #f4f4f6; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 1.05rem; flex: 0 0 38px; }
+    .lib-stat-val  { font-weight: 800; font-size: 1.3rem; color: var(--ink); line-height: 1.1; }
+    .lib-stat-lbl  { font-size: .72rem; color: var(--ink-3); margin-top: .1rem; }
     .lib-stat-right { flex: 1.4 1 0; border-right: 0; justify-content: flex-start; gap: .5rem; }
-    .lib-stat-right .lib-stat-ico { background: #f4f4f6; color: #7b7fa8; }
-    [data-theme="dark"] .lib-stat-ico  { background: #1d2b24; color: #8fa59a; }
+    .lib-stat-right .lib-stat-ico { background: #f4f4f6; color: var(--ink-3); }
+    [data-theme="dark"] .lib-stat-ico  { background: var(--surface-2); color: var(--ink-3); }
     [data-theme="dark"] .lib-stat-val  { color: #fff; }
-    [data-theme="dark"] .lib-stat-lbl  { color: #8fa59a; }
+    [data-theme="dark"] .lib-stat-lbl  { color: var(--ink-3); }
 
     /* ── Department cards ── */
-    .lib-dept-section { position: relative; background: #fff; border: 1px solid #ebebeb; border-radius: 1rem; padding: 1rem 1.25rem 1.1rem; }
-    [data-theme="dark"] .lib-dept-section { background: #16211c; border-color: #26362e; }
+    .lib-dept-section { position: relative; background: #fff; border: 1px solid var(--line-soft); border-radius: 1rem; padding: 1rem 1.25rem 1.1rem; }
+    [data-theme="dark"] .lib-dept-section { background: var(--surface); border-color: var(--line); }
     .lib-dept-grid { display: grid; grid-template-rows: auto; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: .75rem; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: 2rem; padding: .1rem 2rem .25rem; scrollbar-width: none; }
     .lib-dept-grid::-webkit-scrollbar { display: none; }
     @media (max-width: 991.98px) { .lib-dept-grid { grid-auto-columns: minmax(170px, 1fr); } }
     @media (max-width: 575.98px)  { .lib-dept-grid { grid-auto-columns: minmax(150px, 1fr); } }
-    .lib-dept-slider-btn { position: absolute; top: 64%; transform: translateY(-50%); z-index: 5; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d5e8db; background: #fff; color: #00743F; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; cursor: pointer; box-shadow: 0 2px 8px rgba(10,31,92,.10); transition: all .15s ease; }
-    .lib-dept-slider-btn:hover:not(:disabled) { background: #f0f9f3; border-color: #00A868; }
+    .lib-dept-slider-btn { position: absolute; top: 64%; transform: translateY(-50%); z-index: 5; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--brand-line); background: #fff; color: var(--brand-ink); display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; cursor: pointer; box-shadow: 0 2px 8px rgba(10,31,92,.10); transition: all .15s ease; }
+    .lib-dept-slider-btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
     .lib-dept-slider-btn:disabled { opacity: .35; cursor: not-allowed; }
-    [data-theme="dark"] .lib-dept-slider-btn { background: #1d2b24; border-color: #2f6b4f; color: #7fe0ac; box-shadow: none; }
-    .lib-dept-card { scroll-snap-align: start; background: #fff; border: 1px solid #ebebeb; border-radius: .85rem; padding: .4rem .6rem; display: flex; flex-direction: row; align-items: center; gap: .6rem; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; text-decoration: none; }
+    [data-theme="dark"] .lib-dept-slider-btn { background: var(--surface-2); border-color: var(--brand-ink); color: var(--brand-ink); box-shadow: none; }
+    .lib-dept-card { scroll-snap-align: start; background: #fff; border: 1px solid var(--line-soft); border-radius: .85rem; padding: .4rem .6rem; display: flex; flex-direction: row; align-items: center; gap: .6rem; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; text-decoration: none; }
     .lib-dept-card:hover { border-color: #c5c5db; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
-    .lib-dept-card.active { border-color: #00A868; background: #f0f9f3; }
-    [data-theme="dark"] .lib-dept-card { background: #1a2620; border-color: #26362e; }
-    [data-theme="dark"] .lib-dept-card:hover { border-color: #3a5a46; box-shadow: none; }
-    [data-theme="dark"] .lib-dept-card.active { background: #12291d; border-color: #00A868; }
-    .lib-dept-ico  { width: 26px; height: 26px; border-radius: .45rem; background: #f4f4f6; display: flex; align-items: center; justify-content: center; color: #7b7fa8; font-size: .8rem; }
-    [data-theme="dark"] .lib-dept-ico { background: #1d2b24; color: #8fa59a; }
-    .lib-dept-card.active .lib-dept-ico { background: #e6f3ea; color: #00A868; }
-    .lib-dept-name { font-weight: 700; font-size: .78rem; color: #1a1a2e; margin-top: .05rem; }
-    .lib-dept-meta { font-size: .64rem; color: #9a9ab0; }
-    [data-theme="dark"] .lib-dept-name { color: #e5eee8; }
-    [data-theme="dark"] .lib-dept-meta { color: #8fa59a; }
+    .lib-dept-card.active { border-color: var(--brand); background: var(--brand-soft); }
+    [data-theme="dark"] .lib-dept-card { background: #1a2620; border-color: var(--line); }
+    [data-theme="dark"] .lib-dept-card:hover { border-color: var(--brand-line); box-shadow: none; }
+    [data-theme="dark"] .lib-dept-card.active { background: var(--brand-soft); border-color: var(--brand); }
+    .lib-dept-ico  { width: 26px; height: 26px; border-radius: .45rem; background: #f4f4f6; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .8rem; }
+    [data-theme="dark"] .lib-dept-ico { background: var(--surface-2); color: var(--ink-3); }
+    .lib-dept-card.active .lib-dept-ico { background: var(--brand-soft); color: var(--brand); }
+    .lib-dept-name { font-weight: 700; font-size: .78rem; color: var(--ink); margin-top: .05rem; }
+    .lib-dept-meta { font-size: .64rem; color: var(--ink-3); }
+    [data-theme="dark"] .lib-dept-name { color: var(--ink); }
+    [data-theme="dark"] .lib-dept-meta { color: var(--ink-3); }
 
     /* ── Main content area (table + optional detail panel) ── */
     .lib-content-row { display: flex; gap: .85rem; flex: 1 1 auto; min-height: 0; }
-    .lib-table-col   { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid #d5e8db; border-radius: 1rem; overflow: hidden; }
-    [data-theme="dark"] .lib-table-col { background: #16211c; border-color: #26362e; }
+    .lib-table-col   { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--brand-line); border-radius: 1rem; overflow: hidden; }
+    [data-theme="dark"] .lib-table-col { background: var(--surface); border-color: var(--line); }
 
     /* ── Tabs + toolbar row ── */
-    .lib-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: nowrap; padding: .5rem 1rem; border-bottom: 1px solid #e6f3ea; flex: 0 0 auto; }
-    [data-theme="dark"] .lib-tabs-row { border-color: #26362e; }
+    .lib-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: nowrap; padding: .5rem 1rem; border-bottom: 1px solid var(--brand-soft); flex: 0 0 auto; }
+    [data-theme="dark"] .lib-tabs-row { border-color: var(--line); }
     .lib-tabs { display: flex; gap: .25rem; padding: 0; border: 0; flex-wrap: wrap; flex: 0 0 auto; }
     .lib-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: .6rem; padding: 0; border: 0; background: transparent; flex: 0 0 auto; }
-    .lib-tab  { padding: .38rem .9rem; border-radius: .55rem; font-size: .82rem; font-weight: 600; color: #5a9e7a; background: transparent; border: none; cursor: pointer; transition: all .15s ease; display: flex; align-items: center; gap: .35rem; }
-    .lib-tab.active { background: #e6f3ea; color: #00743F; }
-    .lib-tab:hover:not(.active) { background: #f0f9f3; color: #00A868; }
-    [data-theme="dark"] .lib-tab       { color: #8fa59a; }
-    [data-theme="dark"] .lib-tab.active { background: #1d2b24; color: #7fe0ac; }
-    .lib-tab-count { font-size: .7rem; background: #d5e8db; color: #00743F; border-radius: 2rem; padding: .05rem .45rem; font-weight: 700; }
-    [data-theme="dark"] .lib-tab-count { background: #1d2b24; color: #7fe0ac; }
+    .lib-tab  { padding: .38rem .9rem; border-radius: .55rem; font-size: .82rem; font-weight: 600; color: var(--ink-3); background: transparent; border: none; cursor: pointer; transition: all .15s ease; display: flex; align-items: center; gap: .35rem; }
+    .lib-tab.active { background: var(--brand-soft); color: var(--brand-ink); }
+    .lib-tab:hover:not(.active) { background: var(--brand-soft); color: var(--brand); }
+    [data-theme="dark"] .lib-tab       { color: var(--ink-3); }
+    [data-theme="dark"] .lib-tab.active { background: var(--surface-2); color: var(--brand-ink); }
+    .lib-tab-count { font-size: .7rem; background: var(--brand-line); color: var(--brand-ink); border-radius: 2rem; padding: .05rem .45rem; font-weight: 700; }
+    [data-theme="dark"] .lib-tab-count { background: var(--surface-2); color: var(--brand-ink); }
 
     /* ── Toolbar (search/filters) ── */
     /* (toolbar styling moved above) */
-    [data-theme="dark"] .lib-toolbar { background: #131d18; border-color: #26362e; }
+    [data-theme="dark"] .lib-toolbar { background: var(--surface); border-color: var(--line); }
     /* Dark mode — search bar + recycle bin (inline white styles overridden) */
-    [data-theme="dark"] #libTrashBtn { background: #1d2b24 !important; border-color: #2c3d34 !important; color: #c3d0c8 !important; }
-    [data-theme="dark"] #libTrashBtn:hover { background: #243324 !important; color: #fff !important; }
-    [data-theme="dark"] #libDeleteBtn { background: #1d2b24 !important; border-color: #2c3d34 !important; color: #ff6b6b !important; }
+    [data-theme="dark"] #libTrashBtn { background: var(--surface-2) !important; border-color: var(--line) !important; color: var(--ink-2) !important; }
+    [data-theme="dark"] #libTrashBtn:hover { background: var(--surface-2) !important; color: #fff !important; }
+    [data-theme="dark"] #libDeleteBtn { background: var(--surface-2) !important; border-color: var(--line) !important; color: #ff6b6b !important; }
     [data-theme="dark"] #libDeleteBtn:hover:not(:disabled) { background: #2a1f1f !important; color: #ff8787 !important; }
     [data-theme="dark"] #libDeleteBtn:disabled { opacity: 0.4; }
-    [data-theme="dark"] #libFilterForm .input-group { border-color: #2c3d34 !important; }
-    [data-theme="dark"] #libFilterForm .input-group-text { background: #1d2b24 !important; color: #c3d0c8 !important; }
-    [data-theme="dark"] #libFilterForm .form-control { background: #1d2b24 !important; color: #e5eee8 !important; }
-    [data-theme="dark"] #libFilterForm .form-control::placeholder { color: #8fa59a !important; }
-    [data-theme="dark"] #libFilterForm .form-control:focus { background: #1d2b24 !important; color: #fff !important; }
+    [data-theme="dark"] #libFilterForm .input-group { border-color: var(--line) !important; }
+    [data-theme="dark"] #libFilterForm .input-group-text { background: var(--surface-2) !important; color: var(--ink-2) !important; }
+    [data-theme="dark"] #libFilterForm .form-control { background: var(--surface-2) !important; color: var(--ink) !important; }
+    [data-theme="dark"] #libFilterForm .form-control::placeholder { color: var(--ink-3) !important; }
+    [data-theme="dark"] #libFilterForm .form-control:focus { background: var(--surface-2) !important; color: #fff !important; }
 
     /* ── Table ── */
     .lib-table-wrap { overflow: auto; flex: 1 1 auto; min-height: 0; }
     .lib-table { width: 100%; margin: 0; font-size: .8rem; }
-    .lib-table > :not(caption) > * > * { padding: .55rem .75rem; border-color: #e6f3ea; vertical-align: middle; }
-    .lib-table thead th { background: #fbfefc; color: #5a9e7a; font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; border-bottom: 1px solid #d5e8db !important; }
-    .lib-table tbody tr { border-color: #e6f3ea; transition: background-color .1s ease; cursor: pointer; }
-    .lib-table tbody tr:hover { background: #f0f9f3; }
-    .lib-table tbody tr.selected { background: #e6f3ea; }
-    [data-theme="dark"] .lib-table { --bs-table-bg: transparent; --bs-table-color: #d7e5dc; --bs-table-border-color: #26362e; }
-    [data-theme="dark"] .lib-table thead th { background: #131d18; color: #8fa59a; border-color: #2c3d34 !important; }
-    [data-theme="dark"] .lib-table tbody tr:hover { background: #1d2b24; }
-    [data-theme="dark"] .lib-table tbody tr.selected { background: #12291d; }
-    .lib-doc-name { max-width: 220px; color: #00743F; font-weight: 600; }
-    [data-theme="dark"] .lib-doc-name { color: #7fe0ac; }
+    .lib-table > :not(caption) > * > * { padding: .55rem .75rem; border-color: var(--brand-soft); vertical-align: middle; }
+    .lib-table thead th { background: var(--brand-soft); color: var(--ink-3); font-weight: 600; font-size: .7rem; letter-spacing: .4px; white-space: nowrap; border-bottom: 1px solid var(--brand-line) !important; }
+    .lib-table tbody tr { border-color: var(--brand-soft); transition: background-color .1s ease; cursor: pointer; }
+    .lib-table tbody tr:hover { background: var(--brand-soft); }
+    .lib-table tbody tr.selected { background: var(--brand-soft); }
+    [data-theme="dark"] .lib-table { --bs-table-bg: transparent; --bs-table-color: var(--brand-line); --bs-table-border-color: var(--line); }
+    [data-theme="dark"] .lib-table thead th { background: var(--surface); color: var(--ink-3); border-color: var(--line) !important; }
+    [data-theme="dark"] .lib-table tbody tr:hover { background: var(--surface-2); }
+    [data-theme="dark"] .lib-table tbody tr.selected { background: var(--brand-soft); }
+    .lib-doc-name { max-width: 220px; color: var(--brand-ink); font-weight: 600; }
+    [data-theme="dark"] .lib-doc-name { color: var(--brand-ink); }
     .lib-file-icon { font-size: 1.05rem; }
-    .lib-avatar { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; border-radius: 50%; background: #e6f3ea; color: #00743F; font-size: .58rem; font-weight: 700; }
-    [data-theme="dark"] .lib-avatar { background: #1d2b24; color: #7fe0ac; }
-    .lib-ver { font-size: .68rem; color: #5a9e7a; background: #e6f3ea; border-radius: .3rem; padding: .08rem .35rem; }
-    [data-theme="dark"] .lib-ver { background: #1d2b24; color: #8fa59a; }
+    .lib-avatar { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); font-size: .58rem; font-weight: 700; }
+    [data-theme="dark"] .lib-avatar { background: var(--surface-2); color: var(--brand-ink); }
+    .lib-ver { font-size: .68rem; color: var(--ink-3); background: var(--brand-soft); border-radius: .3rem; padding: .08rem .35rem; }
+    [data-theme="dark"] .lib-ver { background: var(--surface-2); color: var(--ink-3); }
 
     /* ── Pagination ── */
-    .lib-pagination { padding: .6rem 1rem; border-top: 1px solid #e6f3ea; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; flex: 0 0 auto; }
-    [data-theme="dark"] .lib-pagination { border-color: #26362e; }
-    .lib-pagination-info { font-size: .78rem; color: #5a9e7a; }
-    .lib-pg-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: .45rem; border: 1px solid #d5e8db; background: #fff; color: #00743F; font-size: .75rem; text-decoration: none; transition: all .15s ease; }
-    .lib-pg-btn:hover { background: #e6f3ea; border-color: #00A868; }
+    .lib-pagination { padding: .6rem 1rem; border-top: 1px solid var(--brand-soft); display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; flex: 0 0 auto; }
+    [data-theme="dark"] .lib-pagination { border-color: var(--line); }
+    .lib-pagination-info { font-size: .78rem; color: var(--ink-3); }
+    .lib-pg-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: .45rem; border: 1px solid var(--brand-line); background: #fff; color: var(--brand-ink); font-size: .75rem; text-decoration: none; transition: all .15s ease; }
+    .lib-pg-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
     .lib-pg-btn.disabled { opacity: .4; pointer-events: none; color: #aaa; }
-    [data-theme="dark"] .lib-pg-btn { background: #16211c; border-color: #2c3d34; color: #7fe0ac; }
+    [data-theme="dark"] .lib-pg-btn { background: var(--surface); border-color: var(--line); color: var(--brand-ink); }
 
     /* ── Detail side panel ── */
-    .lib-detail { width: 280px; flex: 0 0 280px; background: #fff; border: 1px solid #d5e8db; border-radius: 1rem; overflow: hidden; display: none; flex-direction: column; }
+    .lib-detail { width: 280px; flex: 0 0 280px; background: #fff; border: 1px solid var(--brand-line); border-radius: 1rem; overflow: hidden; display: none; flex-direction: column; }
     .lib-detail.open { display: flex; }
-    [data-theme="dark"] .lib-detail { background: #16211c; border-color: #26362e; }
-    .lib-detail-head { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; border-bottom: 1px solid #e6f3ea; flex: 0 0 auto; }
-    [data-theme="dark"] .lib-detail-head { border-color: #26362e; }
-    .lib-detail-title { font-weight: 700; font-size: .82rem; color: #00743F; }
-    [data-theme="dark"] .lib-detail-title { color: #7fe0ac; }
-    .lib-detail-close { background: none; border: none; color: #5a9e7a; font-size: .9rem; cursor: pointer; padding: 0; line-height: 1; }
+    [data-theme="dark"] .lib-detail { background: var(--surface); border-color: var(--line); }
+    .lib-detail-head { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; border-bottom: 1px solid var(--brand-soft); flex: 0 0 auto; }
+    [data-theme="dark"] .lib-detail-head { border-color: var(--line); }
+    .lib-detail-title { font-weight: 700; font-size: .82rem; color: var(--brand-ink); }
+    [data-theme="dark"] .lib-detail-title { color: var(--brand-ink); }
+    .lib-detail-close { background: none; border: none; color: var(--ink-3); font-size: .9rem; cursor: pointer; padding: 0; line-height: 1; }
     .lib-detail-body  { flex: 1 1 auto; overflow: hidden; padding: .65rem .75rem; display: flex; flex-direction: column; gap: .4rem; min-height: 0; }
     .lib-detail-body .gap-2 { gap: .35rem !important; }
-    .lib-detail-ico   { width: 34px; height: 34px; border-radius: .55rem; background: #e6f3ea; display: flex; align-items: center; justify-content: center; color: #00A868; font-size: 1rem; flex: 0 0 34px; }
-    [data-theme="dark"] .lib-detail-ico { background: #1d2b24; }
-    .lib-detail-doc-title { font-weight: 700; font-size: .85rem; color: #00743F; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: 3.75em; }
-    [data-theme="dark"] .lib-detail-doc-title { color: #7fe0ac; }
-    .lib-detail-doc-sub   { font-size: .7rem; color: #5a9e7a; margin-top: .1rem; }
-    .lib-detail-open-btn  { display: block; text-align: center; background: #00A868; color: #fff; border-radius: .55rem; padding: .4rem .75rem; font-weight: 700; font-size: .76rem; text-decoration: none; transition: background-color .15s ease; }
-    .lib-detail-open-btn:hover { background: #00743F; color: #fff; }
+    .lib-detail-ico   { width: 34px; height: 34px; border-radius: .55rem; background: var(--brand-soft); display: flex; align-items: center; justify-content: center; color: var(--brand); font-size: 1rem; flex: 0 0 34px; }
+    [data-theme="dark"] .lib-detail-ico { background: var(--surface-2); }
+    .lib-detail-doc-title { font-weight: 700; font-size: .85rem; color: var(--brand-ink); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: 3.75em; }
+    [data-theme="dark"] .lib-detail-doc-title { color: var(--brand-ink); }
+    .lib-detail-doc-sub   { font-size: .7rem; color: var(--ink-3); margin-top: .1rem; }
+    .lib-detail-open-btn  { display: block; text-align: center; background: var(--brand); color: #fff; border-radius: .55rem; padding: .4rem .75rem; font-weight: 700; font-size: .76rem; text-decoration: none; transition: background-color .15s ease; }
+    .lib-detail-open-btn:hover { background: var(--brand-ink); color: #fff; }
     .lib-detail-meta { display: flex; flex-direction: column; gap: .22rem; }
     .lib-detail-row  { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; font-size: .72rem; line-height: 1.3; }
-    .lib-detail-key  { color: #5a9e7a; flex: 0 0 auto; }
-    .lib-detail-val  { color: #00743F; font-weight: 600; text-align: right; }
-    [data-theme="dark"] .lib-detail-val { color: #7fe0ac; }
-    .lib-detail-divider { border: 0; border-top: 1px solid #e6f3ea; margin: .15rem 0; }
-    [data-theme="dark"] .lib-detail-divider { border-color: #26362e; }
-    .lib-detail-section-title { font-weight: 700; font-size: .72rem; color: #5a9e7a; text-transform: uppercase; letter-spacing: .4px; margin-bottom: .3rem !important; }
-    .lib-detail-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; color: #5a9e7a; background: #e6f3ea; border-radius: 2rem; padding: .18rem .55rem; }
-    .lib-detail-chip.clickable { cursor: pointer; color: #00A868; background: transparent; border: 1px solid #cde9d6; }
-    .lib-detail-chip.clickable:hover { background: #f0f9f3; border-color: #00A868; }
-    [data-theme="dark"] .lib-detail-chip { background: #1d2b24; color: #8fa59a; }
-    [data-theme="dark"] .lib-detail-chip.clickable { background: transparent; color: #7fe0ac; border-color: #2f6b4f; }
-    [data-theme="dark"] .lib-detail-chip.clickable:hover { background: #1d2b24; border-color: #00A868; color: #fff; }
+    .lib-detail-key  { color: var(--ink-3); flex: 0 0 auto; }
+    .lib-detail-val  { color: var(--brand-ink); font-weight: 600; text-align: right; }
+    [data-theme="dark"] .lib-detail-val { color: var(--brand-ink); }
+    .lib-detail-divider { border: 0; border-top: 1px solid var(--brand-soft); margin: .15rem 0; }
+    [data-theme="dark"] .lib-detail-divider { border-color: var(--line); }
+    .lib-detail-section-title { font-weight: 700; font-size: .72rem; color: var(--ink-3); letter-spacing: .4px; margin-bottom: .3rem !important; }
+    .lib-detail-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; color: var(--ink-3); background: var(--brand-soft); border-radius: 2rem; padding: .18rem .55rem; }
+    .lib-detail-chip.clickable { cursor: pointer; color: var(--brand); background: transparent; border: 1px solid var(--brand-line); }
+    .lib-detail-chip.clickable:hover { background: var(--brand-soft); border-color: var(--brand); }
+    [data-theme="dark"] .lib-detail-chip { background: var(--surface-2); color: var(--ink-3); }
+    [data-theme="dark"] .lib-detail-chip.clickable { background: transparent; color: var(--brand-ink); border-color: var(--brand-ink); }
+    [data-theme="dark"] .lib-detail-chip.clickable:hover { background: var(--surface-2); border-color: var(--brand); color: #fff; }
 
     @media (max-width: 767.98px) {
         body:has(#libPage) main { padding: .5rem !important; display: block; overflow: visible; height: auto; flex: none; }
@@ -171,11 +171,11 @@
         </div>
         <div class="d-flex gap-2">
             @if(auth()->user()->isManager())
-            <a href="{{ route('documents.trash') }}" id="libTrashBtn" class="btn btn-sm" style="border:1px solid #d5e8db;background:#fff;color:#5a9e7a;border-radius:.65rem;font-weight:600">
+            <a href="{{ route('documents.trash') }}" id="libTrashBtn" class="btn btn-sm" style="border:1px solid var(--brand-line);background:#fff;color:var(--ink-3);border-radius:.65rem;font-weight:600">
                 <i class="bi bi-trash3 me-1"></i>Recycle bin
             </a>
             @endif
-            <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:#00A868;color:#fff;border:none;border-radius:.65rem;font-weight:700">
+            <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:var(--brand);color:#fff;border:none;border-radius:.65rem;font-weight:700">
                 <i class="bi bi-plus-lg me-1"></i>New document
             </a>
         </div>
@@ -211,7 +211,7 @@
         <div class="lib-stat-item lib-stat-right">
             <div class="lib-stat-ico"><i class="bi bi-chat-text"></i></div>
             <div>
-                <div style="font-weight:700;font-size:.82rem;color:#1a1a2e">Everything is up to date</div>
+                <div style="font-weight:700;font-size:.82rem;color:var(--ink)">Everything is up to date</div>
                 <div class="lib-stat-lbl">Edited versions are saved automatically</div>
             </div>
         </div>
@@ -220,15 +220,15 @@
     {{-- ── Category cards ── --}}
     <div class="lib-dept-section mt-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="fw-bold" style="color:#1a1a2e;font-size:.8rem">Folders</span>
-            <a href="{{ route('documents.library') }}" class="small fw-semibold text-decoration-none" style="color:#7b7fa8">View all categories →</a>
+            <span class="fw-bold" style="color:var(--ink);font-size:.8rem">Folders</span>
+            <a href="{{ route('documents.library') }}" class="small fw-semibold text-decoration-none" style="color:var(--ink-3)">View all categories →</a>
         </div>
         <button type="button" class="lib-dept-slider-btn" data-target=".lib-dept-grid" data-dir="-1" aria-label="Scroll folders left" style="left:.35rem"><i class="bi bi-chevron-left"></i></button>
         <div class="lib-dept-grid">
-            <a href="{{ route('categories.create') }}" class="lib-dept-card" style="border-style:dashed;border-color:#b7e0c8;background:#f6fbf7">
-                <div class="lib-dept-ico" style="background:#e6f3ea;color:#00A868"><i class="bi bi-plus-lg"></i></div>
+            <a href="{{ route('categories.create') }}" class="lib-dept-card" style="border-style:dashed;border-color:var(--brand-line);background:var(--brand-soft)">
+                <div class="lib-dept-ico" style="background:var(--brand-soft);color:var(--brand)"><i class="bi bi-plus-lg"></i></div>
                 <div style="min-width:0;flex:1 1 auto">
-                    <div class="lib-dept-name" style="color:#00743F">New folder</div>
+                    <div class="lib-dept-name" style="color:var(--brand-ink)">New folder</div>
                     <div class="lib-dept-meta">Create a category</div>
                 </div>
             </a>
@@ -285,17 +285,17 @@
                         @foreach(request()->except(['q','page']) as $k => $v)
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endforeach
-                        <div class="input-group input-group-sm" style="width:min(16rem,100%);border-radius:.55rem;overflow:hidden;border:1px solid #d5e8db;">
-                            <span class="input-group-text" style="background:#fff;border:0"><i class="bi bi-search" style="color:#00A868"></i></span>
+                        <div class="input-group input-group-sm" style="width:min(16rem,100%);border-radius:.55rem;overflow:hidden;border:1px solid var(--brand-line);">
+                            <span class="input-group-text" style="background:#fff;border:0"><i class="bi bi-search" style="color:var(--brand)"></i></span>
                             <input type="search" name="q" value="{{ $search }}" class="form-control border-0" placeholder="Search by name, topic or keyword..." aria-label="Search documents" style="background:#fff">
                         </div>
-                        <select name="department_id" class="form-select form-select-sm" aria-label="Filter by department" style="width:auto;border-color:#d5e8db;color:#00743F;font-weight:600" onchange="this.form.submit()">
+                        <select name="department_id" class="form-select form-select-sm" aria-label="Filter by department" style="width:auto;border-color:var(--brand-line);color:var(--brand-ink);font-weight:600" onchange="this.form.submit()">
                             <option value="">Department</option>
                             @foreach($departments as $department)
                                 <option value="{{ $department->id }}" @selected((string)request('department_id') === (string)$department->id)>{{ $department->name }}</option>
                             @endforeach
                         </select>
-                        <select name="category_id" class="form-select form-select-sm" aria-label="Filter by category" style="width:auto;border-color:#d5e8db;color:#00743F;font-weight:600" onchange="this.form.submit()">
+                        <select name="category_id" class="form-select form-select-sm" aria-label="Filter by category" style="width:auto;border-color:var(--brand-line);color:var(--brand-ink);font-weight:600" onchange="this.form.submit()">
                             <option value="">Category</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" @selected((string)request('category_id') === (string)$category->id)>{{ $category->name }}</option>
@@ -303,12 +303,12 @@
                         </select>
                         <div class="d-flex gap-1 ms-auto">
                             @if(collect($validated)->filter(fn($v) => $v !== null && $v !== '' && $v !== 'newest')->isNotEmpty())
-                                <a href="{{ route('documents.library') }}" class="btn btn-sm" style="border:1px solid #d5e8db;color:#5a9e7a;border-radius:.55rem">Clear</a>
+                                <a href="{{ route('documents.library') }}" class="btn btn-sm" style="border:1px solid var(--brand-line);color:var(--ink-3);border-radius:.55rem">Clear</a>
                             @endif
-                            <button type="button" id="libDeleteBtn" class="btn btn-sm" style="border:1px solid #d5e8db;color:#dc3545;border-radius:.55rem" title="Delete selected" disabled>
+                            <button type="button" id="libDeleteBtn" class="btn btn-sm" style="border:1px solid var(--brand-line);color:var(--danger);border-radius:.55rem" title="Delete selected" disabled>
                                 <i class="bi bi-trash3"></i>
                             </button>
-                            <a href="{{ route('documents.export', request()->except(['page'])) }}" class="btn btn-sm" style="border:1px solid #d5e8db;color:#5a9e7a;border-radius:.55rem" title="Export CSV">
+                            <a href="{{ route('documents.export', request()->except(['page'])) }}" class="btn btn-sm" style="border:1px solid var(--brand-line);color:var(--ink-3);border-radius:.55rem" title="Export CSV">
                                 <i class="bi bi-download"></i>
                             </a>
                         </div>
@@ -374,37 +374,37 @@
                                         <a href="{{ route('documents.preview', $doc) }}" class="lib-doc-name text-decoration-none d-block text-truncate" title="{{ $doc->display_title }}">
                                             {{ $doc->display_title }}
                                         </a>
-                                        <div style="font-size:.68rem;color:#5a9e7a">
+                                        <div style="font-size:.68rem;color:var(--ink-3)">
                                             {{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }} / {{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}
                                         </div>
                                     </div>
                                 </div>
                             </td>
                             <td class="text-nowrap">
-                                <div style="font-size:.75rem;color:#5a9e7a">{{ $doc->updated_at?->format('M d, Y') ?? '—' }}</div>
+                                <div style="font-size:.75rem;color:var(--ink-3)">{{ $doc->updated_at?->format('M d, Y') ?? '—' }}</div>
                                 <div class="d-flex align-items-center gap-1 mt-1">
                                     <span class="lib-avatar" title="{{ $doc->uploader?->name ?? 'Unknown' }}" style="background:{{ $uploaderColor }}20;color:{{ $uploaderColor }}">{{ $uploaderInitials }}</span>
                                     <span class="lib-ver">v{{ $doc->version_number ?? '1' }}</span>
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex align-items-center gap-1" style="font-size:.75rem;color:#5a9e7a">
-                                    <i class="bi bi-people-fill" style="color:#00A868"></i>
+                                <div class="d-flex align-items-center gap-1" style="font-size:.75rem;color:var(--ink-3)">
+                                    <i class="bi bi-people-fill" style="color:var(--brand)"></i>
                                     {{ $accessLabels[$accessLevel] ?? 'Only you' }}
                                 </div>
                             </td>
                             <td class="text-end">
                                 <div class="dropdown">
-                                    <button type="button" class="btn btn-sm p-1" style="background:none;border:none;color:#5a9e7a" title="Actions for {{ $doc->display_title }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <button type="button" class="btn btn-sm p-1" style="background:none;border:none;color:var(--ink-3)" title="Actions for {{ $doc->display_title }}" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="bi bi-three-dots"></i>
                                     </button>
-                                    <ul class="dropdown-menu dropdown-menu-end" style="border-radius:.75rem;border-color:#d5e8db">
-                                        <li><a class="dropdown-item" href="{{ route('documents.preview', $doc) }}"><i class="bi bi-eye me-2" style="color:#00A868"></i>View</a></li>
+                                    <ul class="dropdown-menu dropdown-menu-end" style="border-radius:.75rem;border-color:var(--brand-line)">
+                                        <li><a class="dropdown-item" href="{{ route('documents.preview', $doc) }}"><i class="bi bi-eye me-2" style="color:var(--brand)"></i>View</a></li>
                                         @can('update', $doc)
                                         @if($isWord)
-                                        <li><a class="dropdown-item" href="{{ route('documents.edit-content', $doc) }}"><i class="bi bi-pencil-square me-2" style="color:#00A868"></i>Open in editor</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('documents.edit-content', $doc) }}"><i class="bi bi-pencil-square me-2" style="color:var(--brand)"></i>Open in editor</a></li>
                                         @endif
-                                        <li><a class="dropdown-item" href="{{ route('documents.edit', $doc) }}"><i class="bi bi-pencil me-2" style="color:#00A868"></i>Edit details</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('documents.edit', $doc) }}"><i class="bi bi-pencil me-2" style="color:var(--brand)"></i>Edit details</a></li>
                                         @endcan
                                         @can('delete', $doc)
                                         <li><hr class="dropdown-divider"></li>
@@ -417,9 +417,9 @@
                         @empty
                         <tr>
                             <td colspan="5" class="text-center py-5">
-                                <i class="bi bi-folder2-open fs-2" style="color:#b7e0c8"></i>
-                                <p class="fw-semibold mt-2 mb-2" style="color:#5a9e7a">No documents found.</p>
-                                <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:#00A868;color:#fff;border-radius:.65rem">Upload a document</a>
+                                <i class="bi bi-folder2-open fs-2" style="color:var(--ink-3)"></i>
+                                <p class="fw-semibold mt-2 mb-2" style="color:var(--ink-3)">No documents found.</p>
+                                <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:var(--brand);color:#fff;border-radius:.65rem">Upload a document</a>
                             </td>
                         </tr>
                         @endforelse
@@ -440,13 +440,13 @@
                     @endif
                     @foreach(range(max(1,$documents->currentPage()-1), min($documents->lastPage(),$documents->currentPage()+1)) as $pg)
                         @if($pg === $documents->currentPage())
-                            <span class="lib-pg-btn" style="background:#00A868;color:#fff;border-color:#00A868;font-weight:700" aria-label="Page {{ $pg }} of {{ $documents->lastPage() }}" aria-current="page">{{ $pg }}</span>
+                            <span class="lib-pg-btn" style="background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700" aria-label="Page {{ $pg }} of {{ $documents->lastPage() }}" aria-current="page">{{ $pg }}</span>
                         @else
                             <a class="lib-pg-btn" href="{{ $documents->url($pg) }}">{{ $pg }}</a>
                         @endif
                     @endforeach
                     @if($documents->currentPage() < $documents->lastPage() - 1)
-                        <span class="lib-pg-btn disabled" style="border:0;background:none;color:#5a9e7a">…</span>
+                        <span class="lib-pg-btn disabled" style="border:0;background:none;color:var(--ink-3)">…</span>
                         <a class="lib-pg-btn" href="{{ $documents->url($documents->lastPage()) }}">{{ $documents->lastPage() }}</a>
                     @endif
                     @if($documents->hasMorePages())
@@ -488,7 +488,7 @@
                 <hr class="lib-detail-divider">
                 <div>
                     <div class="lib-detail-section-title mb-2">Access</div>
-                    <a href="#" class="lib-detail-chip clickable" data-bs-toggle="modal" data-bs-target="#shareAccessModal" style="color:#00A868;text-decoration:none"><i class="bi bi-people-fill" style="color:#00A868"></i> <span id="libDetailAccessLabel">All employees can view</span></a>
+                    <a href="#" class="lib-detail-chip clickable" data-bs-toggle="modal" data-bs-target="#shareAccessModal" style="color:var(--brand);text-decoration:none"><i class="bi bi-people-fill" style="color:var(--brand)"></i> <span id="libDetailAccessLabel">All employees can view</span></a>
                 </div>
             </div>
         </div>
@@ -500,7 +500,7 @@
                 <form method="POST" action="#" id="libShareAccessForm">
                     @csrf
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-bold" id="shareAccessModalLabel"><i class="bi bi-share me-2" style="color:#00A868"></i>Share access</h5>
+                        <h5 class="modal-title fw-bold" id="shareAccessModalLabel"><i class="bi bi-share me-2" style="color:var(--brand)"></i>Share access</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body pt-2">

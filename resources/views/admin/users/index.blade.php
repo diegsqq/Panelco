@@ -29,7 +29,7 @@
 <div class="modal-content" style="border-radius:1rem;overflow:hidden">
 <div class="modal-header border-0 pb-0">
 <div class="d-flex align-items-center gap-2">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-person-plus-fill"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-plus-fill"></i></span>
 <div>
 <div id="newUserModalLabel" class="fw-semibold">Create Employee Account</div>
 <small class="text-muted">New accounts default to Employee. Change the role only when elevated access is required.</small>
@@ -84,7 +84,7 @@
 @forelse ($users as $u)
 <tr>
 <td class="fw-semibold">{{ $u->name }}</td><td class="text-break">{{ $u->employee_id ?? '—' }}</td>
-<td><span class="badge text-capitalize" style="background:#e6f3ea;color:var(--p3-navy)">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
+<td><span class="badge text-capitalize" style="background:var(--brand-soft);color:var(--p3-navy)">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
 <td><span class="badge {{ $u->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $u->is_active ? 'Active' : 'Inactive' }}</span></td>
 <td><span class="badge {{ $u->two_factor_enabled ? 'text-bg-success' : 'text-bg-warning' }}">{{ $u->two_factor_enabled ? 'Enabled' : 'Not enabled' }}</span></td>
 <td>{{ $u->department?->name ?? '—' }}</td><td class="text-nowrap">{{ $u->last_successful_sign_in_at ? \Illuminate\Support\Carbon::parse($u->last_successful_sign_in_at)->format('M d, Y') : 'Never' }}</td>

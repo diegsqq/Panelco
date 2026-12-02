@@ -19,7 +19,7 @@
 @endphp
 <div class="card card-p3 p-4">
 <div class="d-flex align-items-center gap-2 mb-4">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-person-circle"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-circle"></i></span>
 <div><div class="fw-semibold">{{ __('settings.my_account') }}</div><small class="text-muted">{{ __('settings.my_account_hint') }}</small></div>
 </div>
 
@@ -31,7 +31,7 @@
 <img id="avatarPreview" src="{{ route('profile.avatar') }}?v={{ $me->updated_at?->timestamp }}" alt="{{ $me->name }}">
 @else
 <img id="avatarPreview" class="d-none" alt="preview">
-<span id="avatarInitials" class="fw-bold" style="color:#00743F;font-size:1.7rem">{{ $me->initials() }}</span>
+<span id="avatarInitials" class="fw-bold" style="color:var(--brand-ink);font-size:1.7rem">{{ $me->initials() }}</span>
 @endif
 </div>
 <form method="POST" action="{{ route('settings.profile.avatar') }}" enctype="multipart/form-data" id="avatarForm">
@@ -43,7 +43,7 @@
 </div>
 <div class="flex-grow-1" style="min-width:220px">
 <div class="fw-semibold fs-6">{{ $me->name }}</div>
-@if($me->job_title)<div class="small" style="color:#00743F">{{ $me->job_title }}</div>@endif
+@if($me->job_title)<div class="small" style="color:var(--brand-ink)">{{ $me->job_title }}</div>@endif
 <small class="text-muted d-block">{{ $me->employee_id }}{{ $me->organization ? ' · ' . $me->organization : '' }}</small>
 <div class="d-flex gap-2 mt-2 flex-wrap align-items-center">
 <label class="btn btn-sm btn-outline-success mb-0" for="avatarInput" style="cursor:pointer"><i class="bi bi-camera me-1"></i>{{ __('settings.upload_photo') }}</label>
@@ -70,7 +70,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-person-vcard"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-vcard"></i></span>
 <div><div class="fw-semibold">Personal details</div><small class="text-muted">Your name and ID number.</small></div>
 </div>
 <div class="row g-3">
@@ -96,7 +96,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-building"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-building"></i></span>
 <div><div class="fw-semibold">{{ __('settings.organization') }}</div><small class="text-muted">Where you work.</small></div>
 </div>
 <div class="row g-3">
@@ -116,9 +116,9 @@
 </form>
 
 @if($me->pending_email)
-<div class="alert mt-3 mb-0" style="background:#fff3cd;border:1px solid #ffe69c;border-radius:.75rem">
-<div class="fw-bold" style="color:#856404"><i class="bi bi-envelope-check me-1"></i>Verify new email address</div>
-<small style="color:#856404">Enter the 6-digit code sent to <b>{{ $me->pending_email }}</b> to activate it.</small>
+<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid #ffe69c;border-radius:.75rem">
+<div class="fw-bold" style="color:var(--warn)"><i class="bi bi-envelope-check me-1"></i>Verify new email address</div>
+<small style="color:var(--warn)">Enter the 6-digit code sent to <b>{{ $me->pending_email }}</b> to activate it.</small>
 <form method="POST" action="{{ route('settings.profile.verify-email') }}" class="d-flex gap-2 mt-2 flex-wrap">
 @csrf
 @method('PUT')
@@ -128,15 +128,15 @@
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
 <input type="hidden" name="type" value="email">
-<button class="btn btn-link p-0 text-decoration-none" style="color:#00743F;font-size:.8rem">Didn't get the code? Resend</button>
+<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:.8rem">Didn't get the code? Resend</button>
 </form>
 </div>
 @endif
 
 @if($me->pending_phone)
-<div class="alert mt-3 mb-0" style="background:#fff3cd;border:1px solid #ffe69c;border-radius:.75rem">
-<div class="fw-bold" style="color:#856404"><i class="bi bi-phone me-1"></i>Verify new contact number</div>
-<small style="color:#856404">Enter the 6-digit code sent to your email <b>{{ $me->email }}</b> to activate <b>{{ $me->pending_phone }}</b>.</small>
+<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid #ffe69c;border-radius:.75rem">
+<div class="fw-bold" style="color:var(--warn)"><i class="bi bi-phone me-1"></i>Verify new contact number</div>
+<small style="color:var(--warn)">Enter the 6-digit code sent to your email <b>{{ $me->email }}</b> to activate <b>{{ $me->pending_phone }}</b>.</small>
 <form method="POST" action="{{ route('settings.profile.verify-phone') }}" class="d-flex gap-2 mt-2 flex-wrap">
 @csrf
 @method('PUT')
@@ -146,7 +146,7 @@
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
 <input type="hidden" name="type" value="phone">
-<button class="btn btn-link p-0 text-decoration-none" style="color:#00743F;font-size:.8rem">Didn't get the code? Resend</button>
+<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:.8rem">Didn't get the code? Resend</button>
 </form>
 </div>
 @endif

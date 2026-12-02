@@ -6,7 +6,7 @@
 
 @section('content')
 
-<div style="position:relative;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#f5f5f5">
+<div style="position:relative;display:flex;flex-direction:column;height:100vh;overflow:hidden;background:var(--canvas)">
     <div style="flex:1 1 auto;min-height:0;width:100%;position:relative">
         <div id="onlyofficeEditor" style="width:100%;height:100%"></div>
 
@@ -44,7 +44,7 @@
         align-items: center;
         gap: .25rem;
         padding: .25rem .5rem;
-        background: #00A868;
+        background: var(--brand);
         color: #fff !important;
         border-radius: .4rem;
         font-size: .7rem;
@@ -54,10 +54,10 @@
         box-shadow: 0 1px 4px rgba(0,80,40,.3);
         transition: background .15s;
     }
-    #p3BackBtn:hover { background: #00743F; }
+    #p3BackBtn:hover { background: var(--brand-ink); }
     #p3BackBtn i { font-size: .85rem; }
-    [data-theme="dark"] #p3BackBtn { background: #00A868; }
-    [data-theme="dark"] #p3BackBtn:hover { background: #00743F; }
+    [data-theme="dark"] #p3BackBtn { background: var(--brand); }
+    [data-theme="dark"] #p3BackBtn:hover { background: var(--brand-ink); }
 </style>
 
 <script src="{{ $editorScript }}"></script>

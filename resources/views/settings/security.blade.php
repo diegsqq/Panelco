@@ -37,7 +37,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-key"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-key"></i></span>
 <div><div class="fw-semibold">{{ __('settings.change_password') }}</div><small class="text-muted">At least 12 characters with uppercase and lowercase letters, a number, and a symbol.</small></div>
 </div>
 <form method="POST" action="{{ route('settings.password') }}">
@@ -78,7 +78,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-hourglass-split"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-hourglass-split"></i></span>
 <div><div class="fw-semibold">Session and audit retention</div><small class="text-muted">Idle sign-out window and how long audit logs are kept.</small></div>
 </div>
 @if($isAdmin)
@@ -121,7 +121,7 @@
 <div class="card card-p3 p-4 mt-4">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div>
-<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:#00A868"></i>Recent sign-in activity</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-in activity</h5>
 <small class="text-muted">Your latest successful and failed sign-ins, 2FA events, and sign-outs. Only you can see this account history.</small>
 </div>
 <span class="badge text-bg-secondary">Last 20 events</span>
@@ -162,15 +162,15 @@
 .p3-step-row { display: flex; align-items: center; gap: .65rem; font-size: .84rem; color: #4b5a52; }
 [data-theme="dark"] .p3-step-row { color: #dfe8e3; }
 .p3-step { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--p3-navy); color: #fff; font-size: .72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,168,104,.3); }
-.p3-security-note { font-size: .8rem; color: #00743F; background: #e6f3ea; border: 1px dashed #b7e0c8; border-radius: .65rem; padding: .5rem .75rem; }
-[data-theme="dark"] .p3-security-note { color: #7fe0ac; background: #12291d; border-color: #1d4432; }
-.p3-security-chip { font-size: .75rem; font-weight: 600; color: #155724; background: #d4edda; border: 1px solid #b7e1c3; border-radius: 2rem; padding: .3rem .8rem; }
-[data-theme="dark"] .p3-security-chip { color: #8fe0b3; background: #12291d; border-color: #1d4432; }
-[data-theme="dark"] .stat-icon { color: #7fe0ac; }
+.p3-security-note { font-size: .8rem; color: var(--brand-ink); background: var(--brand-soft); border: 1px dashed var(--brand-line); border-radius: .65rem; padding: .5rem .75rem; }
+[data-theme="dark"] .p3-security-note { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
+.p3-security-chip { font-size: .75rem; font-weight: 600; color: var(--ok); background: var(--ok-soft); border: 1px solid #b7e1c3; border-radius: 2rem; padding: .3rem .8rem; }
+[data-theme="dark"] .p3-security-chip { color: #8fe0b3; background: var(--brand-soft); border-color: var(--brand-line); }
+[data-theme="dark"] .stat-icon { color: var(--brand-ink); }
 /* Password strength meter */
 .pw-track { height: 6px; border-radius: 99px; background: #e3ebe6; overflow: hidden; }
 [data-theme="dark"] .pw-track { background: #22302a; }
-.pw-fill { height: 100%; width: 0; border-radius: 99px; background: #dc3545; transition: width .3s ease, background-color .3s ease; }
+.pw-fill { height: 100%; width: 0; border-radius: 99px; background: var(--danger); transition: width .3s ease, background-color .3s ease; }
 .pw-label { font-size: .75rem; }
 </style>
 

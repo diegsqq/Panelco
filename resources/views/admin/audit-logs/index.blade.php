@@ -7,18 +7,18 @@
     }
     .audit-table thead th {
         font-size: .68rem;
-        text-transform: uppercase;
+        
         letter-spacing: .05em;
         font-weight: 700;
-        color: #6c757d;
-        background: #f7faf8;
-        border-bottom: 2px solid #e2efe6;
+        color: var(--ink-3);
+        background: var(--surface-2);
+        border-bottom: 2px solid var(--brand-line);
         padding: .6rem .9rem;
     }
     [data-theme="dark"] .audit-table thead th {
-        color: #8fa59a;
-        background: #101a14;
-        border-bottom-color: #26362e;
+        color: var(--ink-3);
+        background: var(--surface);
+        border-bottom-color: var(--line);
     }
     .audit-table tbody tr { line-height: 1.35; }
     .audit-table tbody td {
@@ -27,13 +27,13 @@
         vertical-align: middle;
     }
     [data-theme="dark"] .audit-table tbody td {
-        color: #c3d0c8;
+        color: var(--ink-2);
     }
     .audit-table tbody tr:hover {
-        background: #f4faf6;
+        background: var(--brand-soft);
     }
     [data-theme="dark"] .audit-table tbody tr:hover {
-        background: #12291d;
+        background: var(--brand-soft);
     }
     .audit-table .text-nowrap {
         white-space: nowrap;
@@ -61,13 +61,13 @@
         align-items: center;
         gap: .5rem;
         padding: .5rem .75rem;
-        background: #f8f9fa;
+        background: var(--surface-2);
         border-radius: .5rem;
         border: 1px solid #dee2e6;
     }
     [data-theme="dark"] .cfg-content > div.mt-3 > nav > div {
-        background: #12291d;
-        border-color: #26362e;
+        background: var(--brand-soft);
+        border-color: var(--line);
     }
     .cfg-content > div.card.card-p3.p-0.overflow-hidden > table > tbody > tr:nth-child(5) {
         height: 44px;
@@ -109,7 +109,7 @@
             <tr>
                 <td class="text-nowrap"><span class="fw-semibold">{{ $log->user?->employee_id ?? '—' }}</span></td>
                 <td>{{ $log->user?->name ?? 'System' }}</td>
-                <td><span class="badge" style="background:#e6f3ea;color:#00743F">{{ \Illuminate\Support\Str::headline($log->action) }}</span></td>
+                <td><span class="badge" style="background:var(--brand-soft);color:var(--brand-ink)">{{ \Illuminate\Support\Str::headline($log->action) }}</span></td>
                 <td>{{ $log->entity_type ? class_basename($log->entity_type) . ' #' . $log->entity_id : '—' }}</td>
                 <td>
         @if($log->metadata['identifier'] ?? false)<div>{{ $log->metadata['identifier'] }}</div>@endif

@@ -105,14 +105,14 @@
         box-shadow: 0 0 0 .22rem rgba(21,148,97,.13);
     }
     .password-form .form-control.is-invalid {
-        border-color: #dc3545;
+        border-color: var(--danger);
     }
     .password-submit {
         width: 100%;
         min-height: 49px;
         margin-top: 1rem;
         color: #fff;
-        background: #087a4b;
+        background: var(--brand-ink);
         border: 0;
         border-radius: .7rem;
         font-weight: 650;
@@ -137,39 +137,39 @@
         text-align: center;
     }
     .password-help a {
-        color: #087a4b;
+        color: var(--brand-ink);
         font-weight: 600;
         text-decoration: none;
     }
     .password-help a:hover {
-        color: #064b34;
+        color: var(--brand-ink);
         text-decoration: underline;
     }
     .password-back {
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        color: #087a4b;
+        color: var(--brand-ink);
         text-decoration: none;
         font-size: .85rem;
         font-weight: 600;
         margin-top: 1rem;
     }
     .password-back:hover {
-        color: #064b34;
+        color: var(--brand-ink);
         text-decoration: underline;
     }
     .password-rules {
         margin-top: .5rem;
         font-size: .78rem;
         color: #718078;
-        background: #f7faf8;
+        background: var(--surface-2);
         border: 1px solid #e3ede9;
         border-radius: .6rem;
         padding: .7rem 1rem;
     }
     .password-rules i {
-        color: #087a4b;
+        color: var(--brand-ink);
         margin-right: .5rem;
     }
     .alert-danger {
@@ -182,15 +182,15 @@
         font-size: .88rem;
     }
     .alert-danger i {
-        color: #dc3545;
+        color: var(--danger);
     }
     .invalid-feedback {
-        color: #dc3545;
+        color: var(--danger);
         font-size: .8rem;
         margin-top: .25rem;
     }
     .is-invalid {
-        border-color: #dc3545 !important;
+        border-color: var(--danger) !important;
     }
 </style>
 

@@ -14,7 +14,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-palette"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-palette"></i></span>
 <div><div class="fw-semibold">{{ __('settings.appearance') }}</div><small class="text-muted">Light or dark theme — applies to your account only.</small></div>
 </div>
 <div class="d-flex gap-3">
@@ -41,7 +41,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-translate"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-translate"></i></span>
 <div><div class="fw-semibold">{{ __('settings.language') }}</div><small class="text-muted">Interface language for menus and settings.</small></div>
 </div>
 <form method="POST" action="{{ route('settings.locale') }}" class="d-flex gap-2 flex-wrap">
@@ -63,7 +63,7 @@
 <div class="col-12">
 <div class="card card-p3 p-4">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-bell"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-bell"></i></span>
 <div><div class="fw-semibold">{{ __('settings.notifications') }}</div><small class="text-muted">Choose which emails SmartDocs sends you.</small></div>
 </div>
 <form method="POST" action="{{ route('settings.notifications') }}">
@@ -121,7 +121,7 @@
 @if($isAdmin ?? false)
 {{-- App Basics, AI Settings, Documents — moved from Settings > General --}}
 <div class="d-flex align-items-center gap-2 mb-3 mt-4">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-sliders"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-sliders"></i></span>
 <div><div class="fw-semibold">System</div><small class="text-muted">App name, AI behavior, and document rules.</small></div>
 </div>
 <form method="POST" action="{{ route('settings.update') }}">
@@ -131,7 +131,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-window"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-window"></i></span>
 <div><div class="fw-semibold">App Basics</div><small class="text-muted">Name and contact shown across the system.</small></div>
 </div>
 <div class="row g-3">
@@ -150,7 +150,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-robot"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-robot"></i></span>
 <div><div class="fw-semibold">AI Settings</div><small class="text-muted">Model behavior and feature toggles.</small></div>
 </div>
 <div class="row g-3">
@@ -179,7 +179,7 @@
 <div class="col-lg-6">
 <div class="card card-p3 p-4 h-100">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-cloud-arrow-up"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-cloud-arrow-up"></i></span>
 <div><div class="fw-semibold">Documents</div><small class="text-muted">Upload limits and cleanup rules.</small></div>
 </div>
 <div class="row g-3">

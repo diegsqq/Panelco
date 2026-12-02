@@ -3,8 +3,8 @@
 @section('content')
 <style>
     .login-page {
-        --login-green: #087a4b;
-        --login-deep: #064b34;
+        --login-green: var(--brand-ink);
+        --login-deep: var(--brand-ink);
         position: relative;
         isolation: isolate;
         min-height: 100vh;
@@ -63,7 +63,7 @@
         overflow: hidden;
         padding: clamp(2rem, 5vw, 3.5rem);
         color: #fff;
-        background: linear-gradient(145deg, #0b8955 0%, #076b45 48%, #064b34 100%);
+        background: linear-gradient(145deg, #0b8955 0%, #076b45 48%, var(--brand-ink) 100%);
     }
     .login-intro::before,
     .login-intro::after {
@@ -92,7 +92,7 @@
     .login-brand img { width: 120px; height: 120px; object-fit: contain; padding: 12px; background: transparent; border-radius: 24px; }
     .login-brand small { display: block; margin-top: .12rem; color: rgba(255,255,255,.72); letter-spacing: .08em; font-size: 1.2rem; }
     .login-copy { max-width: 430px; margin: 1rem 0 3rem; }
-    .login-eyebrow { color: #b7f2d2; font-size: 1rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .login-eyebrow { color: #b7f2d2; font-size: 1rem; font-weight: 700; letter-spacing: .14em; }
     .login-copy h1 { margin: 1rem 0; font-size: clamp(2.5rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; }
     .login-copy > p { max-width: 390px; color: rgba(255,255,255,.78); line-height: 1.7; }
     .login-features { display: grid; gap: 1rem; margin-top: 2rem; }
@@ -111,16 +111,16 @@
     .login-form-content .input-group .form-control { border-radius: .7rem 0 0 .7rem; }
     .login-form-content .input-group .btn { border-color: #dce6df; border-radius: 0 .7rem .7rem 0; color: #617369; }
     .login-form-content .input-group .btn:focus { box-shadow: 0 0 0 .22rem rgba(21,148,97,.13); z-index: 3; }
-    .login-form-content .form-check-input:checked { background-color: #087a4b; border-color: #087a4b; }
-    .login-form-content a { color: #087a4b; font-weight: 600; text-decoration: none; }
-    .login-form-content a:hover { color: #064b34; text-decoration: underline; }
-    .login-submit { min-height: 49px; margin-top: .35rem; color: #fff; background: #087a4b; border: 0; border-radius: .7rem; font-weight: 650; transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .login-form-content .form-check-input:checked { background-color: var(--brand-ink); border-color: var(--brand-ink); }
+    .login-form-content a { color: var(--brand-ink); font-weight: 600; text-decoration: none; }
+    .login-form-content a:hover { color: var(--brand-ink); text-decoration: underline; }
+    .login-submit { min-height: 49px; margin-top: .35rem; color: #fff; background: var(--brand-ink); border: 0; border-radius: .7rem; font-weight: 650; transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
     .login-submit:hover { color: #fff; background: #06623d; box-shadow: 0 8px 18px rgba(8,122,75,.2); transform: translateY(-1px); }
     .login-help { margin-top: 1.5rem; padding-top: 1.1rem; color: #87948c; border-top: 1px solid #edf1ee; font-size: .9rem; line-height: 1.6; }
     .login-form-content .alert-danger {
         background: #fdecea; border: 1px solid #f5c6c7; color: #842029; border-radius: .7rem; padding: .75rem 1rem;
     }
-    .login-form-content .alert-danger i { color: #dc3545; }
+    .login-form-content .alert-danger i { color: var(--danger); }
     @media (max-width: 767.98px) {
         .login-page { display: block; padding: 1rem; }
         .login-frame { min-height: calc(100vh - 2rem); grid-template-columns: 1fr; border-radius: 1.2rem; }
@@ -158,7 +158,7 @@
 
         <section class="login-form-panel">
             <div class="login-form-content">
-                <div class="login-eyebrow" style="color:#087a4b">Welcome back</div>
+                <div class="login-eyebrow" style="color:var(--brand-ink)">Welcome back</div>
                 <h2>Employee login</h2>
                 <p class="login-subtitle">Sign in with your PANELCO III account to continue.</p>
                 @if ($errors->any())
@@ -236,7 +236,7 @@
         min-width: 300px;
         max-width: 460px;
         background: #fff;
-        border: 1px solid #e5e5e5;
+        border: 1px solid var(--line);
         border-radius: 1rem;
         box-shadow: 0 12px 32px rgba(0,0,0,.18);
         padding: .9rem 1.1rem;
@@ -256,15 +256,15 @@
         background: {{ $loginStatusBg }}; color: {{ $loginStatusColor }};
     }
     .login-status-toast .lst-body { flex: 1 1 auto; min-width: 0; }
-    .login-status-toast .lst-title { font-weight: 700; font-size: .92rem; color: #1a1a2e; margin: 0 0 .2rem; }
+    .login-status-toast .lst-title { font-weight: 700; font-size: .92rem; color: var(--ink); margin: 0 0 .2rem; }
     .login-status-toast .lst-msg { font-size: .82rem; color: #5a5a5a; line-height: 1.45; margin: 0; }
     .login-status-toast .lst-close {
-        background: transparent; border: 0; color: #9a9ab0; font-size: 1rem; cursor: pointer; padding: 0; line-height: 1;
+        background: transparent; border: 0; color: var(--ink-3); font-size: 1rem; cursor: pointer; padding: 0; line-height: 1;
     }
     .login-status-toast .lst-close:hover { color: #555; }
     .login-status-toast .lst-pw {
-        margin-top: .4rem; padding: .35rem .6rem; background: #f5f5f5; border-radius: .5rem;
-        font-size: .78rem; color: #1a1a2e; font-weight: 600; display: inline-block;
+        margin-top: .4rem; padding: .35rem .6rem; background: var(--canvas); border-radius: .5rem;
+        font-size: .78rem; color: var(--ink); font-weight: 600; display: inline-block;
     }
 </style>
 <div class="login-status-toast" id="loginStatusToast">

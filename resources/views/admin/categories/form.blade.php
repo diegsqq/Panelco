@@ -14,7 +14,7 @@
 </div>
 <div class="form-text" id="aiKwMsg">Keywords match complete words or phrases in extracted text; review suggestions before saving.</div>
 </div>
-<button class="btn" style="background:#ffffff;color:#00A868;border:1px solid #00A868">Save</button>
+<button class="btn" style="background:#ffffff;color:var(--brand);border:1px solid var(--brand)">Save</button>
 <a href="{{ route('admin.categories.index') }}" class="btn btn-link">Cancel</a>
 </form>
 @if(isset($category))

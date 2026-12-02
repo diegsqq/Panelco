@@ -40,14 +40,14 @@
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-database me-2" style="color:#00A868"></i>Database</h5>
+            <h5 class="fw-semibold"><i class="bi bi-database me-2" style="color:var(--brand)"></i>Database</h5>
             <span class="badge text-bg-{{ $database['status'] === 'ok' ? 'success' : 'danger' }} align-self-start">{{ $database['status'] === 'ok' ? 'Available' : 'Unavailable' }}</span>
             <p class="text-muted small mt-2 mb-0">{{ $database['detail'] }}</p>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-list-task me-2" style="color:#00A868"></i>Queue</h5>
+            <h5 class="fw-semibold"><i class="bi bi-list-task me-2" style="color:var(--brand)"></i>Queue</h5>
             <span class="badge text-bg-{{ ['ok' => 'success', 'warning' => 'warning', 'error' => 'danger', 'info' => 'secondary'][$queue['status']] }} align-self-start">{{ ucfirst($queue['status']) }}</span>
             <p class="text-muted small mt-2 mb-2">{{ $queue['detail'] }}</p>
             @if($queue['pending'] !== null || $queue['failed'] !== null)
@@ -62,7 +62,7 @@
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-file-earmark-text me-2" style="color:#00A868"></i>Document processing</h5>
+            <h5 class="fw-semibold"><i class="bi bi-file-earmark-text me-2" style="color:var(--brand)"></i>Document processing</h5>
             @if($documents['pending'] === null)
                 <p class="text-muted small mb-0">Processing counts are unavailable.</p>
             @else
@@ -79,14 +79,14 @@
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-stars me-2" style="color:#00A868"></i>AI provider</h5>
+            <h5 class="fw-semibold"><i class="bi bi-stars me-2" style="color:var(--brand)"></i>AI provider</h5>
             <span class="badge text-bg-{{ $ai['status'] === 'ok' ? 'success' : 'secondary' }} align-self-start">{{ $ai['status'] === 'ok' ? 'Available' : 'Not configured' }}</span>
             <p class="text-muted small mt-2 mb-0">{{ $ai['detail'] }}</p>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-envelope me-2" style="color:#00A868"></i>Email</h5>
+            <h5 class="fw-semibold"><i class="bi bi-envelope me-2" style="color:var(--brand)"></i>Email</h5>
             <span class="badge text-bg-{{ $mail['status'] === 'warning' ? 'warning' : 'secondary' }} align-self-start">
                 {{ $mail['status'] === 'warning' ? 'Not delivering' : 'Configured' }}
             </span>
@@ -96,7 +96,7 @@
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-hdd me-2" style="color:#00A868"></i>Private document storage</h5>
+            <h5 class="fw-semibold"><i class="bi bi-hdd me-2" style="color:var(--brand)"></i>Private document storage</h5>
             <span class="badge text-bg-{{ ['ok' => 'success', 'error' => 'danger', 'info' => 'secondary'][$storage['status']] }} align-self-start">
                 {{ ['ok' => 'Available', 'error' => 'Unavailable', 'info' => 'Configured'][$storage['status']] }}
             </span>
@@ -106,7 +106,7 @@
     </div>
     <div class="col-md-6">
         <div class="card card-p3 p-4 h-100">
-            <h5 class="fw-semibold"><i class="bi bi-shield-lock me-2" style="color:#00A868"></i>Encrypted local backup</h5>
+            <h5 class="fw-semibold"><i class="bi bi-shield-lock me-2" style="color:var(--brand)"></i>Encrypted local backup</h5>
             <span class="badge text-bg-{{ $backup['status'] === 'ok' ? 'success' : 'warning' }} align-self-start">
                 {{ $backup['status'] === 'ok' ? 'Current' : 'Needs attention' }}
             </span>

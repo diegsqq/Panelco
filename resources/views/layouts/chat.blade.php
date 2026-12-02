@@ -9,22 +9,14 @@
     <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
-        /* Light default */
-        html { background: #f7f7f7; color: #111; }
-        body { background: inherit; color: inherit; }
-        /* Dark */
-        html[data-theme="dark"] { background: #212121; color: #ececec; }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @vite('resources/css/p3.css')
 </head>
-<body>
+<body class="p3-chat-layout">
     @if (session('status'))
-    <div style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;background:#00A868;color:#fff;border-radius:.65rem;padding:.55rem 1.25rem;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.35)">
+    <div style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;background:var(--brand);color:#fff;border-radius:.65rem;padding:.55rem 1.25rem;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.35)">
         {{ session('status') }}
     </div>
     @endif

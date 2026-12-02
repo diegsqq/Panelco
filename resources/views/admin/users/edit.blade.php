@@ -6,7 +6,7 @@
 </div>
 <div class="card card-p3 p-4">
 <div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-person-gear"></i></span>
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-gear"></i></span>
 <div>
 <div class="fw-semibold">{{ $user->name }}</div>
 <small class="text-muted">Update the account details below.</small>
@@ -69,7 +69,7 @@
 </form>
 </div>
 <div class="card card-p3 p-4 mt-4">
-<h5 class="fw-bold mb-1"><i class="bi bi-person-check me-1" style="color:#00A868"></i>Access review</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-person-check me-1" style="color:var(--brand)"></i>Access review</h5>
 <small class="text-muted d-block mb-3">Review this account’s current access and recent successful sign-in before making changes.</small>
 <dl class="row mb-0">
 <dt class="col-sm-4 text-muted">Account status</dt>
@@ -98,7 +98,7 @@ No successful sign-in recorded
 </dl>
 </div>
 <div class="card card-p3 p-4 mt-3">
-<h5 class="fw-bold mb-1"><i class="bi bi-clipboard-check me-1" style="color:#00A868"></i>Access review notes</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-clipboard-check me-1" style="color:var(--brand)"></i>Access review notes</h5>
 <small class="text-muted d-block mb-3">Record the review outcome for the audit trail. This does not change account access.</small>
 @if ($latestAccessReview)
 <div class="border rounded p-3 mb-3">
@@ -120,7 +120,7 @@ No successful sign-in recorded
 <div class="card card-p3 p-3 mt-4">
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
 <div>
-<div class="fw-semibold"><i class="bi bi-shield-lock me-1" style="color:#00A868"></i>Two-factor authentication</div>
+<div class="fw-semibold"><i class="bi bi-shield-lock me-1" style="color:var(--brand)"></i>Two-factor authentication</div>
 <small class="text-muted">Enabled. Reset only if the user has lost access to their authenticator; they will be notified by email.</small>
 </div>
 <form method="POST" action="{{ route('admin.users.two-factor.reset', $user) }}" onsubmit="return confirm('Reset this user’s two-factor authentication? They will be able to sign in with their password and must set up an authenticator again.')">
@@ -133,7 +133,7 @@ No successful sign-in recorded
 <div class="card card-p3 p-4 mt-4">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div>
-<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:#00A868"></i>Recent sign-in activity</h5>
+<h5 class="fw-bold mb-1"><i class="bi bi-clock-history me-1" style="color:var(--brand)"></i>Recent sign-in activity</h5>
 <small class="text-muted">Recent authentication events for this account, visible to administrators.</small>
 </div>
 <span class="badge text-bg-secondary">Last 20 events</span>

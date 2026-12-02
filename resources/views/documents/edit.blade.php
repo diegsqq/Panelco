@@ -5,7 +5,7 @@
     <div class="container-fluid px-4">
         <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
             <div class="d-flex align-items-center gap-3">
-                <span class="stat-icon" style="background:#e6f3ea;color:#00A868;width:52px;height:52px;font-size:1.4rem"><i class="bi bi-pencil-square"></i></span>
+                <span class="stat-icon" style="background:var(--brand-soft);color:var(--brand);width:52px;height:52px;font-size:1.4rem"><i class="bi bi-pencil-square"></i></span>
                 <div>
                     <h4 class="fw-bold mb-0">Edit document</h4>
                     <small class="text-muted text-truncate d-inline-block" style="max-width:22rem" title="{{ $document->original_filename }}">{{ $document->original_filename }}</small>
@@ -89,7 +89,7 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-4">
-                <button class="btn px-4" style="background:#ffffff;color:#00A868;border:1px solid #00A868;font-weight:700"><i class="bi bi-check-lg me-1"></i>Save changes</button>
+                <button class="btn px-4" style="background:#ffffff;color:var(--brand);border:1px solid var(--brand);font-weight:700"><i class="bi bi-check-lg me-1"></i>Save changes</button>
                 <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-link">Cancel</a>
             </div>
         </form>

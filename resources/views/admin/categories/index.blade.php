@@ -2,7 +2,7 @@
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center mb-3">
 <h4 class="mb-0">Categories</h4>
-<a href="{{ route('admin.categories.create') }}" class="btn" style="background:#ffffff;color:#00A868;border:1px solid #00A868">New Category</a>
+<a href="{{ route('admin.categories.create') }}" class="btn" style="background:#ffffff;color:var(--brand);border:1px solid var(--brand)">New Category</a>
 </div>
 <div class="card card-p3 p-0 overflow-hidden">
 <table class="table mb-0">

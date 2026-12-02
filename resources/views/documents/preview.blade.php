@@ -22,7 +22,7 @@
         @if($previewError !== null)
             <div class="d-flex align-items-center justify-content-center h-100 p-4">
                 <div class="alert alert-warning border-0 shadow-sm text-center" style="max-width:520px;border-radius:1rem">
-                    <i class="bi bi-exclamation-triangle-fill d-block mb-2" style="font-size:2rem;color:#b54708"></i>
+                    <i class="bi bi-exclamation-triangle-fill d-block mb-2" style="font-size:2rem;color:var(--warn)"></i>
                     <h5 class="fw-bold mb-2">Preview unavailable</h5>
                     <p class="mb-3">{{ $previewError }}</p>
                     <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-success">
@@ -63,18 +63,18 @@
         align-items:center;
         gap:.4rem;
         padding:.45rem .8rem;
-        border:1px solid #00A868;
+        border:1px solid var(--brand);
         border-radius:.65rem;
-        background:#00A868;
+        background:var(--brand);
         color:#fff;
         font-size:.82rem;
         font-weight:700;
         text-decoration:none;
         box-shadow:0 .35rem 1rem rgba(0,80,40,.22);
     }
-    .p3-preview-edit:hover { background:#00743F; border-color:#00743F; color:#fff; }
-    html[data-theme="dark"] .p3-preview-edit { background:#00A868; border-color:#00A868; color:#fff; }
-    html[data-theme="dark"] .p3-preview-edit:hover { background:#00743F; border-color:#00743F; }
+    .p3-preview-edit:hover { background:var(--brand-ink); border-color:var(--brand-ink); color:#fff; }
+    html[data-theme="dark"] .p3-preview-edit { background:var(--brand); border-color:var(--brand); color:#fff; }
+    html[data-theme="dark"] .p3-preview-edit:hover { background:var(--brand-ink); border-color:var(--brand-ink); }
     @media (max-width:575.98px) { .p3-preview-edit span { display:none; } }
     .p3-preview-text {
         white-space:pre-wrap;
@@ -83,13 +83,13 @@
         font-size:.9rem;
         line-height:1.65;
         background:#fff;
-        border:1px solid #d5e8db;
+        border:1px solid var(--brand-line);
         border-radius:.9rem;
         padding:2rem;
         box-shadow:0 .35rem 1.5rem rgba(0,90,45,.06);
     }
     /* Follow the app's theme, not the OS: the OS setting turned the header dark in light mode. */
-    html[data-theme="dark"] .p3-preview-stage { background:#0d120f; }
-    html[data-theme="dark"] .p3-preview-text { background:#18211c; border-color:#274033; color:#e8f3ec; }
+    html[data-theme="dark"] .p3-preview-stage { background:var(--canvas); }
+    html[data-theme="dark"] .p3-preview-text { background:var(--surface); border-color:var(--line); color:var(--ink); }
 </style>
 @endsection

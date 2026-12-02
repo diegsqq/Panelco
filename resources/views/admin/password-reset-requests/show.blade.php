@@ -9,7 +9,7 @@
     }
     .admin-review-card {
         background: #fff;
-        border: 1px solid #ebebeb;
+        border: 1px solid var(--line-soft);
         border-radius: 1rem;
         box-shadow: 0 4px 14px rgba(10,31,92,.06);
         padding: 1.5rem;
@@ -29,7 +29,7 @@
         display: flex;
         gap: 1rem;
         padding: .75rem 0;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--line-soft);
     }
     .admin-review-row:last-child { border-bottom: 0; }
     .admin-review-label {
@@ -39,7 +39,7 @@
         min-width: 120px;
     }
     .admin-review-value {
-        color: #1a1a2e;
+        color: var(--ink);
         font-size: .9rem;
         flex: 1;
     }
@@ -49,11 +49,11 @@
         border-radius: .4rem;
         font-size: .75rem;
         font-weight: 700;
-        text-transform: uppercase;
+        
     }
-    .admin-review-status.pending { background: #fff3cd; color: #856404; }
-    .admin-review-status.approved { background: #d4edda; color: #155724; }
-    .admin-review-status.declined { background: #f8d7da; color: #842029; }
+    .admin-review-status.pending { background: var(--warn-soft); color: var(--warn); }
+    .admin-review-status.approved { background: var(--ok-soft); color: var(--ok); }
+    .admin-review-status.declined { background: var(--danger-soft); color: #842029; }
     .admin-review-actions {
         display: flex;
         gap: .75rem;
@@ -66,7 +66,7 @@
         font-size: .9rem;
     }
     .btn-approve {
-        background: #087a4b;
+        background: var(--brand-ink);
         color: #fff;
         border: 0;
     }
@@ -75,7 +75,7 @@
         color: #fff;
     }
     .btn-decline {
-        background: #dc3545;
+        background: var(--danger);
         color: #fff;
         border: 0;
     }
@@ -98,18 +98,18 @@
         outline: none;
     }
     .alert-success {
-        background: #d4edda;
+        background: var(--ok-soft);
         border: 1px solid #c3e6cb;
-        color: #155724;
+        color: var(--ok);
         border-radius: .7rem;
         padding: .75rem 1rem;
         margin-bottom: 1rem;
         font-size: .88rem;
     }
     .alert-warning {
-        background: #fff3cd;
+        background: var(--warn-soft);
         border: 1px solid #ffe69c;
-        color: #856404;
+        color: var(--warn);
         border-radius: .7rem;
         padding: .75rem 1rem;
         margin-bottom: 1rem;
@@ -119,14 +119,14 @@
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        color: #087a4b;
+        color: var(--brand-ink);
         text-decoration: none;
         font-size: .85rem;
         font-weight: 600;
         margin-bottom: 1.5rem;
     }
     .admin-review-back:hover {
-        color: #064b34;
+        color: var(--brand-ink);
         text-decoration: underline;
     }
 </style>
