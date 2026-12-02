@@ -33,7 +33,8 @@
             <tr>
                 <td class="text-nowrap"><span class="fw-semibold">{{ $log->user?->employee_id ?? '—' }}</span></td>
                 <td>{{ $log->user?->name ?? 'System' }}</td>
-                <td><span class="badge" style="background:var(--brand-soft);color:var(--brand-ink)">{{ \Illuminate\Support\Str::headline($log->action) }}</span></td>
+                @php $tone = preg_match('/(deleted|purged|declined|rejected|disabled|removed)/', $log->action) ? 'p3-badge-danger' : (preg_match('/(failed|locked|denied)/', $log->action) ? 'p3-badge-warn' : ''); @endphp
+                <td><span class="p3-badge {{ $tone }}">{{ \Illuminate\Support\Str::headline($log->action) }}</span></td>
                 <td>{{ $log->entity_type ? class_basename($log->entity_type) . ' #' . $log->entity_id : '—' }}</td>
                 <td>
         @if($log->metadata['identifier'] ?? false)<div>{{ $log->metadata['identifier'] }}</div>@endif

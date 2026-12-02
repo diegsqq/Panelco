@@ -48,7 +48,7 @@
     overflow: hidden;
     background: var(--surface);
     border: 1px solid rgba(9, 69, 46, .08);
-    border-radius: 999px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-2);
 }
 .login-intro {
@@ -86,7 +86,7 @@
 }
 .login-brand, .login-copy, .login-secure { position: relative; z-index: 1; }
 .login-brand { display: flex; align-items: center; justify-content: center; gap: .8rem; color: #fff; }
-.login-brand img { width: 120px; height: 120px; object-fit: contain; padding: 12px; background: transparent; border-radius: 999px; }
+.login-brand img { width: 120px; height: 120px; object-fit: contain; padding: 12px; background: transparent; border-radius: var(--radius-lg); }
 .login-brand small { display: block; margin-top: .12rem; color: rgba(255,255,255,.72); letter-spacing: .08em; font-size: var(--fs-page); }
 .login-copy { max-width: 430px; margin: 1rem 0 3rem; }
 .login-eyebrow { color: var(--ink-3); font-size: var(--fs-section); font-weight: 700; letter-spacing: .14em; }

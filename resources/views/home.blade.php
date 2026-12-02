@@ -5,223 +5,95 @@
 
 <div class="p3-dash" id="p3Dashboard">
 
-    {{-- ── Welcome ── --}}
-    <div class="wd-welcome">
-        <div class="wd-welcome-text">
-            @if(auth()->user()->created_at->diffInDays(now()) <= 3)
-                <h1 class="p3-page-title wd-welcome-title">Welcome to P-ARCHIVE, {{ strtok(auth()->user()->name, ' ') }}!</h1>
-                <p class="wd-welcome-sub">Get started by uploading your first document.</p>
-            @else
-                <h1 class="p3-page-title wd-welcome-title">Welcome back, {{ strtok(auth()->user()->name, ' ') }}!</h1>
-                <p class="wd-welcome-sub">Glad to have you back! Let's get started.</p>
-            @endif
-        </div>
-        <div class="wd-welcome-right">
+    {{-- ── Header (audit P3-1): what's waiting, not a greeting ── --}}
+    @php
+        $attentionTotal = collect($attention)->sum(fn ($i) => $i['count'] ?? 0);
+        $fileIcon = function ($file) {
+            $mime = $file->mime_type ?? '';
+            return str_contains($mime, 'pdf') ? ['bi-file-earmark-pdf-fill', 'var(--danger)']
+                : (str_contains($mime, 'word') ? ['bi-file-earmark-word-fill', '#2b579a']
+                : (str_starts_with($mime, 'image/') ? ['bi-file-earmark-image-fill', 'var(--brand)']
+                : (str_contains($mime, 'text') ? ['bi-file-earmark-text-fill', 'var(--ink-3)']
+                : ['bi-file-earmark-fill', 'var(--ink-3)'])));
+        };
+        $fileSize = fn ($file) => $file->file_size >= 1048576 ? number_format($file->file_size / 1048576, 1).' MB' : number_format($file->file_size / 1024, 0).' KB';
+    @endphp
+    <x-page-header title="Dashboard" :description="$attentionTotal ? $attentionTotal.' '.\Illuminate\Support\Str::plural('item', $attentionTotal).' need your attention.' : 'Nothing needs your attention right now.'">
+        <x-slot:actions>
+            <a href="{{ route('chat.index') }}" class="btn btn-outline-secondary"><i class="bi bi-lightning-charge me-1" aria-hidden="true"></i>Ask Lightning AI</a>
+            <a href="{{ route('documents.upload') }}" class="btn btn-success"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Upload</a>
+        </x-slot:actions>
+    </x-page-header>
 
-            <div class="wd-welcome-actions">
-                <a href="{{ route('chat.index') }}" class="wd-btn-ghost"><i class="bi bi-lightning-charge-fill"></i> Ask Lightning AI</a>
-                <a href="{{ route('documents.upload') }}" class="wd-btn-primary"><i class="bi bi-cloud-arrow-up-fill"></i> Upload files</a>
+    {{-- ── Needs your attention (audit P3-2): hidden when empty, at most 5 items ── --}}
+    @if(count($attention))
+        <section class="wd-section" aria-labelledby="wdAttentionTitle">
+            <h2 class="wd-section-title" id="wdAttentionTitle">Needs your attention</h2>
+            <div class="p3-list">
+                @foreach(array_slice($attention, 0, 5) as $item)
+                    <a class="p3-list-row text-decoration-none" href="{{ $item['url'] }}">
+                        @if($item['count'] !== null)
+                            <span class="p3-nav-count">{{ $item['count'] }}</span>
+                        @else
+                            <span class="p3-badge p3-badge-action">Action</span>
+                        @endif
+                        <span class="p3-list-main p3-list-title">{{ $item['label'] }}</span>
+                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
+                    </a>
+                @endforeach
             </div>
-        </div>
-    </div>
+        </section>
+    @endif
 
-    {{-- ── Folders (categories) ── --}}
-    <section class="wd-section" aria-labelledby="wdFoldersTitle">
-        <div class="wd-section-head">
-            <h2 class="wd-section-title" id="wdFoldersTitle">Folders</h2>
-        </div>
-        @if($categories->isEmpty())
-            <div class="wd-card wd-empty"><i class="bi bi-folder2-open"></i>No folders yet — categories appear here as soon as they are added.</div>
-        @else
-            <div style="position:relative;">
-                <button type="button" class="wd-slider-btn" data-target=".wd-folders" data-dir="-1" aria-label="Scroll folders left" style="position:absolute;left:-16px;top:50%;transform:translateY(-50%);z-index:5;"><i class="bi bi-chevron-left"></i></button>
-                <div class="wd-folders">
-                    @php
-                        $folderCounts = [];
-                        foreach ($categoryDistribution as $cd) {
-                            $folderCounts[$cd->category_id] = (int) $cd->total;
-                        }
-                    @endphp
-                    @foreach($categories as $folder)
-                        <?php $catCount = $folderCounts[$folder->id] ?? 0; ?>
-                        <a class="wd-folder" href="{{ route('folders.show', $folder) }}" aria-label="Open {{ $folder->name }} folder">
-                            <span class="wd-folder-ico"><i class="bi bi-folder-fill"></i></span>
-                            <span style="min-width:0">
-                                <span class="wd-folder-name d-block">{{ $folder->name }}</span>
-                                <span class="wd-folder-meta">{{ number_format($catCount) }} document{{ $catCount !== 1 ? 's' : '' }}</span>
+    <div class="row g-4">
+        {{-- ── Recent activity (audit P3-4): one list with Mine / Shared with me ── --}}
+        <section class="col-xl-8 wd-section" aria-labelledby="wdRecentTitle">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <h2 class="wd-section-title mb-0" id="wdRecentTitle">Recent activity</h2>
+                <a href="{{ route('documents.library') }}" class="small">Library</a>
+            </div>
+            <div class="p3-tabs" role="tablist" aria-label="Recent activity">
+                <button type="button" class="p3-tab active border-0" role="tab" aria-selected="true" data-recent-tab="mine">Mine</button>
+                <button type="button" class="p3-tab border-0 bg-transparent" role="tab" aria-selected="false" data-recent-tab="shared">Shared with me</button>
+            </div>
+            @foreach(['mine' => $recentMine, 'shared' => $recentShared] as $key => $list)
+                <div class="p3-list" data-recent-panel="{{ $key }}" role="tabpanel" @if($key !== 'mine') hidden @endif>
+                    @forelse($list as $file)
+                        @php [$ico, $col] = $fileIcon($file); $cat = $file->category?->name ?? $file->suggestedCategory?->name; @endphp
+                        <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $file) }}">
+                            <i class="bi {{ $ico }}" style="color:{{ $col }};font-size:var(--fs-section)" aria-hidden="true"></i>
+                            <span class="p3-list-main">
+                                <span class="p3-list-title d-block p3-truncate" title="{{ $file->display_title }}">{{ $file->display_title }}</span>
+                                <span class="p3-meta d-block p3-truncate">{{ $cat ?? 'No folder' }} · {{ $key === 'shared' ? ($file->uploader?->name ?? 'Unknown') : $fileSize($file) }}</span>
                             </span>
-                            <i class="bi bi-chevron-right wd-folder-go" aria-hidden="true"></i>
+                            <span class="p3-meta text-nowrap tabular">{{ $file->updated_at?->format('d M Y') }}</span>
                         </a>
-                    @endforeach
+                    @empty
+                        <div class="p3-list-empty">{{ $key === 'mine' ? 'You have not uploaded anything yet. Upload a document to see it here.' : 'Nothing has been shared with you yet.' }}</div>
+                    @endforelse
                 </div>
-                <button type="button" class="wd-slider-btn" data-target=".wd-folders" data-dir="1" aria-label="Scroll folders right" style="position:absolute;right:-16px;top:50%;transform:translateY(-50%);z-index:5;"><i class="bi bi-chevron-right"></i></button>
-            </div>
-        @endif
-    </section>
+            @endforeach
+        </section>
 
-    {{-- ── Recent files ── --}}
-    <section class="wd-section" aria-labelledby="wdRecentTitle">
-        <div class="wd-section-head">
-            <h2 class="wd-section-title" id="wdRecentTitle">Recent files</h2>
-        </div>
-        @if($recentFiles->isEmpty())
-            <div class="wd-card wd-empty"><i class="bi bi-file-earmark-arrow-up"></i>No files yet. Upload your first document to get started.</div>
-        @else
-            <div class="wd-recents">
-                @foreach($recentFiles as $file)
-                    @php
-                        $mime = $file->mime_type ?? '';
-                        $fileIcon = str_contains($mime, 'pdf') ? ['bi-file-earmark-pdf-fill', 'var(--danger)']
-                                  : (str_contains($mime, 'word') ? ['bi-file-earmark-word-fill', '#2b579a']
-                                  : (str_starts_with($mime, 'image/') ? ['bi-file-earmark-image-fill', 'var(--brand)']
-                                  : (str_contains($mime, 'text') ? ['bi-file-earmark-text-fill', 'var(--ink-3)']
-                                  : ['bi-file-earmark-fill', 'var(--ink-3)'])));
-                        $fileSize = $file->file_size >= 1048576 ? number_format($file->file_size / 1048576, 1) . ' MB' : number_format($file->file_size / 1024, 0) . ' KB';
-                    @endphp
-                    <a class="wd-recent" href="{{ route('documents.edit-content', $file) }}">
-                        <span class="wd-recent-ico"><i class="bi {{ $fileIcon[0] }}" style="color:{{ $fileIcon[1] }}"></i></span>
-                        <span style="min-width:0">
-                            <span class="wd-recent-name d-block">{{ $file->display_title }}</span>
-                            <span class="wd-recent-meta">{{ $fileSize }} · {{ $file->updated_at?->format('M j, Y') ?? '—' }}</span>
-                        </span>
+        {{-- ── Top folders (audit P3-3): busiest six, no carousel, no empty folders ── --}}
+        <section class="col-xl-4 wd-section" aria-labelledby="wdFoldersTitle">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <h2 class="wd-section-title mb-0" id="wdFoldersTitle">Top folders</h2>
+                <a href="{{ route('documents.library') }}" class="small">All folders</a>
+            </div>
+            <div class="p3-list">
+                @forelse($topFolders as $folder)
+                    <a class="p3-list-row text-decoration-none" href="{{ route('folders.show', $folder->category_id) }}">
+                        <i class="bi bi-folder text-muted" aria-hidden="true"></i>
+                        <span class="p3-list-main p3-list-title p3-truncate">{{ $folder->category_name }}</span>
+                        <span class="p3-meta tabular">{{ $folder->total }}</span>
                     </a>
-                @endforeach
+                @empty
+                    <div class="p3-list-empty">No documents in folders yet.</div>
+                @endforelse
             </div>
-        @endif
-    </section>
-
-    {{-- ── Shared files ── --}}
-    <section class="wd-section" aria-labelledby="wdSharedTitle">
-        <div class="wd-section-head">
-            <h2 class="wd-section-title" id="wdSharedTitle">Shared files</h2>
-            <a href="{{ route('documents.library', ['shared' => 1]) }}" class="wd-filter"><i class="bi bi-arrow-right"></i> View all</a>
-        </div>
-        @if($sharedFiles->isEmpty())
-            <div class="wd-card wd-empty"><i class="bi bi-people"></i>No shared files yet. Documents shared with you will appear here.</div>
-        @else
-            <div class="wd-recents">
-                @foreach($sharedFiles as $file)
-                    @php
-                        $mime = $file->mime_type ?? '';
-                        $fileIcon = str_contains($mime, 'pdf') ? ['bi-file-earmark-pdf-fill', 'var(--danger)']
-                                  : (str_contains($mime, 'word') ? ['bi-file-earmark-word-fill', '#2b579a']
-                                  : (str_starts_with($mime, 'image/') ? ['bi-file-earmark-image-fill', 'var(--brand)']
-                                  : (str_contains($mime, 'text') ? ['bi-file-earmark-text-fill', 'var(--ink-3)']
-                                  : ['bi-file-earmark-fill', 'var(--ink-3)'])));
-                        $fileSize = $file->file_size >= 1048576 ? number_format($file->file_size / 1048576, 1) . ' MB' : number_format($file->file_size / 1024, 0) . ' KB';
-                    @endphp
-                    <a class="wd-recent" href="{{ route('documents.edit-content', $file) }}">
-                        <span class="wd-recent-ico"><i class="bi {{ $fileIcon[0] }}" style="color:{{ $fileIcon[1] }}"></i></span>
-                        <span style="min-width:0">
-                            <span class="wd-recent-name d-block">{{ $file->display_title }}</span>
-                            <span class="wd-recent-meta">{{ $fileSize }} · {{ $file->uploader?->name ?? 'Unknown' }}</span>
-                        </span>
-                    </a>
-                @endforeach
-            </div>
-        @endif
-    </section>
-
-    {{-- ── All files ── --}}
-    <section class="wd-section" aria-labelledby="wdAllTitle">
-        <div class="wd-section-head">
-            <h2 class="wd-section-title" id="wdAllTitle">All files</h2>
-            <a href="{{ route('documents.library') }}" class="wd-filter"><i class="bi bi-arrow-right"></i> View all</a>
-        </div>
-        <div class="wd-card">
-            @if($allFiles->isEmpty())
-                <div class="wd-empty"><i class="bi bi-inbox"></i>No files to show yet.</div>
-            @else
-                <div class="wd-table-wrap">
-                    <table class="table wd-table mb-0">
-                        <caption class="visually-hidden">All files</caption>
-                        <thead>
-                            <tr>
-                                @php
-                                    $curSort = $sort ?? 'updated_at';
-                                    $curDir = $dir ?? 'desc';
-                                    $sortLink = function (string $col) use ($curSort, $curDir) {
-                                        $next = ($curSort === $col && $curDir === 'asc') ? 'desc' : 'asc';
-                                        return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $next]);
-                                    };
-                                @endphp
-                                <th scope="col" style="cursor:pointer">
-                                    <a href="{{ $sortLink('title') }}" class="text-decoration-none d-flex align-items-center gap-1">
-                                        File name @if($curSort === 'title')<i class="bi bi-arrow-{{ $curDir === 'asc' ? 'up' : 'down' }}-short" style="font-size:var(--fs-meta)"></i>@else<i class="bi bi-arrow-down-up" style="font-size:var(--fs-meta);opacity:.45"></i>@endif
-                                    </a>
-                                </th>
-                                <th scope="col" style="width:180px;cursor:pointer">
-                                    <a href="{{ $sortLink('category') }}" class="text-decoration-none d-flex align-items-center gap-1">
-                                        Categories @if($curSort === 'category')<i class="bi bi-arrow-{{ $curDir === 'asc' ? 'up' : 'down' }}-short" style="font-size:var(--fs-meta)"></i>@else<i class="bi bi-arrow-down-up" style="font-size:var(--fs-meta);opacity:.45"></i>@endif
-                                    </a>
-                                </th>
-                                <th scope="col" style="width:230px;cursor:pointer">
-                                    <a href="{{ $sortLink('uploader') }}" class="text-decoration-none d-flex align-items-center gap-1">
-                                        Shared by @if($curSort === 'uploader')<i class="bi bi-arrow-{{ $curDir === 'asc' ? 'up' : 'down' }}-short" style="font-size:var(--fs-meta)"></i>@else<i class="bi bi-arrow-down-up" style="font-size:var(--fs-meta);opacity:.45"></i>@endif
-                                    </a>
-                                </th>
-                                <th scope="col" style="width:160px;cursor:pointer">
-                                    <a href="{{ $sortLink('updated_at') }}" class="text-decoration-none d-flex align-items-center gap-1">
-                                        Last modified @if($curSort === 'updated_at')<i class="bi bi-arrow-{{ $curDir === 'asc' ? 'up' : 'down' }}-short" style="font-size:var(--fs-meta)"></i>@else<i class="bi bi-arrow-down-up" style="font-size:var(--fs-meta);opacity:.45"></i>@endif
-                                    </a>
-                                </th>
-                                <th scope="col" style="width:125px;cursor:pointer">
-                                    <a href="{{ $sortLink('file_size') }}" class="text-decoration-none d-flex align-items-center gap-1">
-                                        Size @if($curSort === 'file_size')<i class="bi bi-arrow-{{ $curDir === 'asc' ? 'up' : 'down' }}-short" style="font-size:var(--fs-meta)"></i>@else<i class="bi bi-arrow-down-up" style="font-size:var(--fs-meta);opacity:.45"></i>@endif
-                                    </a>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($allFiles as $file)
-                                @php
-                                    $mime = $file->mime_type ?? '';
-                                    $rowIcon = str_contains($mime, 'pdf') ? ['bi-file-earmark-pdf-fill', 'var(--danger)']
-                                             : (str_contains($mime, 'word') ? ['bi-file-earmark-word-fill', '#2b579a']
-                                             : (str_starts_with($mime, 'image/') ? ['bi-file-earmark-image-fill', 'var(--brand)']
-                                             : (str_contains($mime, 'text') ? ['bi-file-earmark-text-fill', 'var(--ink-3)']
-                                             : ['bi-file-earmark-fill', 'var(--ink-3)'])));
-                                    $rowSize = $file->file_size >= 1048576 ? number_format($file->file_size / 1048576, 1) . ' MB' : number_format($file->file_size / 1024, 0) . ' KB';
-                                    $rowInitials = $file->uploader?->initials() ?? '?';
-                                @endphp
-                                <tr>
-                                    <td>
-                                        <div class="wd-name-cell">
-                                            <span class="wd-name-ico"><i class="bi {{ $rowIcon[0] }}" style="color:{{ $rowIcon[1] }}"></i></span>
-                                            <span class="wd-name-text">
-                                                <a class="wd-name-link" href="{{ route('documents.edit-content', $file) }}" title="{{ $file->display_title }}">{{ $file->display_title }}</a>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td><span class="wd-cat"><i class="bi bi-folder-fill"></i> {{ $file->category?->name ?? 'Uncategorized' }}</span></td>
-                                    <td>
-                                        <div class="wd-shared">
-                                            <span class="wd-avatar">{{ $rowInitials }}</span>
-                                            <span class="wd-shared-name">{{ $file->uploader?->name ?? 'Unknown' }}</span>
-                                        </div>
-                                    </td>
-                                    <td class="wd-modified text-nowrap">{{ $file->updated_at?->format('d F Y') ?? '—' }}</td>
-                                    <td class="wd-modified text-nowrap">
-                                        <span class="wd-size-cell">
-                                            {{ $rowSize }}
-                                            <span class="dropdown d-inline-block">
-                                                <button class="btn btn-link p-0 wd-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ $file->display_title }}"><i class="bi bi-three-dots-vertical"></i></button>
-                                                <ul class="dropdown-menu dropdown-menu-end" style="border-radius:var(--radius-lg);border-color:var(--brand-line)">
-                                                    <li><a class="dropdown-item" href="{{ route('documents.edit-content', $file) }}"><i class="bi bi-pencil-square me-2"></i>Open in editor</a></li>
-                                                <li><a class="dropdown-item" href="{{ route('documents.clone', $file) }}"><i class="bi bi-pencil me-2"></i>Edit</a></li>
-                                                    <li><button type="button" class="dropdown-item text-danger" data-delete-url="{{ route('documents.destroy', $file) }}" onclick="if(confirm('Delete this document?')){var f=document.getElementById('wdDelForm');f.action=this.getAttribute('data-delete-url');f.submit();}"><i class="bi bi-trash me-2"></i>Delete</button></li>
-                                                </ul>
-                                            </span>
-                                        </span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        </div>
-    </section>
+        </section>
+    </div>
 
 </div>
 
@@ -476,4 +348,23 @@
 </script>
 
 <form id="wdDelForm" method="POST" style="display:none">@csrf @method('DELETE')</form>
+
+<script>
+(function () {
+    var tabs = document.querySelectorAll('[data-recent-tab]');
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+            tabs.forEach(function (o) {
+                var on = o === t;
+                o.classList.toggle('active', on);
+                o.classList.toggle('bg-transparent', !on);
+                o.setAttribute('aria-selected', on);
+            });
+            document.querySelectorAll('[data-recent-panel]').forEach(function (p) {
+                p.hidden = p.getAttribute('data-recent-panel') !== t.getAttribute('data-recent-tab');
+            });
+        });
+    });
+})();
+</script>
 @endsection

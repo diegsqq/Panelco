@@ -15,17 +15,11 @@
     @else
         No issues detected by the available checks.
     @endif
+    @if($documents['failed'] !== null && ($documents['failed'] > 0 || ($documents['stuck'] ?? 0) > 0))
+        <div class="mt-1">{{ $documents['failed'] }} failed; {{ $documents['stuck'] }} stuck in processing for more than {{ $stuckProcessingMinutes }} minutes. <a href="{{ route('queue.index') }}" class="alert-link">Review processing queue</a></div>
+    @endif
 </div>
 
-@if($documents['failed'] !== null && ($documents['failed'] > 0 || ($documents['stuck'] ?? 0) > 0))
-    <div class="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap" role="alert">
-        <div>
-            <strong>Document processing needs attention.</strong>
-            {{ $documents['failed'] }} failed; {{ $documents['stuck'] }} stuck in processing for more than {{ $stuckProcessingMinutes }} minutes.
-        </div>
-        <a href="{{ route('queue.index') }}" class="alert-link">Review processing queue</a>
-    </div>
-@endif
 
 @if($queue['failed'] !== null && ($queue['failed'] > 0 || ($queue['stale'] ?? 0) > 0 || ($queue['overdue'] ?? 0) > 0))
     <div class="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap" role="alert">
@@ -68,7 +62,7 @@
             @else
                 <div class="d-flex flex-wrap gap-2">
                     <span class="badge text-bg-warning">{{ $documents['pending'] }} pending</span>
-                    <span class="badge text-bg-info">{{ $documents['processing'] }} processing</span>
+                    <span class="badge text-bg-secondary">{{ $documents['processing'] }} processing</span>
                     <span class="badge text-bg-{{ $documents['failed'] > 0 ? 'danger' : 'success' }}">{{ $documents['failed'] }} failed</span>
                     <span class="badge text-bg-{{ $documents['stuck'] > 0 ? 'danger' : 'success' }}">{{ $documents['stuck'] }} stuck (&gt; {{ $stuckProcessingMinutes }} min)</span>
                 </div>

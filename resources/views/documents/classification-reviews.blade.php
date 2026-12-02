@@ -1,36 +1,44 @@
 @extends('layouts.app')
 @section('content')
-<div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <div>
-        <h3 class="p3-page-title">Classification review queue</h3>
-        <p class="text-muted mb-0">Review AI-suggested categories and departments for documents you can access.</p>
-    </div>
-    <a href="{{ route('documents.library') }}" class="btn btn-outline-secondary">Document library</a>
-</div>
-<div class="card card-p3 p-0 overflow-hidden">
-    @forelse ($documents as $document)
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom p-3">
-            <div class="flex-grow-1" style="min-width:16rem">
-                <a href="{{ route('documents.edit-content', $document) }}" class="fw-semibold text-decoration-none p3-truncate" style="color:var(--brand-ink);max-width:40rem" title="{{ $document->display_title }}">{{ $document->display_title }}</a>
-                <div class="small text-muted">{{ $document->original_filename }} · uploaded by {{ $document->uploader?->name ?? '—' }} · {{ $document->created_at->format('M d, Y') }}</div>
-                <div class="small text-muted">{{ $document->department?->name ?? 'No department' }}</div>
-                <div class="small mt-1">
-                    <span class="text-muted">Suggested category:</span> {{ $document->suggestedCategory?->name ?? 'None' }}
-                    <span class="text-muted ms-2">Suggested department:</span> {{ $document->suggestedDepartment?->name ?? 'None' }}
+<div>
+    <x-page-header title="Review queue" :description="$documents->total() . ' ' . \Illuminate\Support\Str::plural('document', $documents->total()) . ' with a suggested category or department to check.'" />
+
+    @error('classification')<div class="alert alert-danger">{{ $message }}</div>@enderror
+    @error('department_id')<div class="alert alert-danger">{{ $message }}</div>@enderror
+
+    <div class="p3-list">
+        @forelse ($documents as $document)
+            <div class="p3-list-row">
+                <div class="p3-list-main">
+                    {{-- The suggestion is what is being reviewed, so it leads the row (audit P3-20). --}}
+                    <div class="p3-list-title">
+                        @if($document->suggestedCategory){{ $document->suggestedCategory->name }}@endif
+                        @if($document->suggestedCategory && $document->suggestedDepartment)<span class="text-muted fw-normal"> · </span>@endif
+                        @if($document->suggestedDepartment){{ $document->suggestedDepartment->name }}@endif
+                    </div>
+                    <div class="p3-meta p3-truncate" title="{{ $document->display_title }}">
+                        <a href="{{ route('documents.edit-content', $document) }}" class="text-reset">{{ $document->display_title }}</a>
+                        · {{ $document->uploader?->name ?? 'Unknown uploader' }} · {{ $document->created_at->format('d M Y') }}
+                    </div>
+                </div>
+                <div class="p3-list-actions">
+                    <form method="POST" action="{{ route('documents.approve', $document) }}">
+                        @csrf
+                        @if($document->suggested_category_id)<input type="hidden" name="category_id" value="{{ $document->suggested_category_id }}">@endif
+                        @if($document->suggested_department_id)<input type="hidden" name="department_id" value="{{ $document->suggested_department_id }}">@endif
+                        <button class="btn btn-sm btn-success" aria-label="Accept suggestion for {{ $document->display_title }}"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Accept</button>
+                    </form>
+                    <a href="{{ route('documents.edit', $document) }}" class="btn btn-sm btn-outline-secondary" aria-label="Change category or department for {{ $document->display_title }}">Change</a>
+                    <form method="POST" action="{{ route('documents.reject-classification', $document) }}">
+                        @csrf
+                        <button class="btn btn-sm btn-outline-danger" aria-label="Reject suggestion for {{ $document->display_title }}">Reject</button>
+                    </form>
                 </div>
             </div>
-            <span class="badge text-bg-warning">Pending classification review</span>
-            <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-sm btn-outline-success">Review suggestions</a>
-        </div>
-    @empty
-        <div class="p-5 text-center text-muted">
-            <i class="bi bi-tags fs-2"></i>
-            <p class="fw-semibold mt-2 mb-0">No classification suggestions need review.</p>
-        </div>
-    @endforelse
+        @empty
+            <div class="p3-list-empty">No suggestions to review. New uploads appear here when P-ARCHIVE suggests a category or department.</div>
+        @endforelse
+    </div>
+    <div class="mt-3">{{ $documents->links() }}</div>
 </div>
-<div class="mt-3">{{ $documents->links() }}</div>
 @endsection
-
-
-

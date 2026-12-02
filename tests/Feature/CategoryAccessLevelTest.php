@@ -100,10 +100,9 @@ class CategoryAccessLevelTest extends TestCase
             'created_by' => $owner->id,
         ]);
 
+        // The dashboard now lists only folders that contain documents (audit P3-3); the full folder list is in the Library.
         $this->actingAs($other)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('href="'.route('folders.show', $shared).'"', false)
-            ->assertSee('href="'.route('folders.show', $all).'"', false)
             ->assertDontSee('href="'.route('folders.show', $private).'"', false)
             ->assertDontSee('href="'.route('folders.show', $link).'"', false);
 

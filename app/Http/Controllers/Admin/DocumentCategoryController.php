@@ -23,7 +23,7 @@ class DocumentCategoryController extends Controller
 
     public function index(): View
     {
-        $categories = DocumentCategory::with('children')->withCount('documents')->orderBy('name')->paginate(15);
+        $categories = DocumentCategory::with(['children' => fn ($q) => $q->withCount('documents')])->withCount('documents')->orderBy('name')->paginate(15);
 
         return view('admin.categories.index', compact('categories'));
     }

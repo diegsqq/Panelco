@@ -121,7 +121,7 @@ class AccessibilityRemainingTest extends TestCase
             ->get(route('documents.trash'))
             ->assertOk()
             ->assertSee('<th scope="col">Document</th>', false)
-            ->assertSee('<th scope="col" class="text-end">Action</th>', false);
+            ->assertSee('<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>', false);
     }
 
     public function test_admin_documents_retention_review_uses_column_scopes(): void

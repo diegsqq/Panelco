@@ -1353,6 +1353,42 @@ class DocumentController extends Controller
         return redirect()->route('documents.trash')->with('status', 'Document restored.');
     }
 
+    /**
+     * Restore several documents from the recycle bin (audit P3-21). Each one is
+     * authorized and checked like a single restore; failures are reported, not hidden.
+     */
+    public function restoreMany(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['documents' => ['required', 'array', 'max:100'], 'documents.*' => ['integer']])['documents'];
+        $restored = 0;
+        $skipped = 0;
+
+        foreach (Document::onlyTrashed()->whereIn('id', $ids)->get() as $document) {
+            $paths = $document->versions()->pluck('storage_path')->prepend($document->storage_path);
+            if ($request->user()->cannot('restore', $document)
+                || $paths->contains(fn ($p) => ! Storage::disk('private')->exists($p))) {
+                $skipped++;
+                continue;
+            }
+            $document->restore();
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'document.restored',
+                'entity_type' => Document::class,
+                'entity_id' => $document->id,
+                'metadata' => ['bulk' => true],
+            ]);
+            $restored++;
+        }
+
+        $message = $restored.' '.\Illuminate\Support\Str::plural('document', $restored).' restored.';
+        if ($skipped) {
+            $message .= ' '.$skipped.' could not be restored (no access or missing files).';
+        }
+
+        return redirect()->route('documents.trash')->with($skipped ? 'warning' : 'status', $message);
+    }
+
     public function queue(Request $request): View
     {
         $base = $this->visibleToUser($request);
@@ -1362,10 +1398,15 @@ class DocumentController extends Controller
             'completed' => (clone $base)->where('processing_status', 'completed')->count(),
             'failed' => (clone $base)->where('processing_status', 'failed')->count(),
         ];
-        $items = (clone $base)->whereIn('processing_status', ['pending', 'processing', 'failed'])
+        // Filter tabs (audit P3-19); default shows everything that is not finished.
+        $status = in_array($request->query('status'), ['pending', 'processing', 'failed', 'completed'], true)
+            ? $request->query('status') : null;
+        $items = (clone $base)
+            ->when($status, fn ($q) => $q->where('processing_status', $status),
+                fn ($q) => $q->whereIn('processing_status', ['pending', 'processing', 'failed']))
             ->paginate(15)->withQueryString();
 
-        return view('queue.index', compact('stats', 'items'));
+        return view('queue.index', compact('stats', 'items', 'status'));
     }
 
     public function approvals(Request $request): View

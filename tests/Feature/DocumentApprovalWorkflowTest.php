@@ -174,7 +174,7 @@ class DocumentApprovalWorkflowTest extends TestCase
         $response = $this->actingAs($manager)->get(route('documents.classification-reviews'));
         $response
             ->assertOk()
-            ->assertSee('Classification review queue')
+            ->assertSee('Review queue')
             ->assertSee('Visible classification suggestion')
             ->assertSee('Visible department suggestion')
             ->assertDontSee('No suggestion to review')

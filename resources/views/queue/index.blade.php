@@ -1,29 +1,48 @@
 @extends('layouts.app')
 @section('content')
-<h3 class="p3-page-title">Processing Queue</h3>
-<div class="card card-p3 px-3 py-2 mb-3">
-<div class="d-flex flex-wrap gap-4 small">
-<span><span class="text-muted">Pending</span> <strong>{{ $stats['pending'] }}</strong></span>
-<span><span class="text-muted">Processing</span> <strong>{{ $stats['processing'] }}</strong></span>
-<span><span class="text-muted">Completed</span> <strong>{{ $stats['completed'] }}</strong></span>
-<span><span class="text-muted">Failed</span> <strong>{{ $stats['failed'] }}</strong></span>
+@php
+    $tabs = [
+        null => ['Needs attention', $stats['pending'] + $stats['processing'] + $stats['failed']],
+        'failed' => ['Failed', $stats['failed']],
+        'processing' => ['Processing', $stats['processing']],
+        'pending' => ['Waiting', $stats['pending']],
+        'completed' => ['Completed', $stats['completed']],
+    ];
+@endphp
+<div>
+    <x-page-header title="Processing" description="Files being read and indexed so they can be searched and summarized." />
+
+    <nav class="p3-tabs" aria-label="Filter by status">
+        @foreach($tabs as $key => [$label, $count])
+            <a class="p3-tab {{ $status === $key ? 'active' : '' }}" @if($status === $key) aria-current="page" @endif
+               href="{{ route('queue.index', $key ? ['status' => $key] : []) }}">{{ $label }}<span class="tabular">{{ $count }}</span></a>
+        @endforeach
+    </nav>
+
+    <div class="p3-list">
+        @forelse ($items as $doc)
+            <div class="p3-list-row">
+                <div class="p3-list-main">
+                    <a href="{{ route('documents.edit-content', $doc) }}" class="p3-list-title p3-truncate" title="{{ $doc->display_title }}">{{ $doc->display_title }}</a>
+                    <div class="p3-meta">
+                        Uploaded {{ $doc->created_at->diffForHumans() }}
+                        @if($doc->processing_error) · <span class="text-danger">{{ $doc->processing_error }}</span>@endif
+                    </div>
+                </div>
+                <div class="p3-list-actions">
+                    @if ($doc->processing_status !== 'failed')
+                        <span class="p3-badge status-{{ $doc->processing_status }}">{{ ucfirst($doc->processing_status) }}</span>
+                    @elseif (str_contains((string) $doc->processing_error, 'Unsupported file type'))
+                        <a href="{{ route('documents.edit', $doc) }}" class="btn btn-sm btn-outline-secondary">Replace file</a>
+                    @else
+                        <form method="POST" action="{{ route('documents.retry', $doc) }}">@csrf<button class="btn btn-sm btn-outline-secondary">Retry</button></form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="p3-list-empty">Nothing here. Every file in this view has finished processing.</div>
+        @endforelse
+    </div>
+    <div class="mt-3">{{ $items->links() }}</div>
 </div>
-</div>
-<div class="card card-p3 p-0 overflow-hidden">
-@forelse ($items as $doc)
-<div class="d-flex justify-content-between align-items-center border-bottom p-3 src-card position-relative">
-<div><a href="{{ route('documents.edit-content', $doc) }}" class="fw-semibold text-decoration-none stretched-link p3-truncate" style="color:var(--brand-ink);max-width:40rem" title="{{ $doc->display_title }}">{{ $doc->display_title }}</a><div><small class="text-muted">uploaded {{ $doc->created_at->diffForHumans() }}@if($doc->processing_error) · <span class="text-danger">{{ $doc->processing_error }}</span>@endif</small></div></div>
-<div class="d-flex align-items-center gap-2">
-<span class="badge status-{{ $doc->processing_status }}">{{ $doc->processing_status }}</span>
-@if ($doc->processing_status === 'failed' && str_contains((string) $doc->processing_error, 'Unsupported file type'))<a href="{{ route('documents.edit', $doc) }}" class="btn btn-sm" style="position:relative;z-index:1;background:var(--surface);color:var(--brand);border:1px solid var(--brand)">Replace file</a>@elseif ($doc->processing_status === 'failed')<form method="POST" action="{{ route('documents.retry', $doc) }}" style="position:relative;z-index:1">@csrf<button class="btn btn-sm" style="background:var(--surface);color:var(--brand);border:1px solid var(--brand)">Retry</button></form>@endif
-</div>
-</div>
-@empty
-<div class="p-5 text-center text-muted">Queue is clear.</div>
-@endforelse
-</div>
-<div class="mt-3">{{ $items->links() }}</div>
 @endsection
-
-
-

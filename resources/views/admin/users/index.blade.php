@@ -77,25 +77,25 @@
 </div>
 </div>
 </div>
-<div class="card card-p3 p-0 overflow-hidden">
+<div class="card card-p3 p-0 overflow-hidden"><div class="table-responsive">
 <table class="table mb-0 align-middle">
 <thead class="table-light"><tr><th scope="col">Name</th><th scope="col">ID Number</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">2FA</th><th scope="col">Department</th><th scope="col">Last sign-in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
 <tbody>
 @forelse ($users as $u)
 <tr>
 <td class="fw-semibold">{{ $u->name }}</td><td class="text-break">{{ $u->employee_id ?? '—' }}</td>
-<td><span class="badge text-capitalize" style="background:var(--brand-soft);color:var(--p3-navy)">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
-<td><span class="badge {{ $u->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $u->is_active ? 'Active' : 'Inactive' }}</span></td>
-<td><span class="badge {{ $u->two_factor_enabled ? 'text-bg-success' : 'text-bg-warning' }}">{{ $u->two_factor_enabled ? 'Enabled' : 'Not enabled' }}</span></td>
+<td><span class="p3-badge {{ $u->role === \App\Models\User::ROLE_ADMIN ? 'p3-role-admin' : ($u->role === \App\Models\User::ROLE_MANAGER ? 'p3-role-manager' : '') }}">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
+<td>@if($u->is_active)<span class="text-muted">Active</span>@else<span class="p3-badge p3-badge-danger">Inactive</span>@endif</td>
+<td>@if($u->two_factor_enabled)<i class="bi bi-check-lg text-success" aria-hidden="true"></i><span class="visually-hidden">Enabled</span>@else<span class="text-muted" aria-label="Not enabled">—</span>@endif</td>
 <td>{{ $u->department?->name ?? '—' }}</td><td class="text-nowrap">{{ $u->last_successful_sign_in_at ? \Illuminate\Support\Carbon::parse($u->last_successful_sign_in_at)->format('M d, Y') : 'Never' }}</td>
-<td class="text-end"><a href="{{ route('admin.users.edit', $u) }}" class="btn btn-sm btn-outline-success">Edit</a></td>
+<td class="text-end"><a href="{{ route('admin.users.edit', $u) }}" class="btn btn-sm btn-outline-secondary px-3">Edit</a></td>
 </tr>
 @empty
 <tr><td colspan="8" class="text-center text-muted p-4">No users match these filters.</td></tr>
 @endforelse
 </tbody>
 </table>
-</div>
+</div></div>
 <div class="mt-3">{{ $users->links() }}</div>
 <script>
 (function () {

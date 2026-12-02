@@ -35,15 +35,15 @@
             </div>
         @else
             @php
-                $groups = ['Today' => [], 'Yesterday' => [], 'Earlier' => []];
+                $groups = ['Today' => [], 'This week' => [], 'Older' => []];
                 foreach ($notifications as $n) {
                     try {
                         $d = \Carbon\Carbon::parse($n['created_at']);
                         if ($d->isToday()) $groups['Today'][] = $n;
-                        elseif ($d->isYesterday()) $groups['Yesterday'][] = $n;
-                        else $groups['Earlier'][] = $n;
+                        elseif ($d->greaterThanOrEqualTo(now()->subDays(7))) $groups['This week'][] = $n;
+                        else $groups['Older'][] = $n;
                     } catch (\Throwable $e) {
-                        $groups['Earlier'][] = $n;
+                        $groups['Older'][] = $n;
                     }
                 }
             @endphp
@@ -88,13 +88,10 @@
                                         </div>
                                         <div class="nf-meta">
                                             <span class="nf-time"><i class="bi bi-clock"></i> {{ $n['readable_created_at'] ?? '' }}</span>
-                                            @if($isUnread)
-                                                <span class="nf-badge unread">Unread</span>
-                                            @else
-                                                <span class="nf-badge read">Read</span>
-                                            @endif
+                                            {{-- One signal per fact (audit P3-18): unread = bold title + dot; needs action = gold badge + the action. --}}
                                             @if($isAdminViewer && ($n['type'] ?? '') === 'password_reset_request')
-                                                <span class="nf-badge action"><i class="bi bi-arrow-right-short"></i> Action required</span>
+                                                <span class="p3-badge p3-badge-action">Needs action</span>
+                                                <span class="btn btn-sm btn-outline-secondary ms-auto py-0">Review request</span>
                                             @endif
                                         </div>
                                     </div>

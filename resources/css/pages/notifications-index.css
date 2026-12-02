@@ -126,3 +126,14 @@
     .nf-card { padding: .85rem .9rem .85rem 1rem; }
     .nf-actions-inline { opacity: 1; }
 }
+
+/* Phase 3 (P3-17/18): one list with dividers instead of a card per alert. */
+.nf-list { gap: 0 !important; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.nf-card, .nf-card.unread { margin: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line-soft) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; transform: none !important; }
+.nf-card:last-child { border-bottom: 0 !important; }
+.nf-card:hover { background: var(--surface-2) !important; }
+.nf-card .nf-title { font-weight: 500; }
+.nf-card.unread .nf-title { font-weight: 700; }
+.nf-group-label { font-size: var(--fs-meta) !important; font-weight: 600 !important; color: var(--ink-3) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 1rem 0 .375rem !important; }
+.nf-meta { display: flex; align-items: center; gap: .5rem; }
+.nf-card.unread::before { display: none !important; }

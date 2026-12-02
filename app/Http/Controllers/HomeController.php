@@ -110,7 +110,7 @@ class HomeController extends Controller
                 $q->where('access_level', 'all_employees')
                     ->orWhereIn('id', $user->authorizedDocuments()->pluck('documents.id'));
             })
-            ->latest()->limit(5)->get();
+            ->latest('updated_at')->limit(10)->get();
         $allFilesQuery = (clone $documentQuery)->with(['category', 'uploader:id,name']);
         if ($sort === 'category') {
             $allFilesQuery->leftJoin('document_categories as cat_sort', 'cat_sort.id', '=', 'documents.category_id')
@@ -239,7 +239,44 @@ class HomeController extends Controller
             ])
             ->values();
 
+        // ── Needs your attention (audit P3-2): only items with a count, each linking to its list ──
+        $failedVisible = Document::visibleTo($user)->where('processing_status', 'failed')->count();
+        $reviewVisible = $user->isManager()
+            ? Document::visibleTo($user)->where('processing_status', 'completed')
+                ->where('classification_review_status', 'pending')
+                ->where(fn ($q) => $q->whereNotNull('suggested_category_id')->orWhereNotNull('suggested_department_id'))
+                ->count()
+            : 0;
+        $expiringCount = (clone $documentQuery)->whereNotNull('expiration_date')
+            ->whereDate('expiration_date', '<=', now()->addDays(30)->toDateString())->count();
+        $resetRequests = $user->isAdmin()
+            ? \App\Models\PasswordResetRequest::where('status', 'pending')->count()
+            : 0;
+        $attention = array_values(array_filter([
+            $user->isAdmin() && ! $user->two_factor_enabled
+                ? ['label' => 'Turn on two-factor sign-in for your admin account', 'count' => null, 'url' => route('settings.security')] : null,
+            $reviewVisible ? ['label' => \Illuminate\Support\Str::plural('document', $reviewVisible).' to review', 'count' => $reviewVisible, 'url' => route('documents.classification-reviews')] : null,
+            $failedVisible ? ['label' => \Illuminate\Support\Str::plural('file', $failedVisible).' failed to process', 'count' => $failedVisible, 'url' => route('queue.index', ['status' => 'failed'])] : null,
+            $expiringCount ? ['label' => \Illuminate\Support\Str::plural('document', $expiringCount).' expiring within 30 days', 'count' => $expiringCount, 'url' => $user->isAdmin() ? route('admin.documents.retention-review') : route('documents.library')] : null,
+            $resetRequests ? ['label' => 'password reset '.\Illuminate\Support\Str::plural('request', $resetRequests), 'count' => $resetRequests, 'url' => route('notifications.index')] : null,
+        ]));
+
+        // ── Top folders (audit P3-3): the six busiest folders this user can open, no empty ones ──
+        $visibleFolderIds = $categories->pluck('id')->all();
+        $topFolders = $categoryDistribution
+            ->filter(fn ($row) => $row->category_id && in_array((int) $row->category_id, $visibleFolderIds, true) && $row->total > 0)
+            ->sortByDesc('total')->take(6)->values();
+
+        // ── Recent activity (audit P3-4): one list, two tabs ──
+        $recentMine = Document::query()->with(['category', 'suggestedCategory', 'uploader:id,name'])
+            ->where('uploaded_by', $user->id)->latest('updated_at')->limit(10)->get();
+        $recentShared = $sharedFiles;
+
         return view('home', compact(
+            'attention',
+            'topFolders',
+            'recentMine',
+            'recentShared',
             'stats',
             'pendingApprovals',
             'pendingApprovalCount',
