@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $it = Department::firstOrCreate(
-            ['name' => 'IT Services'],
+            ['name' => 'ISD'],
             ['description' => 'Information technology and network operations.']
         );
         $admin = Department::firstOrCreate(
@@ -22,10 +22,9 @@ class DatabaseSeeder extends Seeder
         );
 
         foreach ([
-            'Organization General Management (OGM)',
-            'Finance Service Management (FSD)',
+            'OGM',
+            'FSD',
             'CSD',
-            'ISD',
             'ASD',
             'TSD',
         ] as $departmentName) {
@@ -130,15 +129,14 @@ class DatabaseSeeder extends Seeder
         );
 
         $it = Department::firstOrCreate(
-            ['name' => 'IT Services'],
+            ['name' => 'ISD'],
             ['description' => 'Information technology and network operations.']
         );
 
         foreach ([
-            'Organization General Management (OGM)',
-            'Finance Service Management (FSD)',
+            'OGM',
+            'FSD',
             'CSD',
-            'ISD',
             'ASD',
             'TSD',
         ] as $departmentName) {

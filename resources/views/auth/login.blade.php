@@ -194,7 +194,7 @@
                     </div>
                     <button type="submit" class="btn login-submit w-100">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
                 </form>
-                <div class="login-help"><i class="bi bi-info-circle me-1"></i> Need access? Contact your administrator. Default password: P@55w0rd.</div>
+                <div class="login-help"><i class="bi bi-info-circle me-1"></i> Need access? Contact your administrator.</div>
             </div>
         </section>
     </div>
@@ -272,9 +272,6 @@
     <div class="lst-body">
         <div class="lst-title">{{ $loginStatusTitle }}</div>
         <div class="lst-msg">{{ $loginStatusMsg }}</div>
-        @if(str_contains($loginStatusLower, 'approved') || str_contains($loginStatusLower, 'submitted'))
-            <div class="lst-pw"><i class="bi bi-key me-1"></i>Default password: P@55w0rd</div>
-        @endif
     </div>
     <button type="button" class="lst-close" id="loginStatusToastClose" aria-label="Close"><i class="bi bi-x-lg"></i></button>
 </div>

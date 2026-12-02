@@ -90,6 +90,13 @@
     .wd-table > :not(caption) > * > * { padding: .45rem .7rem; vertical-align: middle; }
     .wd-table thead th { background: #f8f9fa; color: #7b7fa8; font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #ececec !important; white-space: nowrap; }
     .wd-table tbody tr { transition: background-color .1s ease; }
+    /* Phones: fixed column widths crushed the name column, so headers and icons overlapped. Keep name + modified only. */
+    @media (max-width: 767.98px) {
+        .wd-table th:nth-child(2), .wd-table td:nth-child(2),
+        .wd-table th:nth-child(3), .wd-table td:nth-child(3),
+        .wd-table th:nth-child(5), .wd-table td:nth-child(5) { display: none; }
+        .wd-table th { width: auto !important; }
+    }
     .wd-table tbody tr:hover { background: #fbfefc; }
     .wd-table tbody tr + tr td { border-top: 1px solid #f2f2f2; }
     .wd-name-cell { display: flex; align-items: center; gap: .65rem; min-width: 0; }

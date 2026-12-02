@@ -81,7 +81,7 @@ class Phase5AiTest extends TestCase
     public function test_rule_suggestion_identifies_department_and_returns_confidence(): void
     {
         $this->seed();
-        $department = \App\Models\Department::where('name', 'IT Services')->firstOrFail();
+        $department = \App\Models\Department::where('name', 'ISD')->firstOrFail();
         $department->update(['keywords' => 'network operations,server maintenance']);
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $document = $this->makeTxt($employee, 'Network operations completed server maintenance for the records system.');
@@ -99,7 +99,7 @@ class Phase5AiTest extends TestCase
     public function test_department_recommender_omits_tied_suggestions(): void
     {
         $this->seed();
-        \App\Models\Department::where('name', 'IT Services')->update(['keywords' => 'network operations']);
+        \App\Models\Department::where('name', 'ISD')->update(['keywords' => 'network operations']);
         \App\Models\Department::where('name', 'Administration')->update(['keywords' => 'network operations']);
 
         $this->assertNull(app(DepartmentRecommender::class)->suggest('Network operations review completed.'));
@@ -148,7 +148,7 @@ class Phase5AiTest extends TestCase
         $suggestedCategory = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
         $correctedCategory = DocumentCategory::where('name', 'Memorandums')->firstOrFail();
         $suggestedDepartment = Department::where('name', 'Administration')->firstOrFail();
-        $targetDepartment = Department::where('name', 'IT Services')->firstOrFail();
+        $targetDepartment = Department::where('name', 'ISD')->firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update([
             'suggested_category_id' => $suggestedCategory->id,

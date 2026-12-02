@@ -51,6 +51,7 @@ class DocumentPreviewTest extends TestCase
     public function test_word_preview_uses_read_only_onlyoffice_when_enabled(): void
     {
         config()->set('onlyoffice.enabled', true);
+        \Illuminate\Support\Facades\Http::fake(['*/healthcheck' => \Illuminate\Support\Facades\Http::response('true')]);
         Storage::fake('private');
         $user = User::factory()->create();
         $document = $this->document($user, [
@@ -65,6 +66,26 @@ class DocumentPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('Document preview of', false)
             ->assertSee(route('documents.edit-content', $document) . '?view=1', false);
+    }
+
+    public function test_word_preview_falls_back_when_onlyoffice_is_offline(): void
+    {
+        config()->set('onlyoffice.enabled', true);
+        \Illuminate\Support\Facades\Http::fake(['*/healthcheck' => \Illuminate\Support\Facades\Http::response('', 503)]);
+        Storage::fake('private');
+        $user = User::factory()->create();
+        $document = $this->document($user, [
+            'original_filename' => 'report.docx',
+            'storage_path' => 'documents/report.docx',
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'extracted_text' => 'Quarterly line maintenance summary',
+        ]);
+        Storage::disk('private')->put($document->storage_path, 'docx contents');
+
+        $this->actingAs($user)->get(route('documents.preview', $document))
+            ->assertOk()
+            ->assertSee('Quarterly line maintenance summary')
+            ->assertDontSee(route('documents.edit-content', $document) . '?view=1', false);
     }
 
     public function test_preview_hides_edit_button_for_users_without_update_permission(): void

@@ -77,8 +77,8 @@ class Phase9AdminTest extends TestCase
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
 
         foreach ([
-            'Organization General Management (OGM)',
-            'Finance Service Management (FSD)',
+            'OGM',
+            'FSD',
             'CSD',
             'ISD',
             'ASD',
@@ -110,7 +110,7 @@ class Phase9AdminTest extends TestCase
     {
         $this->seed();
         $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
-        $department = Department::where('name', 'IT Services')->firstOrFail();
+        $department = Department::where('name', 'ISD')->firstOrFail();
 
         $this->actingAs($admin)->delete(route('admin.departments.destroy', $department))
             ->assertSessionHasErrors('department');
@@ -742,7 +742,7 @@ class Phase9AdminTest extends TestCase
         $this->seed();
         $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $primary = Department::where('name', 'IT Services')->firstOrFail();
+        $primary = Department::where('name', 'ISD')->firstOrFail();
         $additional = Department::create(['name' => 'Additional Department']);
         $employee->departments()->sync([$additional->id]);
 

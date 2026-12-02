@@ -421,7 +421,7 @@ class Phase3UploadTest extends TestCase
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $otherEmployee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
         $category = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
-        $department = Department::where('name', 'IT Services')->firstOrFail();
+        $department = Department::where('name', 'ISD')->firstOrFail();
 
         $matching = Document::create([
             'uploaded_by' => $employee->id,

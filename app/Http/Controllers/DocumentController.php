@@ -921,7 +921,7 @@ class DocumentController extends Controller
             $previewType = 'image';
             $previewSource = route('documents.view', $document);
         } elseif (str_contains($mime, 'word') || str_contains($mime, 'wordprocessingml') || str_ends_with($filename, '.docx')) {
-            if (config('onlyoffice.enabled')) {
+            if (config('onlyoffice.enabled') && $this->onlyOfficeReachable()) {
                 $previewType = 'onlyoffice';
                 $previewSource = route('documents.edit-content', $document) . '?view=1';
             } elseif (trim((string) $document->content) !== '') {
@@ -972,6 +972,23 @@ class DocumentController extends Controller
      * Serve the in-app HTML content as a self-contained page inside a sandboxed
      * iframe so the preview looks like a rendered document rather than raw text.
      */
+    /**
+     * Whether the ONLYOFFICE Document Server answers. Cached briefly so a
+     * stopped server doesn't add a timeout to every preview.
+     */
+    private function onlyOfficeReachable(): bool
+    {
+        return \Illuminate\Support\Facades\Cache::remember('onlyoffice.reachable', 30, function (): bool {
+            try {
+                return \Illuminate\Support\Facades\Http::timeout(2)
+                    ->get(config('onlyoffice.url') . '/healthcheck')
+                    ->successful();
+            } catch (\Throwable) {
+                return false;
+            }
+        });
+    }
+
     public function previewHtml(Document $document): \Illuminate\Http\Response
     {
         $this->authorize('view', $document);

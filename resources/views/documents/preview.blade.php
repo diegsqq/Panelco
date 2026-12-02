@@ -1,12 +1,15 @@
 @extends('layouts.app')
 
-@section('body-class', 'p3-no-scroll')
-@section('full-screen', true)
-@section('full-screen-col', 'col-12')
-
 @section('content')
-<div class="p3-preview-shell d-flex flex-column h-100">
-    <div class="p3-preview-stage flex-grow-1 position-relative">
+<div class="p3-preview-shell d-flex flex-column" style="height:calc(100vh - 7rem)">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+        <div class="d-flex align-items-center gap-2" style="min-width:0">
+            <a href="{{ route('documents.library') }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left me-1"></i>Library</a>
+            <h1 class="h5 fw-bold mb-0 text-truncate" title="{{ $document->display_title }}">{{ $document->display_title }}</h1>
+        </div>
+        <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-download me-1"></i>Download</a>
+    </div>
+    <div class="p3-preview-stage flex-grow-1 position-relative rounded-3 overflow-hidden">
         @can('update', $document)
         <a href="{{ route('documents.edit-content', $document) }}"
            class="p3-preview-edit"
@@ -49,7 +52,6 @@
 </div>
 
 <style>
-    .p3-preview-shell { background:#f5f8f6; }
     .p3-preview-stage { min-height:0; background:#eef2ef; }
     .p3-preview-frame { width:100%; height:100%; border:0; display:block; background:#fff; }
     .p3-preview-edit {
@@ -86,10 +88,8 @@
         padding:2rem;
         box-shadow:0 .35rem 1.5rem rgba(0,90,45,.06);
     }
-    @media (prefers-color-scheme: dark) {
-        .p3-preview-shell { background:#111714; }
-        .p3-preview-stage { background:#0d120f; }
-        .p3-preview-text { background:#18211c; border-color:#274033; color:#e8f3ec; }
-    }
+    /* Follow the app's theme, not the OS: the OS setting turned the header dark in light mode. */
+    html[data-theme="dark"] .p3-preview-stage { background:#0d120f; }
+    html[data-theme="dark"] .p3-preview-text { background:#18211c; border-color:#274033; color:#e8f3ec; }
 </style>
 @endsection

@@ -65,7 +65,9 @@
 (function () {
     var target = document.getElementById('onlyofficeEditor');
     if (typeof DocsAPI === 'undefined') {
-        target.innerHTML = '<div style="padding:2rem;text-align:center;color:#b00">OnlyOffice Document Server is not reachable. Start it with <code>docker compose -f docker-compose.onlyoffice.yml up -d</code>.</div>';
+        // Server-side detail goes to the console for IT; users get a plain message.
+        console.warn('ONLYOFFICE Document Server not reachable at {{ config('onlyoffice.url') }}');
+        target.innerHTML = '<div style="padding:2rem;text-align:center">The document editor is offline right now. Ask IT to start it, or <a href="{{ route('documents.download', $document) }}">download the file</a>.</div>';
         return;
     }
     var config = @json($config);

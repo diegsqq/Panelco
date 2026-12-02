@@ -41,7 +41,7 @@
         .p3-sidebar .text-white { color: #242424 !important; }
         .p3-sidebar .nav-link { color: #555; border-radius: .55rem; padding: .45rem .6rem; font-weight: 500; display: flex; align-items: center; gap: .6rem; transition: background-color .25s ease, color .25s ease; }
         .p3-sidebar .nav-link:hover { background: #ededed; color: #171717; }
-        .p3-sidebar .nav-link.active { background: #fff; color: #171717; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 600; margin-top: .75rem; }
+        .p3-sidebar .nav-link.active { background: #fff; color: #171717; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 600; }
         .p3-sidebar .nav-link.active .nav-ico { color: #00A868; }
         .p3-sidebar nav { position: relative; }
         #p3Sidebar > div.mt-auto.pt-3 { border-top: 1px solid #e8e8e8; }
@@ -296,9 +296,9 @@
         @unless(View::hasSection('full-screen'))
         <aside class="col-md-3 col-lg-2 d-none d-md-flex p3-sidebar p-3 flex-column" id="p3Sidebar" aria-label="Primary navigation">
             <div class="d-flex align-items-center gap-2 mb-1 px-1">
-                <img src="{{ asset('images/logo.png') }}" alt="PANELCO III" style="width:58px;height:58px;object-fit:contain">
-                <div class="text-white lh-sm">
-                    <div class="fw-bold fs-3">P-ARCHIVE</div>
+                <img src="{{ asset('images/logo.png') }}" alt="PANELCO III" style="width:44px;height:44px;object-fit:contain;flex:0 0 44px">
+                <div class="text-white lh-sm" style="min-width:0">
+                    <div class="fw-bold fs-5 text-nowrap">P-ARCHIVE</div>
                 </div>
             </div>
             <nav class="nav flex-column gap-1 flex-grow-1" id="p3Nav">

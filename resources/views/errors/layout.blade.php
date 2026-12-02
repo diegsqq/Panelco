@@ -7,7 +7,7 @@
 <body style="background:#f2f7f3;font-family:'Segoe UI',system-ui,sans-serif">
 <div class="container py-5"><div class="row justify-content-center"><div class="col-md-6">
 <div class="card p-5 text-center" style="border-radius:1rem;border:1px solid #d5e8db">
-<img src="{{ asset('images/logo.png') }}" alt="PANELCO III" class="mb-3" style="height:72px">
+<img src="{{ asset('images/logo.png') }}" alt="PANELCO III" class="mb-3 align-self-center" style="height:72px;width:auto;object-fit:contain">
 <h1 class="display-4 fw-bold" style="color:#00A868">@yield('code')</h1>
 <p class="text-muted">@yield('message')</p>
 <a href="{{ url('/dashboard') }}" class="btn mt-2" style="background:#ffffff;color:#00A868;border:1px solid #00A868">Back to Dashboard</a>

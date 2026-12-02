@@ -23,51 +23,6 @@
         }
     }
 @endphp
-{{-- Session & audit retention --}}
-<div class="row g-4 mb-1 mt-1">
-<div class="col-lg-6">
-<div class="card card-p3 p-4 h-100">
-<div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-hourglass-split"></i></span>
-<div><div class="fw-semibold">Session and audit retention</div><small class="text-muted">Idle sign-out window and how long audit logs are kept.</small></div>
-</div>
-@if($isAdmin)
-<form method="POST" action="{{ route('settings.retention') }}">
-@csrf
-@method('PUT')
-<div class="row g-3">
-<div class="col-md-6">
-<label class="form-label">Session Timeout (minutes)</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-clock"></i></span>
-<input name="session_timeout_minutes" type="number" min="5" max="1440" class="form-control" value="{{ old('session_timeout_minutes', $val('session_timeout_minutes', config('session.lifetime'))) }}" required></div>
-<small class="text-muted">5 – 1440 minutes. Users are signed out after this idle period.</small>
-</div>
-<div class="col-md-6">
-<label class="form-label">Audit Log Retention (days)</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-journal-text"></i></span>
-<input name="audit_retention_days" type="number" min="1" max="3650" class="form-control" value="{{ old('audit_retention_days', $val('audit_retention_days', '90')) }}" required></div>
-<small class="text-muted">1 – 3650 days. Older audit entries are purged automatically.</small>
-</div>
-</div>
-<button class="btn btn-outline-success mt-3 px-4"><i class="bi bi-check-lg me-1"></i>{{ __('settings.save') }}</button>
-</form>
-@else
-<div class="row g-3">
-<div class="col-md-6">
-<label class="form-label">Session Timeout (minutes)</label>
-<input type="number" class="form-control" value="{{ $val('session_timeout_minutes', '120') }}" disabled>
-</div>
-<div class="col-md-6">
-<label class="form-label">Audit Log Retention (days)</label>
-<input type="number" class="form-control" value="{{ $val('audit_retention_days', '90') }}" disabled>
-</div>
-</div>
-<div class="p3-security-note mt-3"><i class="bi bi-lock-fill me-1"></i>Only admins can change retention settings.</div>
-@endif
-</div>
-</div>
-</div>
-
 <div class="cfg-page-title">Privacy and security</div>
 <div class="cfg-page-sub">Protect your account with a strong password and a second login step.
     @if($me->two_factor_enabled)
@@ -116,6 +71,51 @@
 </div>
 
 
+</div>
+
+{{-- Session & audit retention --}}
+<div class="row g-4 mb-1 mt-1">
+<div class="col-lg-6">
+<div class="card card-p3 p-4 h-100">
+<div class="d-flex align-items-center gap-2 mb-3">
+<span class="stat-icon" style="background:#e6f3ea;color:var(--p3-navy)"><i class="bi bi-hourglass-split"></i></span>
+<div><div class="fw-semibold">Session and audit retention</div><small class="text-muted">Idle sign-out window and how long audit logs are kept.</small></div>
+</div>
+@if($isAdmin)
+<form method="POST" action="{{ route('settings.retention') }}">
+@csrf
+@method('PUT')
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label">Session Timeout (minutes)</label>
+<div class="input-group"><span class="input-group-text"><i class="bi bi-clock"></i></span>
+<input name="session_timeout_minutes" type="number" min="5" max="1440" class="form-control" value="{{ old('session_timeout_minutes', $val('session_timeout_minutes', config('session.lifetime'))) }}" required></div>
+<small class="text-muted">5 – 1440 minutes. Users are signed out after this idle period.</small>
+</div>
+<div class="col-md-6">
+<label class="form-label">Audit Log Retention (days)</label>
+<div class="input-group"><span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+<input name="audit_retention_days" type="number" min="1" max="3650" class="form-control" value="{{ old('audit_retention_days', $val('audit_retention_days', '90')) }}" required></div>
+<small class="text-muted">1 – 3650 days. Older audit entries are purged automatically.</small>
+</div>
+</div>
+<button class="btn btn-outline-success mt-3 px-4"><i class="bi bi-check-lg me-1"></i>{{ __('settings.save') }}</button>
+</form>
+@else
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label">Session Timeout (minutes)</label>
+<input type="number" class="form-control" value="{{ $val('session_timeout_minutes', '120') }}" disabled>
+</div>
+<div class="col-md-6">
+<label class="form-label">Audit Log Retention (days)</label>
+<input type="number" class="form-control" value="{{ $val('audit_retention_days', '90') }}" disabled>
+</div>
+</div>
+<div class="p3-security-note mt-3"><i class="bi bi-lock-fill me-1"></i>Only admins can change retention settings.</div>
+@endif
+</div>
+</div>
 </div>
 
 <div class="card card-p3 p-4 mt-4">

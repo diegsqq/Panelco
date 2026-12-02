@@ -1,6 +1,4 @@
 @extends('layouts.app')
-@section('full-screen', true)
-@section('full-screen-col', 'col-12')
 @section('content')
 <div class="row justify-content-center">
 <div class="col-12">
