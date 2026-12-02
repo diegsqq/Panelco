@@ -62,56 +62,31 @@
 </div>
 </div>{{-- /avatar & identity card --}}
 
-<form method="POST" action="{{ route('settings.profile') }}">
+{{-- One form, one Save (audit P3-23) --}}
+<form method="POST" action="{{ route('settings.profile') }}" class="card card-p3 p-4 mt-4">
 @csrf
 @method('PUT')
-<div class="row g-4 mb-1 mt-1">
-{{-- Left card: personal details --}}
-<div class="col-lg-6">
-<div class="card card-p3 p-4 h-100">
-<div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-vcard"></i></span>
-<div><div class="fw-semibold">Personal details</div><small class="text-muted">Your name and ID number.</small></div>
-</div>
+<div class="fw-semibold mb-3">Your details</div>
 <div class="row g-3">
-<div class="col-12">
+<div class="col-md-6">
 <label for="settingsFirstName" class="form-label">{{ __('settings.first_name') }}</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>
-<input id="settingsFirstName" name="first_name" class="form-control" value="{{ old('first_name', $fallbackFirst) }}" required maxlength="100"></div>
+<input id="settingsFirstName" name="first_name" class="form-control" value="{{ old('first_name', $fallbackFirst) }}" required maxlength="100">
 </div>
-<div class="col-12">
+<div class="col-md-6">
 <label for="settingsLastName" class="form-label">{{ __('settings.last_name') }}</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-person-badge"></i></span>
-<input id="settingsLastName" name="last_name" class="form-control" value="{{ old('last_name', $fallbackLast) }}" required maxlength="100"></div>
+<input id="settingsLastName" name="last_name" class="form-control" value="{{ old('last_name', $fallbackLast) }}" required maxlength="100">
 </div>
-<div class="col-12">
+<div class="col-md-6">
 <label for="settingsEmployeeId" class="form-label">ID number</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-person-badge"></i></span>
-<input id="settingsEmployeeId" name="employee_id" type="text" class="form-control" value="{{ old('employee_id', $me->employee_id) }}" required maxlength="5" pattern="[0-9]{5}" inputmode="numeric"></div>
+<input id="settingsEmployeeId" name="employee_id" type="text" class="form-control" value="{{ old('employee_id', $me->employee_id) }}" required maxlength="5" pattern="[0-9]{5}" inputmode="numeric">
 </div>
-</div>
-</div>
-</div>
-{{-- Right card: organization --}}
-<div class="col-lg-6">
-<div class="card card-p3 p-4 h-100">
-<div class="d-flex align-items-center gap-2 mb-3">
-<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-building"></i></span>
-<div><div class="fw-semibold">{{ __('settings.organization') }}</div><small class="text-muted">Where you work.</small></div>
-</div>
-<div class="row g-3">
-<div class="col-12">
+<div class="col-md-6">
 <label for="settingsOrganization" class="form-label">{{ __('settings.organization') }}</label>
-<div class="input-group"><span class="input-group-text"><i class="bi bi-building"></i></span>
-<input id="settingsOrganization" name="organization" class="form-control" value="{{ old('organization', $me->organization) }}" placeholder="PANELCO III" maxlength="150"></div>
+<input id="settingsOrganization" name="organization" class="form-control" value="{{ old('organization', $me->organization) }}" placeholder="PANELCO III" maxlength="150">
 </div>
 </div>
-<div class="mt-3 d-flex align-items-center gap-3 flex-wrap">
-<button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>{{ __('settings.save_account') }}</button>
-<small class="text-muted"><i class="bi bi-shield-check me-1"></i>{{ __('settings.verify_note') }}</small>
-</div>
-</div>
-</div>
+<div class="mt-3">
+<button class="btn btn-success px-4">Save changes</button>
 </div>
 </form>
 

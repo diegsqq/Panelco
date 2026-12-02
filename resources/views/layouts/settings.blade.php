@@ -13,7 +13,7 @@
             <input type="text" id="cfgSearch" placeholder="Search settings" aria-label="Search settings">
         </div>
 
-        <div class="cfg-nav-section">Account</div>
+        <div class="cfg-nav-section">Personal</div>
         <a class="cfg-nav-item {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}">
             <i class="bi bi-person-circle"></i> My Account
         </a>
@@ -23,6 +23,12 @@
         <a class="cfg-nav-item {{ request()->routeIs('settings.preferences') ? 'active' : '' }}" href="{{ route('settings.preferences') }}">
             <i class="bi bi-palette"></i> Appearance
         </a>
+        @if(auth()->user()->isAdmin())
+        <div class="cfg-nav-section">Admin</div>
+        <a class="cfg-nav-item {{ request()->routeIs('settings.system') ? 'active' : '' }}" href="{{ route('settings.system') }}">
+            <i class="bi bi-sliders"></i> System
+        </a>
+        @endif
 
     </nav>
 

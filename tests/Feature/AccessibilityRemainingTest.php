@@ -56,7 +56,12 @@ class AccessibilityRemainingTest extends TestCase
         $this->actingAs($admin)
             ->get(route('settings.preferences'))
             ->assertOk()
-            ->assertSee('aria-label="Interface language"', false)
+            ->assertSee('aria-label="Interface language"', false);
+
+        // System settings moved to their own admin page (audit P3-22).
+        $this->actingAs($admin)
+            ->get(route('settings.system'))
+            ->assertOk()
             ->assertSee('for="settingsAppName"', false)
             ->assertSee('id="settingsAppName"', false)
             ->assertSee('for="settingsAiModel"', false)

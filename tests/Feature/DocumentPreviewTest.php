@@ -39,7 +39,7 @@ class DocumentPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('PDF preview of', false)
             ->assertSee(route('documents.view', $document), false)
-            ->assertSee('Edit Document', false)
+            ->assertSee('Edit document', false)
             ->assertSee(route('documents.edit-content', $document), false);
 
         $response = $this->actingAs($user)->get(route('documents.view', $document));
@@ -98,7 +98,7 @@ class DocumentPreviewTest extends TestCase
 
         $this->actingAs($viewer)->get(route('documents.preview', $document))
             ->assertOk()
-            ->assertDontSee('Edit Document', false);
+            ->assertDontSee('Edit document', false);
     }
 
     public function test_text_preview_shows_extracted_or_original_text(): void

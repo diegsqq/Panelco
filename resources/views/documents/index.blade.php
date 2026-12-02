@@ -5,97 +5,30 @@
 
 <div class="lib-page" id="libPage">
 
-    {{-- ── Header ── --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-        <div>
-            <div class="p3-page-title lib-hero-title">Your documents, connected.</div>
-            <div class="lib-hero-sub">Find, edit and share the latest knowledge across your organization.</div>
-        </div>
-        <div class="d-flex gap-2">
-            @if(auth()->user()->isManager())
-            <a href="{{ route('documents.trash') }}" id="libTrashBtn" class="btn btn-sm" style="border:1px solid var(--brand-line);background:var(--surface);color:var(--ink-3);border-radius:var(--radius-lg);font-weight:600">
-                <i class="bi bi-trash3 me-1"></i>Recycle bin
-            </a>
-            @endif
-            <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:var(--brand);color:#fff;border:none;border-radius:var(--radius-lg);font-weight:700">
-                <i class="bi bi-plus-lg me-1"></i>New document
-            </a>
-        </div>
-    </div>
-
-    {{-- ── Stat bar ── --}}
-    @php
-        $updatedThisWeek = $documents->getCollection()->filter(fn($d) => $d->updated_at?->gte(now()->startOfWeek()))->count();
-        $deptCount = $departments->count();
-    @endphp
-    <div class="lib-stat-bar">
-        <div class="lib-stat-item">
-            <div class="lib-stat-ico"><i class="bi bi-files"></i></div>
-            <div>
-                <div class="lib-stat-val">{{ number_format($documents->total()) }}</div>
-                <div class="lib-stat-lbl">Total documents</div>
-            </div>
-        </div>
-        <div class="lib-stat-item">
-            <div class="lib-stat-ico"><i class="bi bi-pencil-square"></i></div>
-            <div>
-                <div class="lib-stat-val">{{ $updatedThisWeek }}</div>
-                <div class="lib-stat-lbl">Updated this week</div>
-            </div>
-        </div>
-        <div class="lib-stat-item">
-            <div class="lib-stat-ico"><i class="bi bi-diagram-3"></i></div>
-            <div>
-                <div class="lib-stat-val">{{ $deptCount }}</div>
-                <div class="lib-stat-lbl">Departments</div>
-            </div>
-        </div>
-        <div class="lib-stat-item lib-stat-right">
-            <div class="lib-stat-ico"><i class="bi bi-chat-text"></i></div>
-            <div>
-                <div style="font-weight:700;font-size:var(--fs-table);color:var(--ink)">Everything is up to date</div>
-                <div class="lib-stat-lbl">Edited versions are saved automatically</div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ── Category cards ── --}}
-    <div class="lib-dept-section mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="fw-bold" style="color:var(--ink);font-size:var(--fs-table)">Folders</span>
-            <a href="{{ route('documents.library') }}" class="small fw-semibold text-decoration-none" style="color:var(--ink-3)">View all categories →</a>
-        </div>
-        <button type="button" class="lib-dept-slider-btn" data-target=".lib-dept-grid" data-dir="-1" aria-label="Scroll folders left" style="left:.35rem"><i class="bi bi-chevron-left"></i></button>
-        <div class="lib-dept-grid">
-            <a href="{{ route('categories.create') }}" class="lib-dept-card" style="border-style:dashed;border-color:var(--brand-line);background:var(--brand-soft)">
-                <div class="lib-dept-ico" style="background:var(--brand-soft);color:var(--brand)"><i class="bi bi-plus-lg"></i></div>
-                <div style="min-width:0;flex:1 1 auto">
-                    <div class="lib-dept-name" style="color:var(--brand-ink)">New folder</div>
-                    <div class="lib-dept-meta">Create a category</div>
-                </div>
-            </a>
-            @if($folders->isNotEmpty())
-            @foreach($folders as $cat)
-            @php
-                $catDocCount = (int) ($catDocCounts->get($cat->id, 0));
-            @endphp
-            <a href="{{ route('folders.show', $cat) }}"
-               class="lib-dept-card {{ (int) request('category_id') === (int) $cat->id ? 'active' : '' }}">
-                <div class="lib-dept-ico"><i class="bi bi-folder-fill"></i></div>
-                <div style="min-width:0;flex:1 1 auto">
-                    <div class="lib-dept-name">{{ $cat->name }}</div>
-                    <div class="lib-dept-meta">{{ $catDocCount }} document{{ $catDocCount !== 1 ? 's' : '' }}</div>
-                </div>
-                <button type="button" class="p-0 border-0 bg-transparent" style="color:var(--ink-3);font-size:var(--fs-meta);line-height:1;flex:0 0 auto" onclick="event.preventDefault()" aria-label="More options"><i class="bi bi-three-dots"></i></button>
-            </a>
-            @endforeach
-            @endif
-        </div>
-        <button type="button" class="lib-dept-slider-btn" data-target=".lib-dept-grid" data-dir="1" aria-label="Scroll folders right" style="right:.35rem"><i class="bi bi-chevron-right"></i></button>
-    </div>
-
+    {{-- ── Header (audit P3-5): plain title, no slogan or stat strip ── --}}
+    <x-page-header title="Library" :description="number_format($documents->total()) . ' ' . \Illuminate\Support\Str::plural('document', $documents->total()) . (request()->hasAny(['q', 'category_id', 'department_id']) || isset($category) ? ' match this view.' : ' you can open.')" class="mb-0">
+        <x-slot:actions>
+            <a href="{{ route('documents.upload') }}" class="btn btn-success"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Upload</a>
+        </x-slot:actions>
+    </x-page-header>
     {{-- ── Table + detail panel ── --}}
     <div class="lib-content-row" id="libContentRow">
+
+        {{-- Folders as a filter list (audit P3-6) --}}
+        @php $currentFolder = (int) (request('category_id') ?: (isset($category) ? $category->id : 0)); @endphp
+        <nav class="lib-rail" aria-label="Folders">
+            <div class="lib-rail-head">Folders</div>
+            <a href="{{ route('documents.library') }}" class="lib-rail-link {{ $currentFolder === 0 ? 'active' : '' }}" @if($currentFolder === 0) aria-current="page" @endif>
+                <span class="text-truncate">All documents</span>
+            </a>
+            @foreach($folders as $folder)
+                @php $n = (int) ($catDocCounts[$folder->id] ?? 0); @endphp
+                <a href="{{ route('folders.show', $folder) }}" class="lib-rail-link {{ $currentFolder === $folder->id ? 'active' : '' }} {{ $n === 0 ? 'is-empty' : '' }}" @if($currentFolder === $folder->id) aria-current="page" @endif>
+                    <span class="text-truncate">{{ $folder->name }}</span><span class="tabular">{{ $n ?: '' }}</span>
+                </a>
+            @endforeach
+            <a href="{{ route('categories.create') }}" class="lib-rail-link lib-rail-new"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New folder</a>
+        </nav>
 
         {{-- Left: table card ── --}}
         <div class="lib-table-col" id="libTableCol">
@@ -166,7 +99,9 @@
                         <tr>
                             <th scope="col" style="width:30px"><input type="checkbox" class="form-check-input" id="libCheckAll" aria-label="Select all"></th>
                             <th scope="col">Document name <i class="bi bi-arrow-up" style="font-size:var(--fs-meta)"></i></th>
-                            <th scope="col">Last modified</th>
+                            <th scope="col">Owner</th>
+                            <th scope="col">Modified</th>
+                            <th scope="col">Version</th>
                             <th scope="col">Access</th>
                             <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
@@ -222,18 +157,22 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="text-nowrap">
-                                <div style="font-size:var(--fs-meta);color:var(--ink-3)">{{ $doc->updated_at?->format('M d, Y') ?? '—' }}</div>
-                                <div class="d-flex align-items-center gap-1 mt-1">
-                                    <span class="lib-avatar" title="{{ $doc->uploader?->name ?? 'Unknown' }}" style="background:{{ $uploaderColor }}20;color:{{ $uploaderColor }}">{{ $uploaderInitials }}</span>
-                                    <span class="lib-ver">v{{ $doc->version_number ?? '1' }}</span>
-                                </div>
-                            </td>
+                            <td class="text-truncate" style="max-width:10rem" title="{{ $doc->uploader?->name ?? 'Unknown' }}">{{ $doc->uploader?->name ?? 'Unknown' }}</td>
+                            <td class="text-nowrap tabular">{{ $doc->updated_at?->format('d M Y') ?? '—' }}</td>
+                            <td class="tabular text-muted">v{{ $doc->version_number ?? '1' }}</td>
                             <td>
-                                <div class="d-flex align-items-center gap-1" style="font-size:var(--fs-meta);color:var(--ink-3)">
-                                    <i class="bi bi-people-fill" style="color:var(--brand)"></i>
-                                    {{ $accessLabels[$accessLevel] ?? 'Only you' }}
-                                </div>
+                                @php
+                                    $sharedCount = $doc->authorizedUsers->count();
+                                    $ownerIsMe = $doc->uploaded_by === auth()->id();
+                                    [$accIcon, $accText] = match ($accessLevel) {
+                                        'all_employees' => ['bi-building', 'All employees'],
+                                        'link' => ['bi-link-45deg', 'Anyone with link'],
+                                        default => $sharedCount
+                                            ? ['bi-people', ($ownerIsMe ? 'You' : 'Owner') . ' + ' . $sharedCount . ' ' . \Illuminate\Support\Str::plural('person', $sharedCount)]
+                                            : ['bi-lock', $ownerIsMe ? 'Only you' : 'Owner only'],
+                                    };
+                                @endphp
+                                <span class="d-inline-flex align-items-center gap-1 text-muted text-nowrap"><i class="bi {{ $accIcon }}" aria-hidden="true"></i>{{ $accText }}</span>
                             </td>
                             <td class="text-end">
                                 <div class="dropdown">
@@ -258,7 +197,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-5">
+                            <td colspan="7" class="text-center py-5">
                                 <i class="bi bi-folder2-open fs-2" style="color:var(--ink-3)"></i>
                                 <p class="fw-semibold mt-2 mb-2" style="color:var(--ink-3)">No documents found.</p>
                                 <a href="{{ route('documents.upload') }}" class="btn btn-sm" style="background:var(--brand);color:#fff;border-radius:var(--radius-lg)">Upload a document</a>
@@ -554,29 +493,6 @@
         });
     }
 
-    /* ── Folder strip: one row, arrows scroll ── */
-    var folderStrip = document.querySelector('.lib-dept-grid');
-    var folderBtns = document.querySelectorAll('.lib-dept-slider-btn');
-    function updateFolderButtons() {
-        if (!folderStrip) return;
-        var atStart = folderStrip.scrollLeft <= 1;
-        var atEnd = folderStrip.scrollLeft + folderStrip.clientWidth >= folderStrip.scrollWidth - 4;
-        folderBtns.forEach(function (btn) {
-            btn.disabled = btn.getAttribute('data-dir') === '-1' ? atStart : atEnd;
-        });
-    }
-    folderBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (!folderStrip) return;
-            var dir = parseInt(btn.getAttribute('data-dir'), 10);
-            folderStrip.scrollBy({ left: dir * folderStrip.clientWidth * .8, behavior: 'smooth' });
-        });
-    });
-    if (folderStrip) {
-        folderStrip.addEventListener('scroll', updateFolderButtons, { passive: true });
-        window.addEventListener('resize', updateFolderButtons);
-        updateFolderButtons();
-    }
 })();
 </script>
 @endsection

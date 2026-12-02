@@ -1,149 +1,51 @@
 @extends('layouts.app')
 
 @section('content')
-@vite('resources/css/pages/help-index.css')
+{{-- Real answers instead of a link directory (audit P3-30). The menu already links every page. --}}
+<div class="p3-form-page">
+    <x-page-header title="Help" description="Short answers to the questions people ask most. For anything else, contact the IT section." />
 
-<div class="hp-page">
-    <div class="hp-hero">
-        <div class="hp-hero-inner">
-            <div class="hp-hero-ico"><i class="bi bi-question-circle-fill"></i></div>
-            <div>
-                <h1 class="hp-hero-title">Help &amp; Support</h1>
-                <p class="hp-hero-sub">Find answers, manage your account, and get the most out of P-ARCHIVE.</p>
-            </div>
+    @php
+        $faq = [
+            'Documents' => [
+                ['How do I upload a document or a whole folder?',
+                    'Go to <a href="' . route('documents.upload') . '">Upload</a>. Drag files onto the box, or use <b>Choose files</b> or <b>Choose folder</b>. P-ARCHIVE accepts PDF, DOCX, TXT, PNG and JPG. For a single file it suggests a title, folder and date; you can change them before you press <b>Upload</b>.'],
+                ['Who can see my document?',
+                    'New documents are private: only you and administrators can open them. Open the document in the <a href="' . route('documents.library') . '">Library</a> and use <b>Share access</b> to share it with specific people, with all employees, or with anyone who has the link. The Access column shows the current setting.'],
+                ['Why did my file fail to process?',
+                    'P-ARCHIVE reads each file so it can be searched. Reading fails when a PDF is damaged or password-protected, a scan has no text and image reading is not installed, or the file type is not supported. See the reason under <a href="' . route('queue.index') . '">Processing</a>, then use <b>Retry</b> or <b>Replace file</b>.'],
+                ['What do the processing statuses mean?',
+                    '<b>Waiting</b>: queued to be read. <b>Processing</b>: being read now. <b>Completed</b>: searchable and ready. <b>Failed</b>: could not be read; the reason is shown next to the file.'],
+                ['I deleted a document by mistake. Can I get it back?',
+                    'Yes. Deleted documents go to the Recycle bin with all their versions. Ask a manager or administrator to restore it.'],
+            ],
+            'Lightning AI' => [
+                ['What can Lightning AI answer?',
+                    'It answers only from documents you are allowed to open, and it cites the source for every answer. If your documents do not cover the question, it says so instead of guessing. Open it from <a href="' . route('chat.index') . '">Lightning AI</a> in the menu.'],
+                ['How do I ask about one document only?',
+                    'Open the document and choose <b>Ask Lightning AI</b>, or open <b>Search options</b> under the question box and pick the document. The chat then shows "Searching only:" with the document name.'],
+            ],
+            'Account' => [
+                ['How do I change my password or turn on two-factor sign-in?',
+                    'Go to <a href="' . route('settings.security') . '">Settings → Privacy and security</a>. Two-factor sign-in uses an authenticator app such as Google Authenticator; no text messages are needed.'],
+                ['I forgot my password.',
+                    'On the sign-in page choose <b>Forgot your password?</b> and send a reset request. An administrator reviews it and gives you a temporary password. You will be asked to choose a new one when you sign in.'],
+            ],
+        ];
+    @endphp
+
+    @foreach($faq as $section => $items)
+        <h2 class="wd-section-title mt-4 mb-2">{{ $section }}</h2>
+        <div class="p3-list">
+            @foreach($items as [$q, $a])
+                <details class="p3-faq">
+                    <summary>{{ $q }}</summary>
+                    <div class="p3-faq-answer">{!! $a !!}</div>
+                </details>
+            @endforeach
         </div>
-        <div class="hp-hero-chips">
-            <span class="hp-chip"><i class="bi bi-person"></i> Account</span>
-            <span class="hp-chip"><i class="bi bi-file-earmark-text"></i> Documents</span>
-            <span class="hp-chip"><i class="bi bi-bell"></i> Notifications</span>
-            <span class="hp-chip"><i class="bi bi-lightning-charge-fill"></i> Lightning AI</span>
-        </div>
-    </div>
+    @endforeach
 
-    <div class="hp-section">
-        <div class="hp-section-head">
-            <div>
-                <h2 class="hp-section-title"><i class="bi bi-compass-fill"></i>Quick links</h2>
-                <p class="hp-section-sub">Jump to the most common tasks and pages.</p>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico account"><i class="bi bi-person"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Account</h3>
-                            <p class="hp-card-sub">Profile, password &amp; preferences</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('settings.index') }}"><i class="bi bi-person-circle"></i>Profile and personal details<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('settings.security') }}"><i class="bi bi-shield-lock"></i>Password and security<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('settings.preferences') }}"><i class="bi bi-palette"></i>Appearance and theme<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico documents"><i class="bi bi-file-earmark-text"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Documents</h3>
-                            <p class="hp-card-sub">Upload, organize &amp; manage</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('documents.upload') }}"><i class="bi bi-cloud-arrow-up-fill"></i>Upload a document<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('documents.library') }}"><i class="bi bi-folder-fill"></i>Browse document library<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('documents.trash') }}"><i class="bi bi-trash3"></i>Recycle bin<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico notifications"><i class="bi bi-bell"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Notifications</h3>
-                            <p class="hp-card-sub">Alerts, updates &amp; activity</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('notifications.index') }}"><i class="bi bi-bell-fill"></i>View all notifications<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('notifications.index') }}"><i class="bi bi-bag-check"></i>Password reset requests<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @can('admin')
-    <div class="hp-section">
-        <div class="hp-section-head">
-            <div>
-                <h2 class="hp-section-title"><i class="bi bi-shield-lock-fill"></i>Administration</h2>
-                <p class="hp-section-sub">Admin-only tools for managing the system.</p>
-            </div>
-        </div>
-        <div class="row g-3">
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico admin"><i class="bi bi-people"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Users</h3>
-                            <p class="hp-card-sub">Manage accounts &amp; roles</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('admin.users.index') }}"><i class="bi bi-people"></i>Manage users<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('notifications.index') }}"><i class="bi bi-bag-check"></i>Password reset requests<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico admin"><i class="bi bi-journal-text"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Audit &amp; Logs</h3>
-                            <p class="hp-card-sub">Track system activity</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('admin.audit-logs.index') }}"><i class="bi bi-journal-text"></i>Audit logs<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('admin.system-health.index') }}"><i class="bi bi-heart-pulse"></i>System health<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="hp-card">
-                    <div class="hp-card-head">
-                        <div class="hp-card-ico admin"><i class="bi bi-gear"></i></div>
-                        <div>
-                            <h3 class="hp-card-title">Configuration</h3>
-                            <p class="hp-card-sub">Categories, departments &amp; retention</p>
-                        </div>
-                    </div>
-                    <ul class="hp-link-list">
-                        <li><a class="hp-link" href="{{ route('admin.categories.index') }}"><i class="bi bi-tags"></i>Categories<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                        <li><a class="hp-link" href="{{ route('admin.departments.index') }}"><i class="bi bi-diagram-3"></i>Departments<span class="hp-link-arrow"><i class="bi bi-arrow-right"></i></span></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    @endcan
-
-    <div class="hp-cta">
-        <div class="hp-cta-ico"><i class="bi bi-chat-right-text"></i></div>
-        <h5>Still need help?</h5>
-        <p>Contact your system administrator or ask Lightning AI for instant answers about your documents.</p>
-        <a href="{{ route('chat.index') }}" class="btn btn-primary px-4" style="border-radius:var(--radius-lg);"><i class="bi bi-lightning-charge-fill me-1"></i>Ask Lightning AI</a>
-    </div>
+    <p class="p3-meta mt-4">Still stuck? Contact the IT section of PANELCO III and mention the page you were on and what you expected to happen.</p>
 </div>
 @endsection

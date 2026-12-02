@@ -22,32 +22,23 @@
 @csrf
 
 {{-- Header --}}
-<div class="d-flex align-items-start justify-content-between gap-3 mb-2">
-    <div>
-        <h1 class="p3-page-title up-page-title">Upload documents</h1>
-        <p class="up-page-sub">Upload files or a whole folder — details are suggested for single files; edit anything before uploading.</p>
-    </div>
-    <button class="up-btn-primary flex-shrink-0" id="submitBtn" type="submit" disabled>
-        <i class="bi bi-cloud-arrow-up"></i>Upload &amp; Queue
-    </button>
-</div>
+<x-page-header title="Upload" description="Upload files or a whole folder. For a single file, P-ARCHIVE suggests the details; you can change them before uploading." />
 
 {{-- Step 1 --}}
 <div class="up-section">
     <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="up-step-num">01</span>
         <div>
             <div class="up-step-title">Choose files</div>
             <div class="up-step-sub">Add individual files or upload an entire folder.</div>
         </div>
     </div>
     <div class="row g-3 align-items-start">
-        <div class="col-lg-8">
+        <div class="col-12">
             <div id="dropZone" class="up-zone" role="button" tabindex="0" aria-label="Choose files to upload">
                 <div id="zoneIdle" class="d-flex flex-column align-items-center">
                     <div class="up-zone-ico"><i class="bi bi-cloud-arrow-up"></i></div>
                     <p class="up-zone-title">Drag &amp; drop your files here</p>
-                    <p class="up-zone-sub">Choose files or a folder to get started</p>
+                    <p class="up-zone-sub">PDF, DOCX, TXT, PNG or JPG · up to {{ $maxLabel }} each</p>
                     <div class="d-flex gap-2 flex-wrap justify-content-center">
                         <button type="button" class="up-zone-btn" onclick="event.stopPropagation();document.getElementById('file').click()">
                             <i class="bi bi-file-earmark-plus"></i>Choose files
@@ -68,23 +59,6 @@
             <div class="up-progress mt-2" id="upProgress"><div class="up-progress-bar"></div></div>
             <div id="fileSummary" class="up-files-count mt-2"></div>
         </div>
-        <div class="col-lg-4">
-            <div class="up-info-box">
-                <div class="up-info-title">Good to know</div>
-                <div class="up-info-row">
-                    <div class="up-info-ico"><i class="bi bi-file-earmark-check"></i></div>
-                    <div><div class="up-info-row-label">Supported formats</div><div class="up-info-row-hint">PDF · DOCX · TXT · PNG · JPEG</div></div>
-                </div>
-                <div class="up-info-row">
-                    <div class="up-info-ico"><i class="bi bi-hdd"></i></div>
-                    <div><div class="up-info-row-label">Up to {{ $maxLabel }}</div><div class="up-info-row-hint">Per upload</div></div>
-                </div>
-                <div class="up-info-row">
-                    <div class="up-info-ico"><i class="bi bi-files"></i></div>
-                    <div><div class="up-info-row-label">Multiple files welcome</div><div class="up-info-row-hint">Select files together or use a folder.</div></div>
-                </div>
-            </div>
-        </div>
     </div>
     <input id="file"        name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple @if($folderMode) webkitdirectory directory @endif required>
     <input id="folderInput" name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple webkitdirectory directory>
@@ -95,7 +69,6 @@
 {{-- Step 2 --}}
 <div class="up-section">
     <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="up-step-num">02</span>
         <div class="up-step-title">Document details <span class="text-muted fw-normal" style="font-size:var(--fs-table)">— all optional, all editable</span></div>
     </div>
 
@@ -162,6 +135,9 @@
             <span id="accessStatusText">Access will be set to <strong>Only you</strong> when you upload.</span>
         </div>
         <div class="up-files-count" id="filesCountText" role="status" aria-live="polite">No files selected</div>
+    </div>
+    <div class="d-flex justify-content-end mt-3">
+        <button class="btn btn-success" id="submitBtn" type="submit" disabled><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i><span id="submitLabel">Upload</span></button>
     </div>
 </div>
 
@@ -282,6 +258,7 @@
         zoneFile.classList.remove('d-none');
         zone.classList.add('filled');
         submitBtn.disabled = false;
+        document.getElementById('submitLabel').textContent = 'Upload ' + files.length + ' ' + (files.length === 1 ? 'file' : 'files');
     }
 
     function removeAt(idx) {
@@ -308,6 +285,7 @@
         document.querySelectorAll('.badge-ai').forEach(function(b){ b.classList.add('d-none'); });
         submitBtn.disabled = true;
         touched = { title: false, category: false, date: false };
+        document.getElementById('submitLabel').textContent = 'Upload';
     }
 
     // ── AI suggest ────────────────────────────────────────────────────────

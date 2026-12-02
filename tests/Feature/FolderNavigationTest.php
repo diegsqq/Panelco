@@ -58,13 +58,9 @@ class FolderNavigationTest extends TestCase
             $this->assertStringContainsString('href="'.route('folders.show', $folder).'"', $html);
         }
 
-        // Page styles live in their own stylesheet now (Phase 1); check the page loads it and that it keeps the slider layout.
-        $this->assertStringContainsString('documents-index', $html);
-        $css = file_get_contents(resource_path('css/pages/documents-index.css'));
-        $this->assertStringContainsString('grid-auto-flow: column', $css);
-        $this->assertStringContainsString('overflow-y: hidden', $css);
-        $this->assertStringContainsString('class="lib-dept-slider-btn" data-target=".lib-dept-grid" data-dir="-1"', $html);
-        $this->assertStringContainsString('class="lib-dept-slider-btn" data-target=".lib-dept-grid" data-dir="1"', $html);
+        // Folders are a filter list beside the table (audit P3-6), not a slider.
+        $this->assertStringContainsString('<nav class="lib-rail" aria-label="Folders">', $html);
+        $this->assertStringNotContainsString('lib-dept-slider-btn', $html);
     }
 
     private function createDocument(User $uploader, string $title, array $attributes = []): Document

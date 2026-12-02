@@ -35,7 +35,7 @@ class ChatController extends Controller
             $this->authorize('view', $document);
         }
 
-        $conversations = Conversation::where('user_id', auth()->id())->latest()->paginate(12);
+        $conversations = Conversation::where('user_id', auth()->id())->latest('updated_at')->paginate(12);
         $accessibleCompleted = app(DocumentRetrievalService::class)
             ->accessibleDocuments($request->user())
             ->where('processing_status', 'completed');
@@ -129,6 +129,14 @@ class ChatController extends Controller
         $this->ask($conversation, trim($data['question']), $document, $comparisonDocument);
 
         return redirect()->route('chat.show', $conversation);
+    }
+
+    public function rename(Request $request, Conversation $conversation): RedirectResponse
+    {
+        abort_unless((int) $conversation->user_id === (int) auth()->id(), 403, 'Access denied.');
+        $conversation->update($request->validate(['title' => ['required', 'string', 'max:120']]));
+
+        return redirect()->route('chat.show', $conversation)->with('status', 'Conversation renamed.');
     }
 
     public function destroy(Conversation $conversation): RedirectResponse

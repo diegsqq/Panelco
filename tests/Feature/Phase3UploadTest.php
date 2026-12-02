@@ -227,7 +227,7 @@ class Phase3UploadTest extends TestCase
         $this->actingAs($employee)
             ->get(route('documents.upload'))
             ->assertOk()
-            ->assertSeeText('Upload documents')
+            ->assertSeeText('Upload')
             ->assertSee('id="fileList"', false)
             ->assertSee('multiple', false);
 

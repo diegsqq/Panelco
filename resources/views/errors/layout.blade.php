@@ -10,7 +10,10 @@
 <img src="{{ asset('images/logo.png') }}" alt="PANELCO III" class="mb-3 align-self-center" style="height:72px;width:auto;object-fit:contain">
 <h1 class="display-4 fw-bold" style="color:#00A868">@yield('code')</h1>
 <p class="text-muted">@yield('message')</p>
-<a href="{{ url('/dashboard') }}" class="btn mt-2" style="background:#ffffff;color:#00A868;border:1px solid #00A868">Back to Dashboard</a>
+<div class="d-flex justify-content-center gap-2 mt-2">
+<button type="button" class="btn" style="background:#ffffff;color:#17201B;border:1px solid #DDE3DE" onclick="history.length > 1 ? history.back() : location.assign('{{ url('/dashboard') }}')">Go back</button>
+<a href="{{ url('/dashboard') }}" class="btn" style="background:#00764A;color:#fff;border:1px solid #00764A">Dashboard</a>
+</div>
 </div></div></div></div>
 </body>
 </html>

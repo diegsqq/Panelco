@@ -94,3 +94,11 @@
 
 /* ── Footer note ── */
 .lg-footnote { font-size: var(--fs-meta); color: var(--lg-faint); text-align: center; padding-bottom: .5rem; }
+
+/* Phase 3 (P3-14): options toggle replaces the always-visible pickers. */
+.lg-options { padding: .25rem .75rem .5rem; }
+.lg-options > summary { cursor: pointer; font-size: var(--fs-meta); color: var(--ink-3); list-style: none; display: inline-flex; align-items: center; gap: .25rem; }
+.lg-options > summary::before { content: "▸"; font-size: .7em; }
+.lg-options[open] > summary::before { content: "▾"; }
+.lg-options[open] .lg-composer-actions { margin-top: .5rem; }
+h1.lg-welcome { margin-bottom: .25rem; }

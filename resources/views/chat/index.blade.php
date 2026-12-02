@@ -19,8 +19,12 @@
 
         <div class="lg-sidebar-body">
             @if($conversations->count())
-            <div class="lg-sidebar-section">Recents</div>
+            @php $historyGroup = fn ($c) => $c->updated_at?->isToday() ? 'Today' : ($c->updated_at?->greaterThanOrEqualTo(now()->subDays(7)) ? 'This week' : 'Older'); $lastGroup = null; @endphp
             @foreach($conversations as $c)
+            @if($historyGroup($c) !== $lastGroup)
+                @php $lastGroup = $historyGroup($c); @endphp
+                <div class="lg-sidebar-section">{{ $lastGroup }}</div>
+            @endif
             <a href="{{ route('chat.show', $c) }}" class="lg-conv-item">
                 <span>{{ \Illuminate\Support\Str::limit($c->title, 36, '…') }}</span>
             </a>
@@ -44,18 +48,8 @@
 
             {{-- Center content + composer as one centered block --}}
             <div class="lg-center">
-                @if($document)
-                <div class="lg-doc-banner">
-                    <i class="bi bi-file-earmark-lock me-1"></i>
-                    Asking about: <strong>{{ $document->display_title }}</strong>
-                    <a href="{{ route('documents.edit-content', $document) }}" class="ms-2">View</a>
-                </div>
-                @endif
-                <div class="lg-welcome">Where should we begin?</div>
-                <div class="lg-kb-badge">
-                    <i class="bi bi-database-check"></i>
-                    <span>{{ number_format($availableDocuments->count()) }} document{{ $availableDocuments->count() !== 1 ? 's' : '' }} · {{ number_format($indexedChunkCount ?? 0) }} indexed passages ready</span>
-                </div>
+                <h1 class="lg-welcome">Ask about your documents</h1>
+                <p class="p3-meta text-center mb-3">Searches {{ number_format($availableDocuments->count()) }} {{ \Illuminate\Support\Str::plural('document', $availableDocuments->count()) }} you can access. Every answer cites its source.</p>
 
                 {{-- Composer --}}
                 <div class="lg-composer-wrap">
@@ -84,6 +78,8 @@
                             </button>
                         </div>
                         @unless($document)
+                        <details class="lg-options">
+                        <summary>Search options</summary>
                         <div class="lg-composer-actions">
                             <select name="document_id" id="document_id" class="lg-doc-select" aria-label="Focus on a document (optional)">
                                 <option value="">All accessible documents ({{ $availableDocuments->count() }})</option>
@@ -98,29 +94,17 @@
                                 @endforeach
                             </select>
                         </div>
+                        </details>
                         @endunless
                         </div>{{-- /lg-composer --}}
                     </div>{{-- /lg-composer-wrap-inner --}}
 
-                    @if(!$document && ($recentDocuments ?? collect())->isNotEmpty())
-                    <div class="lg-quick-docs" aria-label="Quick focus on recent documents">
-                        <span class="lg-quick-label">Recent:</span>
-                        @foreach($recentDocuments as $rdoc)
-                        <button type="button" class="lg-quick-doc" data-doc-id="{{ $rdoc->id }}" title="{{ $rdoc->display_title }}">
-                            <i class="bi bi-file-earmark-text"></i>
-                            <span>{{ $rdoc->display_title }}</span>
-                        </button>
-                        @endforeach
-                    </div>
-                    @endif
 
                     {{-- Suggestion chips --}}
                     <div class="lg-chips">
                         @foreach([
-                            ['ico'=>'bi-file-text',      'txt'=>'Summarize the latest report'],
                             ['ico'=>'bi-search',          'txt'=>'Find transformer maintenance docs'],
                             ['ico'=>'bi-list-check',      'txt'=>'Extract action items and deadlines'],
-                            ['ico'=>'bi-arrow-left-right','txt'=>'Compare two documents'],
                             ['ico'=>'bi-translate',       'txt'=>'Translate report to Filipino'],
                         ] as $chip)
                         <button type="button" class="lg-chip" data-q="{{ $chip['txt'] }}">
@@ -162,7 +146,7 @@
     if (chooseDoc && docSelect) {
         chooseDoc.addEventListener('click', function() {
             plusMenu.classList.remove('open');
-            docSelect.closest('.lg-composer-actions').style.display = 'flex';
+            var opts = docSelect.closest('details'); if (opts) opts.open = true;
             docSelect.focus();
         });
     }

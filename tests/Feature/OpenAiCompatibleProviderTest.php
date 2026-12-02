@@ -38,6 +38,9 @@ class OpenAiCompatibleProviderTest extends TestCase
                 && str_contains($system, 'name the source document')
                 // Documents only (decision 2 Dec 2026).
                 && str_contains($system, 'Do not answer from general knowledge')
+                // Short, direct answers (audit P3-32).
+                && str_contains($system, 'Start with the direct answer')
+                && str_contains($system, 'leave out any section you have nothing for')
                 && ! str_contains($system, 'answer general knowledge questions');
         });
     }

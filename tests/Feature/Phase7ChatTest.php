@@ -421,7 +421,6 @@ class Phase7ChatTest extends TestCase
             ->assertOk()
             ->assertSee('Find transformer maintenance docs')
             ->assertSee('Extract action items and deadlines')
-            ->assertSee('Compare two documents')
             ->assertSee('Translate report to Filipino');
     }
 }

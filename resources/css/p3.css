@@ -331,7 +331,7 @@ small, .small { font-size: var(--fs-meta); }
         .form-control:focus, .form-select:focus, .btn:focus-visible, a:focus-visible { box-shadow: 0 0 0 .25rem rgba(0,168,104,.25); outline: none; }
         .p3-skip-link { position: fixed; top: -4rem; left: 1rem; z-index: 2000; padding: .6rem 1rem; background: var(--surface); color: var(--brand-ink); border: 2px solid var(--brand-ink); border-radius: var(--radius); }
         .p3-skip-link:focus { top: 1rem; }
-        .form-select.p3-chosen { color: var(--p3-navy); font-weight: 600; background-color: var(--brand-soft); }
+        .form-select.p3-chosen { color: var(--ink); } /* filled fields are not success states (audit P3-13) */
         .p3-dept-pill { border: 1px solid var(--brand-line); color: var(--p3-navy); background: var(--surface); border-radius: 999px; font-weight: 500; padding: .35rem .9rem; transition: all .15s ease; }
         .p3-dept-pill:hover { background: var(--brand-soft); }
         .p3-dept-pill:has(input:checked) { background: var(--surface); border-color: var(--p3-navy); color: var(--p3-navy); box-shadow: var(--shadow-2); }
@@ -475,7 +475,7 @@ small, .small { font-size: var(--fs-meta); }
         [data-theme="dark"] .p3-formula { background: var(--canvas); border-color: var(--line); color: var(--ink-2); }
         [data-theme="dark"] .p3-cell-interp { color: var(--ink-3); }
         [data-theme="dark"] .p3-fig { background: var(--brand-soft); color: var(--brand-ink); }
-        [data-theme="dark"] .form-select.p3-chosen { color: var(--brand-ink); background-color: var(--brand-soft); }
+
         [data-theme="dark"] mark { background: var(--gold-soft); color: var(--ink); }
         [data-theme="dark"] ::selection { background: rgba(0,168,104,.35); }
         [data-theme="dark"] .table, [data-theme="dark"] .table-p3 { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--line); }
@@ -665,3 +665,13 @@ a.p3-list-title:hover { color: var(--brand-ink); text-decoration: underline; }
 .p3-tab:hover { background: var(--line-soft); color: var(--ink); }
 .p3-tab.active { background: var(--brand-soft); color: var(--brand-ink); }
 .p3-tab .tabular { margin-left: .25rem; color: var(--ink-3); }
+
+/* Help answers (audit P3-30) */
+.p3-faq { border-bottom: 1px solid var(--line-soft); }
+.p3-faq:last-child { border-bottom: 0; }
+.p3-faq > summary { cursor: pointer; padding: .75rem 1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.p3-faq > summary::-webkit-details-marker { display: none; }
+.p3-faq > summary::after { content: "+"; color: var(--ink-3); font-weight: 400; }
+.p3-faq[open] > summary::after { content: "–"; }
+.p3-faq > summary:hover { background: var(--surface-2); }
+.p3-faq-answer { padding: 0 1rem .875rem; color: var(--ink-2); max-width: 68ch; }

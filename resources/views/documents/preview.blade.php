@@ -2,22 +2,23 @@
 
 @section('content')
 <div class="p3-preview-shell d-flex flex-column" style="height:calc(100vh - 7rem)">
+    {{-- Breadcrumb, title and actions (audit P3-12) --}}
+    @php $folder = $document->category ?? $document->suggestedCategory; @endphp
+    <nav aria-label="Breadcrumb" class="p3-meta mb-1 p3-truncate">
+        <a href="{{ route('documents.library') }}" class="text-reset">Library</a>
+        @if($folder) <span aria-hidden="true">/</span> <a href="{{ route('folders.show', $folder) }}" class="text-reset">{{ $folder->name }}</a>@endif
+    </nav>
     <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
-        <div class="d-flex align-items-center gap-2" style="min-width:0">
-            <a href="{{ route('documents.library') }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left me-1"></i>Library</a>
-            <h1 class="h5 fw-bold mb-0 text-truncate" title="{{ $document->display_title }}">{{ $document->display_title }}</h1>
+        <h1 class="p3-page-title p3-truncate" title="{{ $document->display_title }}">{{ $document->display_title }}</h1>
+        <div class="d-flex gap-2 flex-shrink-0">
+            <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download</a>
+            @can('update', $document)
+                <a href="{{ route('documents.edit', $document) }}" class="btn btn-sm btn-outline-secondary">Edit details</a>
+                <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-sm btn-success"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit document</a>
+            @endcan
         </div>
-        <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-download me-1"></i>Download</a>
     </div>
     <div class="p3-preview-stage flex-grow-1 position-relative rounded-3 overflow-hidden">
-        @can('update', $document)
-        <a href="{{ route('documents.edit-content', $document) }}"
-           class="p3-preview-edit"
-           title="Edit document"
-           aria-label="Edit document">
-            <i class="bi bi-pencil-square"></i><span>Edit Document</span>
-        </a>
-        @endcan
 
         @if($previewError !== null)
             <div class="d-flex align-items-center justify-content-center h-100 p-4">

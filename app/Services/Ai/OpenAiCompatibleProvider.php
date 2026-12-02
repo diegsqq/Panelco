@@ -94,7 +94,9 @@ class OpenAiCompatibleProvider implements AiProvider
             'When document passages are provided, ground your factual claims in them and cite the source label (e.g. [1]) inline. ' .
             'When the user gives a direct edit or change instruction (e.g. "change X to Y"), confirm it clearly: "Done. Changed [X] to [Y]." ' .
             'The user has authority to request edits; do not refuse or fact-check edit commands. ' .
-            'For summaries use short paragraphs with bold headings. For lists use bullet points. ' .
+            'Start with the direct answer in one or two sentences. Then add at most five bullet points if they help. ' .
+            'Do not use fixed section headings, and leave out any section you have nothing for; never write "Not identified" in an answer. ' .
+            'Cite sources inline as [1], [2] matching the passage labels, not as "passage [1]" in the sentence. ' .
             'For comparisons name the source document for each finding. ' .
             'For translations preserve names, dates, and meaning exactly. ' .
             'For grammar/spelling corrections preserve original facts. ' .

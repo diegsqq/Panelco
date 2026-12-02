@@ -65,6 +65,12 @@ class SettingsController extends Controller
     }
 
     /** Settings > Preferences (sidebar): theme, language, notifications. */
+    /** Admin-only system settings (audit P3-22): app, AI, documents, sessions and audit retention. */
+    public function system(): View
+    {
+        return view('settings.system', ['settings' => Setting::allSettings()]);
+    }
+
     public function preferences(): View
     {
         return view('settings.preferences', [
@@ -502,7 +508,7 @@ class SettingsController extends Controller
             'failed_cleanup_days' => (string) $data['failed_cleanup_days'],
         ]);
 
-        return redirect()->route('settings.preferences')->with('status', 'Settings saved successfully.');
+        return redirect()->route('settings.system')->with('status', 'Settings saved successfully.');
     }
 
     /** Settings > Security > Session and audit retention (admin only). */
@@ -523,6 +529,6 @@ class SettingsController extends Controller
         ]);
         config(['session.lifetime' => (int) $data['session_timeout_minutes']]);
 
-        return redirect()->route('settings.security')->with('status', 'Retention settings saved.');
+        return redirect()->route('settings.system')->with('status', 'Retention settings saved.');
     }
 }

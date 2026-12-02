@@ -60,7 +60,8 @@ class SettingsFeaturesTest extends TestCase
             ->assertDontSee('App Basics')
             ->assertDontSee('AI Settings');
 
-        $this->get(route('settings.preferences'))
+        // System settings moved to their own admin page (audit P3-22).
+        $this->get(route('settings.system'))
             ->assertOk()
             ->assertSee('App Basics')
             ->assertSee('AI Settings')
@@ -175,7 +176,7 @@ class SettingsFeaturesTest extends TestCase
         $this->actingAs($admin)->put(route('settings.retention'), [
             'session_timeout_minutes' => 25,
             'audit_retention_days' => 180,
-        ])->assertRedirect(route('settings.security'));
+        ])->assertRedirect(route('settings.system'));
 
         $this->assertSame('25', Setting::get('session_timeout_minutes'));
         $this->assertSame(25, config('session.lifetime'));

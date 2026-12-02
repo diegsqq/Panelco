@@ -78,9 +78,11 @@ Route::post('/library/{document}/workflow/comments', [App\Http\Controllers\Docum
     Route::get('/chat/{conversation}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{conversation}', [App\Http\Controllers\ChatController::class, 'askMessage'])->name('chat.ask');
     Route::delete('/chat/{conversation}', [App\Http\Controllers\ChatController::class, 'destroy'])->name('chat.destroy');
+    Route::patch('/chat/{conversation}', [App\Http\Controllers\ChatController::class, 'rename'])->name('chat.rename');
     Route::get('/settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');
     Route::get('/settings/security', [App\Http\Controllers\SettingsController::class, 'security'])->name('settings.security');
     Route::get('/settings/preferences', [App\Http\Controllers\SettingsController::class, 'preferences'])->name('settings.preferences');
+    Route::get('/settings/system', [App\Http\Controllers\SettingsController::class, 'system'])->middleware('role:admin')->name('settings.system');
     Route::put('/settings/profile', [App\Http\Controllers\SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/profile/email/verify', [App\Http\Controllers\SettingsController::class, 'verifyEmail'])->name('settings.profile.verify-email');
     Route::put('/settings/profile/phone/verify', [App\Http\Controllers\SettingsController::class, 'verifyPhone'])->name('settings.profile.verify-phone');

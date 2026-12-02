@@ -18,15 +18,30 @@
 
         <div class="lg-sidebar-body">
             @php
-                $allConvs = \App\Models\Conversation::where('user_id', auth()->id())->latest()->limit(30)->get();
+                $allConvs = \App\Models\Conversation::where('user_id', auth()->id())->latest('updated_at')->limit(30)->get();
+                $historyGroup = fn ($c) => $c->updated_at?->isToday() ? 'Today' : ($c->updated_at?->greaterThanOrEqualTo(now()->subDays(7)) ? 'This week' : 'Older');
+                $lastGroup = null;
             @endphp
             @if($allConvs->count())
-            <div class="lg-sidebar-section">Recents</div>
             @foreach($allConvs as $c)
+            @if($historyGroup($c) !== $lastGroup)
+                @php $lastGroup = $historyGroup($c); @endphp
+                <div class="lg-sidebar-section">{{ $lastGroup }}</div>
+            @endif
             <div class="lg-conv-item {{ $c->id === $conversation->id ? 'active' : '' }}" style="display:flex;align-items:center">
                 <a href="{{ route('chat.show', $c) }}" class="text-decoration-none flex-fill overflow-hidden" style="color:inherit;display:flex;align-items:center;gap:.4rem;overflow:hidden">
                     <span>{{ \Illuminate\Support\Str::limit($c->title, 32, '…') }}</span>
                 </a>
+                @if($c->id === $conversation->id)
+                <details class="lg-rename">
+                    <summary class="lg-conv-delete" title="Rename" aria-label="Rename this conversation"><i class="bi bi-pencil"></i></summary>
+                    <form method="POST" action="{{ route('chat.rename', $c) }}" class="lg-rename-form">
+                        @csrf @method('PATCH')
+                        <input name="title" value="{{ $c->title }}" maxlength="120" required class="form-control form-control-sm" aria-label="Conversation name">
+                        <button class="btn btn-sm btn-success">Save</button>
+                    </form>
+                </details>
+                @endif
                 <form method="POST" action="{{ route('chat.destroy', $c) }}" style="margin:0">
                     @csrf @method('DELETE')
                     <button type="submit" class="lg-conv-delete" title="Delete" onclick="return confirm('Delete this conversation?')">
@@ -71,31 +86,44 @@
                     <div class="lg-ai-ico"><i class="bi bi-lightning-charge-fill"></i></div>
                     <div>
                         <div class="lg-msg-ai-body">
-                            {!! \App\Support\MarkdownLite::render($msg->content) !!}
+                            @php
+                                $srcCount = $msg->sources->count();
+                                $answerHtml = \App\Support\MarkdownLite::render($msg->content);
+                                if ($srcCount) {
+                                    $answerHtml = preg_replace_callback('/\[(\d{1,2})\]/', fn ($m) => (int) $m[1] >= 1 && (int) $m[1] <= $srcCount
+                                        ? '<a href="#src-' . $msg->id . '-' . $m[1] . '" class="lg-cite">[' . $m[1] . ']</a>' : $m[0], $answerHtml);
+                                }
+                            @endphp
+                            {!! $answerHtml !!}
                             <div class="lg-msg-time">{{ $msg->created_at->format('g:i A') }}</div>
                         </div>
                         @if($msg->sources->isNotEmpty())
+                        {{-- Compact numbered sources, first three shown (audit P3-15) --}}
                         <div class="lg-sources">
-                            <div class="lg-sources-label"><i class="bi bi-link-45deg me-1"></i>Sources</div>
-                            @foreach($msg->sources as $src)
-                                @can('view', $src->document)
-                                <a href="{{ route('documents.edit-content', $src->document) }}?excerpt={{ urlencode(mb_substr($src->supporting_excerpt ?? '', 0, 120)) }}" class="lg-source-card">
-                                    <div class="lg-source-title">
-                                        <i class="bi bi-file-earmark-text"></i>
-                                        {{ $src->document->display_title }}
-                                        @if($src->page_number) · p.{{ $src->page_number }}@endif
-                                        <i class="bi bi-box-arrow-up-right ms-auto" style="font-size:var(--fs-meta);color:var(--ink-3)"></i>
-                                    </div>
-                                    @if($src->supporting_excerpt)
-                                    <div class="lg-source-excerpt">"{{ $src->supporting_excerpt }}"</div>
+                            <div class="lg-sources-label">Sources</div>
+                            <ol class="lg-src-list">
+                                @foreach($msg->sources as $i => $src)
+                                    @if($i === 3)
+                                        </ol>
+                                        <details class="lg-src-more"><summary>Show {{ $msg->sources->count() - 3 }} more</summary><ol class="lg-src-list" start="4">
                                     @endif
-                                </a>
-                                @else
-                                <div class="lg-source-card" style="cursor:default">
-                                    <div class="lg-source-title" style="color:var(--ink-3)"><i class="bi bi-lock"></i> Document no longer accessible</div>
-                                </div>
-                                @endcan
-                            @endforeach
+                                    <li id="src-{{ $msg->id }}-{{ $i + 1 }}">
+                                        @can('view', $src->document)
+                                            <a href="{{ route('documents.edit-content', $src->document) }}?excerpt={{ urlencode(mb_substr($src->supporting_excerpt ?? '', 0, 120)) }}" class="lg-src-link" title="{{ $src->supporting_excerpt }}">
+                                                <span class="p3-truncate">{{ $src->document->display_title }}@if($src->page_number), p.{{ $src->page_number }}@endif</span>
+                                            </a>
+                                            @if($src->supporting_excerpt)<div class="p3-meta p3-truncate">“{{ $src->supporting_excerpt }}”</div>@endif
+                                        @else
+                                            <span class="text-muted"><i class="bi bi-lock me-1" aria-hidden="true"></i>Document no longer accessible</span>
+                                        @endcan
+                                    </li>
+                                    @if($i >= 3 && $loop->last)
+                                        </ol></details>
+                                    @endif
+                                @endforeach
+                            @if($msg->sources->count() <= 3)
+                            </ol>
+                            @endif
                         </div>
                         @endif
                     </div>

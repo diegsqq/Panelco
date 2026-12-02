@@ -17,12 +17,11 @@ class HelpPageTest extends TestCase
         $this->actingAs($user)
             ->get(route('help'))
             ->assertOk()
-            // Help is currently a quick-links page; Phase 3 (P3-30) turns it back into real answers.
-            ->assertSee('Help &amp; Support', false)
-            ->assertSee('Upload a document')
-            ->assertSee('Browse document library')
-            ->assertSee('Ask Lightning')
-            ->assertSee('Password and security')
+            // Help answers common questions (audit P3-30).
+            ->assertSee('How do I upload a document or a whole folder?')
+            ->assertSee('Who can see my document?')
+            ->assertSee('What can Lightning AI answer?')
+            ->assertSee('Privacy and security')
             ->assertSee('href="'.route('documents.upload').'"', false)
             ->assertSee('href="'.route('documents.library').'"', false)
             ->assertSee('href="'.route('chat.index').'"', false)
