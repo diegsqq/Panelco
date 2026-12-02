@@ -169,6 +169,23 @@ class Document extends Model
         return $this->hasMany(DocumentVersion::class)->orderByDesc('version_number');
     }
 
+    /**
+     * Documents a user may see: admins see everything; everyone else sees their own
+     * uploads, documents shared with all employees, and documents shared with them.
+     */
+    public function scopeVisibleTo(\Illuminate\Database\Eloquent\Builder $query, User $user): \Illuminate\Database\Eloquent\Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($user) {
+            $q->where('uploaded_by', $user->id)
+                ->orWhere('access_level', 'all_employees')
+                ->orWhereHas('authorizedUsers', fn ($u) => $u->where('users.id', $user->id));
+        });
+    }
+
     public function authorizedUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'document_user')->withTimestamps();

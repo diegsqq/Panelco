@@ -8,7 +8,7 @@
     {{-- ── Header ── --}}
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
         <div>
-            <div class="lib-hero-title">Your documents, connected.</div>
+            <div class="p3-page-title lib-hero-title">Your documents, connected.</div>
             <div class="lib-hero-sub">Find, edit and share the latest knowledge across your organization.</div>
         </div>
         <div class="d-flex gap-2">

@@ -354,7 +354,22 @@ class Phase7ChatTest extends TestCase
 
         $this->actingAs($emp)->post(route('chat.store'), ['question' => 'Who are you?']);
         $assistant = Conversation::orderByDesc('id')->first()->messages()->where('role', 'assistant')->first();
-        $this->assertStringContainsString('uploaded documents', $assistant->content);
+        $this->assertStringContainsString('only the documents you are authorized to access', $assistant->content);
+    }
+
+    public function test_no_matching_documents_never_falls_back_to_general_knowledge(): void
+    {
+        $this->seed();
+        app()->instance(AiProvider::class, new FakeChatAiProvider);
+        $emp = User::where('email', 'employee@panelco3.local')->first();
+        $this->completedDoc($emp, 'Transformer Report', 'The damaged transformer was replaced by the crew');
+
+        $this->actingAs($emp)->post(route('chat.store'), ['question' => 'What is the capital of France?']);
+
+        $assistant = Conversation::first()->messages()->where('role', 'assistant')->first();
+        $this->assertStringNotContainsString('Generated answer', $assistant->content);
+        $this->assertStringContainsString("couldn't find relevant information", $assistant->content);
+        $this->assertEquals(0, MessageSource::count());
     }
 
     public function test_vague_question_asks_for_clarification(): void

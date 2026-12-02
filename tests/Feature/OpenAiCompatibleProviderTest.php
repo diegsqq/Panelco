@@ -35,7 +35,10 @@ class OpenAiCompatibleProviderTest extends TestCase
                 && str_contains($system, 'say so plainly')
                 && str_contains($system, 'preserve names, dates, and meaning')
                 && str_contains($system, 'preserve original facts')
-                && str_contains($system, 'name the source document');
+                && str_contains($system, 'name the source document')
+                // Documents only (decision 2 Dec 2026).
+                && str_contains($system, 'Do not answer from general knowledge')
+                && ! str_contains($system, 'answer general knowledge questions');
         });
     }
 }

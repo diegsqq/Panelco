@@ -11,7 +11,7 @@
                 <span>P-ARCHIVE<small>PANELCO III</small></span>
             </div>
             <h1 class="password-title">Create a new password</h1>
-            <p class="password-subtitle">Set a new password for your SmartDocs account.</p>
+            <p class="password-subtitle">Set a new password for your P-ARCHIVE account.</p>
         </div>
 
         <div class="password-form">

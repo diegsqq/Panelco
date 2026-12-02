@@ -305,19 +305,8 @@ class ChatController extends Controller
             : $retrieval->retrieve($user, $searchQuestion);
 
         if ($result['status'] !== DocumentRetrievalService::STATUS_OK) {
-            // No document match — if AI is available, still answer the question
-            // from general knowledge (useful for greetings, general queries, etc.)
-            // unless the user specifically scoped to a document.
-            if ($document === null && $result['status'] === DocumentRetrievalService::STATUS_NO_MATCH) {
-                $ai = app(AiProvider::class);
-                if ($ai->available()) {
-                    $generated = $ai->answer($question, [], $history);
-                    if ($generated !== null && ! $this->isBareRefusal($generated)) {
-                        return ['content' => $generated, 'chunks' => [], 'edit' => null];
-                    }
-                }
-            }
-
+            // Documents only: with no matching passages, say so instead of
+            // answering from the model's general knowledge.
             $message = $result['status'] === DocumentRetrievalService::STATUS_NO_MATCH
                 && $this->hasPendingTitleMatch($user, $question, $document?->id)
                 ? 'This document is still being processed and is not available for searching yet. Please try again after processing is complete.'
@@ -569,7 +558,7 @@ class ChatController extends Controller
         }
 
         if (preg_match('/who are you|what are you|your name|about yourself/', $q)) {
-            return "I'm Lightning, the SmartDocs AI assistant. I can answer questions about your uploaded documents with cited sources, and I can also help with general questions, summaries, translations, and more.";
+            return "I'm Lightning AI, the P-ARCHIVE assistant. I answer questions using only the documents you are authorized to access, and I cite the source for every answer. I can also summarize, compare, translate and correct those documents.";
         }
 
         if (preg_match('/thank|thanks|salamat/', $q)) {
@@ -577,7 +566,7 @@ class ChatController extends Controller
         }
 
         if (preg_match('/\bhelp\b|what can you do|how do (i|you) (use|work)/', $q)) {
-            return "Here's what I can do:\n\n- **Answer questions** about your uploaded documents with clickable citations\n- **Summarize** documents with key highlights\n- **Extract action items**, owners, and deadlines\n- **Compare** two documents side by side\n- **Translate** content into English or Filipino\n- **Correct grammar** while preserving original meaning\n- **Answer general questions** when you don't need a specific document\n\nJust type your question and I'll get right to it.";
+            return "Here's what I can do:\n\n- **Answer questions** about your uploaded documents with clickable citations\n- **Summarize** documents with key highlights\n- **Extract action items**, owners, and deadlines\n- **Compare** two documents side by side\n- **Translate** content into English or Filipino\n- **Correct grammar** while preserving original meaning\n\nJust type your question and I'll get right to it.";
         }
 
         return null;

@@ -37,12 +37,6 @@
             @endforeach
             @endif
         </div>
-
-        <div class="lg-sidebar-foot">
-            <a href="{{ route('dashboard') }}" class="lg-new-btn" style="color:var(--ink-3);font-size:var(--fs-table)">
-                <i class="bi bi-arrow-left"></i> Back to P-ARCHIVE
-            </a>
-        </div>
     </aside>
 
     {{-- ── THREAD ── --}}

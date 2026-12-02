@@ -727,7 +727,7 @@ class Phase9AdminTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'user.password_reset')
             ->where('entity_id', $created->id)->exists());
         Mail::assertSent(SecurityAlert::class, function (SecurityAlert $mail) use ($created) {
-            return $mail->subjectText === 'Your SmartDocs password was reset'
+            return $mail->subjectText === 'Your P-ARCHIVE password was reset'
                 && $mail->hasTo($created->email)
                 && ! str_contains($mail->bodyText, 'Another-Password-123!');
         });

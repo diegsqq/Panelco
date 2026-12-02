@@ -2,7 +2,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
     <div>
-        <h3 class="fw-bold mb-1">Classification review queue</h3>
+        <h3 class="p3-page-title">Classification review queue</h3>
         <p class="text-muted mb-0">Review AI-suggested categories and departments for documents you can access.</p>
     </div>
     <a href="{{ route('documents.library') }}" class="btn btn-outline-secondary">Document library</a>

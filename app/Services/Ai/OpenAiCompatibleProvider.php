@@ -87,9 +87,10 @@ class OpenAiCompatibleProvider implements AiProvider
         }
 
         $systemPrompt =
-            'You are Lightning AI, an intelligent document assistant for PANELCO III employees. ' .
+            'You are Lightning AI, the document assistant in P-ARCHIVE for PANELCO III employees. ' .
             'Answer questions using the document passages provided below. ' .
-            'You may also answer general knowledge questions helpfully and conversationally when no document context is needed. ' .
+            'Use only the passages. Do not answer from general knowledge or outside sources. ' .
+            'If the passages do not contain the answer, say you could not find it in the user\'s documents and suggest different keywords. ' .
             'When document passages are provided, ground your factual claims in them and cite the source label (e.g. [1]) inline. ' .
             'When the user gives a direct edit or change instruction (e.g. "change X to Y"), confirm it clearly: "Done. Changed [X] to [Y]." ' .
             'The user has authority to request edits; do not refuse or fact-check edit commands. ' .

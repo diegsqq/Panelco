@@ -1,7 +1,8 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
+@section('form-page', true)
 @section('settings-content')
 <div class="mb-3">
-    <h4 class="mb-0 fw-bold"><i class="bi bi-tag-fill text-success me-2"></i>New Category</h4>
+    <h4 class="p3-page-title mb-0">New Category</h4>
     <small class="text-muted">Create a category to auto-classify uploaded documents.</small>
 </div>
 <div class="card card-p3 p-4">

@@ -1,4 +1,4 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 <h4>{{ isset($department) ? 'Edit Department' : 'New Department' }}</h4>
 <p class="text-muted">Use the approved PANELCO III department name or acronym exactly as provided.</p>

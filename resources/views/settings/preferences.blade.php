@@ -7,8 +7,8 @@
     $val = fn (string $key, string $default = '') => $s[$key] ?? $default;
     $on = fn (string $key, string $default = '1') => $val($key, $default) === '1';
 @endphp
-<div class="cfg-page-title">Appearance</div>
-<div class="cfg-page-sub">How SmartDocs looks and what it emails you about.</div>
+<div class="p3-page-title cfg-page-title">Appearance</div>
+<div class="cfg-page-sub">How P-ARCHIVE looks and what it emails you about.</div>
 
 <div class="row g-4 mb-1">
 <div class="col-lg-6">
@@ -64,7 +64,7 @@
 <div class="card card-p3 p-4">
 <div class="d-flex align-items-center gap-2 mb-3">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-bell"></i></span>
-<div><div class="fw-semibold">{{ __('settings.notifications') }}</div><small class="text-muted">Choose which emails SmartDocs sends you.</small></div>
+<div><div class="fw-semibold">{{ __('settings.notifications') }}</div><small class="text-muted">Choose which emails P-ARCHIVE sends you.</small></div>
 </div>
 <form method="POST" action="{{ route('settings.notifications') }}">
 @csrf

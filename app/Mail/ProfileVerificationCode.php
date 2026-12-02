@@ -22,7 +22,7 @@ class ProfileVerificationCode extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'PANELCO III SmartDocs — Verification Code',
+            subject: 'P-ARCHIVE — Verification Code',
         );
     }
 

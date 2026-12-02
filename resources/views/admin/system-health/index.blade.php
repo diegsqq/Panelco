@@ -1,9 +1,9 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
     <div>
-        <h3 class="fw-bold mb-1">System health</h3>
-        <p class="text-muted mb-0">Read-only status for core SmartDocs services and processing queues.</p>
+        <h3 class="p3-page-title">System health</h3>
+        <p class="text-muted mb-0">Read-only status for core P-ARCHIVE services and processing queues.</p>
     </div>
     <span class="small text-muted">Checked {{ now()->format('M d, Y H:i:s') }}</span>
 </div>

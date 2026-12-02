@@ -2,12 +2,12 @@
 @section('content')
 <div class="row justify-content-center">
 <div class="col-12">
-    <div class="container-fluid px-4">
+    <div class="container-fluid px-4 p3-form-page">
         <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
             <div class="d-flex align-items-center gap-3">
                 <span class="stat-icon" style="background:var(--brand-soft);color:var(--brand);width:52px;height:52px;font-size:var(--fs-page)"><i class="bi bi-pencil-square"></i></span>
                 <div>
-                    <h4 class="fw-bold mb-0">Edit document</h4>
+                    <h4 class="p3-page-title">Edit document</h4>
                     <small class="text-muted text-truncate d-inline-block" style="max-width:22rem" title="{{ $document->original_filename }}">{{ $document->original_filename }}</small>
                 </div>
             </div>
@@ -62,7 +62,7 @@
                     <label class="form-label fw-semibold" for="expiration_date">Expiration date <span class="text-muted fw-normal">(optional)</span></label>
                     <input id="expiration_date" name="expiration_date" type="date" class="form-control @error('expiration_date') is-invalid @enderror" value="{{ old('expiration_date', $document->expiration_date?->format('Y-m-d')) }}" @error('expiration_date') aria-describedby="expirationDateError" aria-invalid="true" @enderror>
                     @error('expiration_date')<div id="expirationDateError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    <div class="form-text">Set a reminder date; SmartDocs will not automatically archive or delete the document.</div>
+                    <div class="form-text">Set a reminder date; P-ARCHIVE will not automatically archive or delete the document.</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold" for="reference_number">Reference number</label>

@@ -1,4 +1,4 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 <h4>{{ isset($user) ? 'Edit User' : 'New User' }}</h4>
 <div class="card p-4">

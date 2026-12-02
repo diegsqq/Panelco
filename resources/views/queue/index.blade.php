@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<h3 class="fw-bold mb-3">Processing Queue</h3>
+<h3 class="p3-page-title">Processing Queue</h3>
 <div class="card card-p3 px-3 py-2 mb-3">
 <div class="d-flex flex-wrap gap-4 small">
 <span><span class="text-muted">Pending</span> <strong>{{ $stats['pending'] }}</strong></span>

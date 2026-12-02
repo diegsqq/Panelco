@@ -148,7 +148,7 @@ class PasswordResetRequestController extends Controller
         try {
             Mail::to($user->email)->send(new SecurityAlert(
                 'Password reset approved',
-                "Your SmartDocs password has been reset to the default. Login with ID {$user->employee_id} and password P@55w0rd. Please change your password after logging in."
+                "Your P-ARCHIVE password has been reset to the default. Login with ID {$user->employee_id} and password P@55w0rd. Please change your password after logging in."
             ));
         } catch (\Throwable $e) {
             report($e);
@@ -188,7 +188,7 @@ class PasswordResetRequestController extends Controller
             try {
                 Mail::to($user->email)->send(new SecurityAlert(
                     'Password reset declined',
-                    'Your SmartDocs password reset request was declined. Reason: ' . ($request->input('admin_note') ?: 'No reason provided.')
+                    'Your P-ARCHIVE password reset request was declined. Reason: ' . ($request->input('admin_note') ?: 'No reason provided.')
                 ));
             } catch (\Throwable $e) {
                 report($e);

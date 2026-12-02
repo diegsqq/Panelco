@@ -5,7 +5,7 @@
 
 <div class="login-page">
     <div class="login-frame">
-        <section class="login-intro" aria-label="About SmartDocs AI">
+        <section class="login-intro" aria-label="About P-ARCHIVE">
             <svg class="login-illustration" viewBox="0 0 220 250" fill="none" aria-hidden="true">
                 <path d="M56 19h85l39 39v157a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12V31a12 12 0 0 1 12-12Z" stroke="currentColor" stroke-width="3"/>
                 <path d="M141 20v38h38M72 91h79M72 116h92M72 141h72" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>

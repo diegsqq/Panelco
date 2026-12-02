@@ -1,8 +1,8 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 @php $openForm = $errors->any() || count(old()) > 0; @endphp
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
-<h4 class="mb-0">User Management</h4>
+<h4 class="p3-page-title">User Management</h4>
 <div class="d-flex align-items-center gap-2 ms-auto">
 <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex align-items-center gap-2">
 <label for="accessReviewFilter" class="small text-muted text-nowrap">Access review</label>

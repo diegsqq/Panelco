@@ -3,7 +3,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
     <div>
-        <h3 class="fw-bold mb-0">Recycle bin</h3>
+        <h3 class="p3-page-title">Recycle bin</h3>
         <small class="text-muted">Deleted documents are kept with their versions and can be restored by an administrator or a manager with access.</small>
     </div>
     <a href="{{ route('documents.library') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to documents</a>

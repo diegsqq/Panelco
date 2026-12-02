@@ -1,7 +1,7 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-<h4 class="mb-0">Categories</h4>
+<h4 class="p3-page-title">Categories</h4>
 <a href="{{ route('admin.categories.create') }}" class="btn" style="background:var(--surface);color:var(--brand);border:1px solid var(--brand)">New Category</a>
 </div>
 <div class="card card-p3 p-0 overflow-hidden">

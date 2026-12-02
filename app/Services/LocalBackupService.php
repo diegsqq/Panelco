@@ -274,7 +274,7 @@ class LocalBackupService
 
             $currentBackup = $this->create();
             $this->replaceDatabaseAndDocuments($stagedDatabase, $stagedDocuments, $databasePath, $documentsPath, $stagingDirectory);
-            logger()->warning('SmartDocs database and documents restored from an encrypted backup.', [
+            logger()->warning('P-ARCHIVE database and documents restored from an encrypted backup.', [
                 'backup' => basename($resolvedBackup),
                 'pre_restore_backup' => basename($currentBackup),
             ]);
@@ -583,7 +583,7 @@ class LocalBackupService
             if (is_resource($input)) {
                 fclose($input);
             }
-            throw new RuntimeException('The selected file is not a valid SmartDocs encrypted backup.');
+            throw new RuntimeException('The selected file is not a valid P-ARCHIVE encrypted backup.');
         }
 
         $output = fopen($destination, 'wb');
@@ -735,7 +735,7 @@ class LocalBackupService
                 }
             }
             if ($rollbackFailures !== []) {
-                logger()->critical('SmartDocs restore failed and rollback was incomplete.', [
+                logger()->critical('P-ARCHIVE restore failed and rollback was incomplete.', [
                     'rollback_failures' => $rollbackFailures,
                 ]);
                 throw new RuntimeException(

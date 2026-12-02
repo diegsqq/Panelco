@@ -23,7 +23,7 @@
         }
     }
 @endphp
-<div class="cfg-page-title">Privacy and security</div>
+<div class="p3-page-title cfg-page-title">Privacy and security</div>
 <div class="cfg-page-sub">Protect your account with a strong password and a second login step.
     @if($me->two_factor_enabled)
         <span class="badge rounded-pill text-bg-success ms-2"><i class="bi bi-shield-fill-check me-1"></i>2FA ON</span>
@@ -125,7 +125,6 @@
 @endif
 </div>
 
-</div>
 </div>
 </div>
 

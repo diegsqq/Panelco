@@ -1,9 +1,9 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 
 @section('settings-content')
 @vite('resources/css/pages/admin-audit-logs-index.css')
 <div class="mb-3">
-    <h4 class="mb-3">Audit Logs</h4>
+    <h4 class="p3-page-title">Audit Logs</h4>
     <form method="GET" class="d-flex flex-wrap gap-2" role="search">
         <select name="category" class="form-select form-select-sm w-auto" aria-label="Filter by event category">
         <option value="">All activity</option>

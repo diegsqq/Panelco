@@ -131,7 +131,7 @@ class SettingsController extends Controller
         $failures = [];
 
         if ($newPhonePending) {
-            if ($this->sendVerificationCode($user, $user->email, 'Confirm your new contact number for your SmartDocs account.', $user->phone_change_code)) {
+            if ($this->sendVerificationCode($user, $user->email, 'Confirm your new contact number for your P-ARCHIVE account.', $user->phone_change_code)) {
                 $status = $newEmailPending
                     ? 'Verification codes were sent for your new email and contact number.'
                     : 'A verification code was sent to your email to confirm the new contact number.';
@@ -193,7 +193,7 @@ class SettingsController extends Controller
             $user->verification_expires_at = now()->addMinutes(30);
             $user->save();
 
-            if (! $this->sendVerificationCode($user, $user->pending_email, 'Confirm your new email address for your SmartDocs account.', $user->email_change_code)) {
+            if (! $this->sendVerificationCode($user, $user->pending_email, 'Confirm your new email address for your P-ARCHIVE account.', $user->email_change_code)) {
                 return back()->withErrors(['code' => 'Verification email could not be sent. Ask the administrator to fix the mail settings.']);
             }
 
@@ -205,7 +205,7 @@ class SettingsController extends Controller
         $user->verification_expires_at = now()->addMinutes(30);
         $user->save();
 
-        if (! $this->sendVerificationCode($user, $user->email, 'Confirm your new contact number for your SmartDocs account.', $user->phone_change_code)) {
+        if (! $this->sendVerificationCode($user, $user->email, 'Confirm your new contact number for your P-ARCHIVE account.', $user->phone_change_code)) {
             return back()->withErrors(['code' => 'Verification email could not be sent. Ask the administrator to fix the mail settings.']);
         }
 
@@ -356,7 +356,7 @@ class SettingsController extends Controller
         $user->notifications()->create([
             'type' => 'password_changed',
             'title' => 'Your password was changed',
-            'message' => 'Your SmartDocs account password was changed. If you did not make this change, contact your system administrator immediately.',
+            'message' => 'Your P-ARCHIVE account password was changed. If you did not make this change, contact your system administrator immediately.',
         ]);
 
         return redirect()->route('settings.security')->with('status', 'Password changed successfully.');

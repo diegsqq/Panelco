@@ -19,7 +19,7 @@ class OperationalHealthAlert extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'SmartDocs operational issues require attention');
+        return new Envelope(subject: 'P-ARCHIVE operational issues require attention');
     }
 
     public function content(): Content

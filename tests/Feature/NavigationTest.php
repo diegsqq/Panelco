@@ -1,0 +1,68 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class NavigationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_sees_work_and_admin_sections(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('documents.classification-reviews').'"', false)
+            ->assertSee('href="'.route('queue.index').'"', false)
+            ->assertSee('href="'.route('documents.trash').'"', false)
+            ->assertSee('href="'.route('admin.users.index').'"', false)
+            ->assertSee('href="'.route('admin.audit-logs.index').'"', false)
+            ->assertSee('href="'.route('admin.documents.retention-review').'"', false)
+            ->assertSee('href="'.route('documents.storage-usage').'"', false);
+    }
+
+    public function test_employee_sees_only_what_they_may_open(): void
+    {
+        $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+
+        $this->actingAs($employee)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('queue.index').'"', false)
+            ->assertDontSee('href="'.route('documents.classification-reviews').'"', false)
+            ->assertDontSee('href="'.route('documents.trash').'"', false)
+            ->assertDontSee('href="'.route('admin.users.index').'"', false);
+    }
+
+    public function test_settings_and_admin_pages_use_the_main_sidebar(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        foreach (['settings.index', 'admin.users.index', 'chat.index'] as $route) {
+            $this->actingAs($admin)->get(route($route))
+                ->assertOk()
+                ->assertSee('id="p3Sidebar"', false);
+        }
+    }
+
+    public function test_views_never_show_the_old_product_name(): void
+    {
+        // Decision D-1: the product is P-ARCHIVE; "SmartDocs" is only the code project name.
+        $offenders = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $text = preg_replace(['/\{\{--.*?--\}\}/s', '/<!--.*?-->/s'], '', file_get_contents($file->getPathname()));
+            if (str_contains($text, 'SmartDocs')) {
+                $offenders[] = str_replace(resource_path('views').DIRECTORY_SEPARATOR, '', $file->getPathname());
+            }
+        }
+
+        $this->assertSame([], $offenders, 'Views still mention SmartDocs: '.implode(', ', $offenders));
+    }
+}

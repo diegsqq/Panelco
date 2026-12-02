@@ -1,8 +1,8 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
     <div>
-        <h3 class="fw-bold mb-1">Document expiration review</h3>
+        <h3 class="p3-page-title">Document expiration review</h3>
         <p class="text-muted mb-0">Review expired documents and documents due to expire within {{ $upcomingDays }} days. This page does not archive or delete documents.</p>
     </div>
 </div>

@@ -60,20 +60,9 @@ class DocumentController extends Controller
 
     private function visibleToUser(Request $request)
     {
-        $user = $request->user();
-        $query = Document::with(['category', 'department', 'uploader'])->latest();
-
-        if (! $user->isAdmin()) {
-            // Only administrators see every document; any other role sees only
-            // their own uploads plus documents shared with all employees.
-            $query->where(function ($q) use ($user) {
-                $q->where('uploaded_by', $user->id)
-                    ->orWhere('access_level', 'all_employees')
-                    ->orWhereHas('authorizedUsers', fn ($u) => $u->where('users.id', $user->id));
-            });
-        }
-
-        return $query;
+        return Document::with(['category', 'department', 'uploader'])
+            ->visibleTo($request->user())
+            ->latest();
     }
 
     public function index(Request $request): View
@@ -945,7 +934,7 @@ class DocumentController extends Controller
                 $previewError = 'This text file is empty or could not be read.';
             }
         } else {
-            $previewError = 'This file type cannot be previewed in SmartDocs AI. Download the file to view it.';
+            $previewError = 'This file type cannot be previewed in P-ARCHIVE. Download the file to view it.';
         }
 
         AuditLog::create([
@@ -1781,7 +1770,7 @@ class DocumentController extends Controller
                     "Document \"{$document->title}\" status changed to {$event} by {$actor->name}.",
                     function ($message) use ($recipient, $document, $event) {
                         $message->to($recipient->email)
-                            ->subject("SmartDocs: {$document->title} — {$event}");
+                            ->subject("P-ARCHIVE: {$document->title} — {$event}");
                     }
                 );
             } catch (\Throwable $e) {

@@ -1,7 +1,8 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
+@section('form-page', true)
 @section('settings-content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-<h4 class="mb-0">Edit User</h4>
+<h4 class="p3-page-title">Edit User</h4>
 <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Users</a>
 </div>
 <div class="card card-p3 p-4">

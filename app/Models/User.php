@@ -168,7 +168,7 @@ class User extends Authenticatable
 
         $message = $action === 'password_reset_requested'
             ? "{$user->name} ({$user->email}) requested a password reset."
-            : "{$user->name} ({$user->email}) has reset their SmartDocs password.";
+            : "{$user->name} ({$user->email}) has reset their P-ARCHIVE password.";
 
         foreach ($admins as $admin) {
             $admin->notifications()->create([

@@ -39,19 +39,7 @@
                     <div class="fw-bold fs-5 text-nowrap">P-ARCHIVE</div>
                 </div>
             </div>
-            <nav class="nav flex-column gap-1 flex-grow-1" id="p3Nav">
-                <a class="nav-link {{ request()->routeIs('dashboard','home') ? 'active' : '' }}" aria-current="{{ request()->routeIs('dashboard','home') ? 'page' : 'false' }}" href="{{ route('dashboard') }}"><span class="nav-ico"><i class="bi bi-grid-1x2-fill"></i></span>{{ __('nav.dashboard') }}</a>
-                <a class="nav-link {{ request()->routeIs('documents.upload') ? 'active' : '' }}" aria-current="{{ request()->routeIs('documents.upload') ? 'page' : 'false' }}" href="{{ route('documents.upload') }}"><span class="nav-ico"><i class="bi bi-cloud-arrow-up-fill"></i></span>{{ __('nav.upload') }}</a>
-                <a class="nav-link {{ request()->routeIs('documents.library') ? 'active' : '' }}" aria-current="{{ request()->routeIs('documents.library') ? 'page' : 'false' }}" href="{{ route('documents.library') }}"><span class="nav-ico"><i class="bi bi-folder-fill"></i></span>{{ __('nav.library') }}</a>
-                @if(auth()->user()->isAdmin())
-                
-                @endif
-                <a class="nav-link {{ request()->routeIs('chat.*') ? 'active' : '' }}" aria-current="{{ request()->routeIs('chat.*') ? 'page' : 'false' }}" href="{{ route('chat.index') }}"><span class="nav-ico"><i class="bi bi-lightning-charge-fill"></i></span>{{ __('nav.lightning') }}</a>
-            </nav>
-            <div class="mt-auto pt-3">
-                <a class="nav-link {{ request()->routeIs('help') ? 'active' : '' }}" aria-current="{{ request()->routeIs('help') ? 'page' : 'false' }}" href="{{ route('help') }}"><span class="nav-ico"><i class="bi bi-question-circle-fill"></i></span>Help</a>
-                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
-            </div>
+            @include('layouts.partials.nav')
         </aside>
         @endunless
         <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -79,23 +67,16 @@
                     @if(request()->routeIs('documents.edit-content'))
                     <a href="{{ route('documents.library') }}" class="small text-decoration-none fw-semibold" style="color:var(--brand)"><i class="bi bi-arrow-left me-1"></i>Back to library</a>
                     @endif
-                    <span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline" style="white-space:nowrap"></span>
+                    @if(request()->routeIs('dashboard','home'))<span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline" style="white-space:nowrap"></span>@endif
                 </div>
                 <div class="d-flex align-items-center gap-1">
-                    {{-- Theme: Light --}}
+                    {{-- Theme: one toggle (audit P2-5) --}}
+                    @php $isDark = auth()->user()->theme === 'dark'; @endphp
                     <form method="POST" action="{{ route('settings.theme') }}" class="d-inline">
                         @csrf
-                        <input type="hidden" name="theme" value="light">
-                        <button type="submit" class="p3-topbar-btn{{ auth()->user()->theme !== 'dark' ? ' active' : '' }}" title="Light mode" aria-label="Switch to light mode">
-                            <i class="bi bi-sun-fill"></i>
-                        </button>
-                    </form>
-                    {{-- Theme: Dark --}}
-                    <form method="POST" action="{{ route('settings.theme') }}" class="d-inline">
-                        @csrf
-                        <input type="hidden" name="theme" value="dark">
-                        <button type="submit" class="p3-topbar-btn{{ auth()->user()->theme === 'dark' ? ' active' : '' }}" title="Dark mode" aria-label="Switch to dark mode">
-                            <i class="bi bi-moon-fill"></i>
+                        <input type="hidden" name="theme" value="{{ $isDark ? 'light' : 'dark' }}">
+                        <button type="submit" class="p3-topbar-btn" title="{{ $isDark ? 'Switch to light mode' : 'Switch to dark mode' }}" aria-label="{{ $isDark ? 'Switch to light mode' : 'Switch to dark mode' }}">
+                            <i class="bi {{ $isDark ? 'bi-sun' : 'bi-moon' }}"></i>
                         </button>
                     </form>
                     {{-- Notifications bell --}}
@@ -174,7 +155,7 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:200px;border-radius:var(--radius-lg);padding:.4rem;">
                             <li class="px-3 py-2">
-                                <div class="fw-semibold" style="font-size:var(--fs-body);">{{ auth()->user()->name }}</div>
+                                <div class="fw-semibold" style="font-size:var(--fs-body);">{{ trim(auth()->user()->first_name.' '.auth()->user()->last_name) ?: auth()->user()->name }}</div>
                                 <div class="text-muted" style="font-size:var(--fs-meta);">{{ auth()->user()->employee_id }}</div>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
@@ -332,7 +313,7 @@
                     {{-- ── Appearance panel ── --}}
                     <div class="s-panel d-none" id="sPanel-appearance">
                         <div class="s-panel-title">Appearance</div>
-                        <div class="s-panel-sub">Choose how SmartDocs looks for you.</div>
+                        <div class="s-panel-sub">Choose how P-ARCHIVE looks for you.</div>
 
                         <div class="s-section-lbl">Theme</div>
                         <div class="s-group">
@@ -374,7 +355,7 @@
                             <h5 class="mb-0 fw-normal small text-uppercase text-secondary">Notifications</h5>
                         </div>
                         <div class="s-panel-sub small text-secondary" style="padding:0 1.25rem 1rem;">
-                            Choose which emails SmartDocs sends you.
+                            Choose which emails P-ARCHIVE sends you.
                         </div>
 
                         <div class="p-3" style="max-height:400px;overflow-y:auto;">

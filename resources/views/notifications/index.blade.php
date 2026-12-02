@@ -6,7 +6,7 @@
 <div class="nf-page">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <div>
-            <h1 class="nf-hero-title" style="color:var(--ink);font-size:var(--fs-page);"><i class="bi bi-bell-fill me-2" style="color:var(--brand)"></i>Notifications</h1>
+            <h1 class="p3-page-title nf-hero-title">Notifications</h1>
             <p class="nf-hero-sub" style="color:var(--ink-3);margin:0;">All your alerts, updates and activity in one place.</p>
         </div>
     </div>

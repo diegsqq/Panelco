@@ -32,12 +32,6 @@
             @endif
             @endif
         </div>
-
-        <div class="lg-sidebar-foot">
-            <a href="{{ route('dashboard') }}" class="lg-new-btn lg-back-btn" style="font-size:var(--fs-table)">
-                <i class="bi bi-arrow-left"></i> Back to P-ARCHIVE
-            </a>
-        </div>
     </aside>
 
     {{-- ── MAIN ── --}}

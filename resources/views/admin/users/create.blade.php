@@ -1,6 +1,7 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
+@section('form-page', true)
 @section('settings-content')
-<h4>{{ isset($user) ? 'Edit User' : 'New User' }}</h4>
+<h4 class="p3-page-title">{{ isset($user) ? 'Edit User' : 'New User' }}</h4>
 <div class="card p-4">
 <form method="POST" action="{{ isset($user) ? route('admin.users.update', $user) : route('admin.users.store') }}">
 @csrf

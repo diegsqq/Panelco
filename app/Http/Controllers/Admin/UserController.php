@@ -199,15 +199,15 @@ class UserController extends Controller
             $user->notifications()->create([
                 'type' => 'password_reset',
                 'title' => 'Your password was reset',
-                'message' => 'An administrator reset your SmartDocs account password. If you did not expect this change, contact your system administrator immediately.',
+                'message' => 'An administrator reset your P-ARCHIVE account password. If you did not expect this change, contact your system administrator immediately.',
             ]);
         }
 
         if ($passwordWasReset) {
             try {
                 Mail::to($emailBeforeUpdate)->send(new SecurityAlert(
-                    'Your SmartDocs password was reset',
-                    'An administrator reset the password for your SmartDocs account. If you did not expect this change, contact your system administrator immediately.'
+                    'Your P-ARCHIVE password was reset',
+                    'An administrator reset the password for your P-ARCHIVE account. If you did not expect this change, contact your system administrator immediately.'
                 ));
             } catch (\Throwable $e) {
                 report($e);
@@ -298,7 +298,7 @@ class UserController extends Controller
         try {
             Mail::to($user->email)->send(new SecurityAlert(
                 'Two-factor authentication reset',
-                'An administrator reset two-factor authentication for your SmartDocs account. Sign in with your password and set up an authenticator app again from Settings > Security.'
+                'An administrator reset two-factor authentication for your P-ARCHIVE account. Sign in with your password and set up an authenticator app again from Settings > Security.'
             ));
         } catch (\Throwable $e) {
             report($e);

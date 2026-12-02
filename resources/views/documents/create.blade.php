@@ -24,7 +24,7 @@
 {{-- Header --}}
 <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
     <div>
-        <h1 class="up-page-title">Upload documents</h1>
+        <h1 class="p3-page-title up-page-title">Upload documents</h1>
         <p class="up-page-sub">Upload files or a whole folder — details are suggested for single files; edit anything before uploading.</p>
     </div>
     <button class="up-btn-primary flex-shrink-0" id="submitBtn" type="submit" disabled>

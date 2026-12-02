@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('full-screen', 'col-12')
-
 @section('content')
 
 <div class="cfg-shell" id="settingsShell">
@@ -26,29 +24,6 @@
             <i class="bi bi-palette"></i> Appearance
         </a>
 
-        @can('admin')
-        <hr class="cfg-nav-divider">
-        <div class="cfg-nav-section">Administration</div>
-        <a class="cfg-nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
-            <i class="bi bi-people"></i> Users
-        </a>
-        <a class="cfg-nav-item {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
-            <i class="bi bi-tags"></i> Categories
-        </a>
-        <a class="cfg-nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}" href="{{ route('admin.departments.index') }}">
-            <i class="bi bi-diagram-3"></i> Departments
-        </a>
-        <a class="cfg-nav-item {{ request()->routeIs('admin.system-health.*') ? 'active' : '' }}" href="{{ route('admin.system-health.index') }}">
-            <i class="bi bi-heart-pulse"></i> System health
-        </a>
-        <a class="cfg-nav-item {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}">
-            <i class="bi bi-journal-text"></i> Audit logs
-        </a>
-        @endcan
-        <hr class="cfg-nav-divider">
-        <a class="cfg-nav-item cfg-nav-bottom" href="{{ route('dashboard') }}">
-            <i class="bi bi-grid-1x2-fill"></i> Back to dashboard
-        </a>
     </nav>
 
     {{-- ── Right content ── --}}

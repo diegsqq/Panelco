@@ -1,4 +1,4 @@
-@extends('layouts.settings')
+@extends('layouts.admin')
 
 @section('settings-content')
 @vite('resources/css/pages/admin-password-reset-requests-show.css')
@@ -6,7 +6,7 @@
 <div class="admin-review-page">
     <a href="{{ route('notifications.index') }}" class="admin-review-back"><i class="bi bi-arrow-left me-1"></i>Back to notifications</a>
 
-    <h1 class="admin-review-title">Password Reset Request</h1>
+    <h1 class="p3-page-title admin-review-title">Password Reset Request</h1>
     <p class="admin-review-subtitle">Review the employee's password reset request and approve or decline it.</p>
 
     @if (session('status'))

@@ -6,7 +6,7 @@
     $val = fn (string $key, string $default = '') => $s[$key] ?? $default;
     $on = fn (string $key, string $default = '1') => $val($key, $default) === '1';
 @endphp
-<div class="cfg-page-title">My Account</div>
+<div class="p3-page-title cfg-page-title">My Account</div>
 <div class="cfg-page-sub">Profile picture, personal details and verification.</div>
 
 <div class="row g-4 mb-1">
