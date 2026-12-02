@@ -1,0 +1,731 @@
+<title>P-ARCHIVE Design Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; a sticky bar counts what you've approved. Cooperative green = brand, gold = "needs your decision". */
+:root {
+  --canvas: #F4F6F3;
+  --surface: #FFFFFF;
+  --ink: #17201B;
+  --ink-2: #4A5650;
+  --ink-3: #6E7A73;
+  --line: #DDE3DE;
+  --brand: #00743F;
+  --brand-soft: #E6F2EA;
+  --gold: #A87A00;
+  --gold-soft: #FFF4D1;
+  --ok: #1E7A46;
+  --mid: #8A6A00;
+  --warn: #B4531A;
+  --bad: #B42318;
+  --ok-soft: #E4F3E9;
+  --mid-soft: #FBF1D2;
+  --warn-soft: #FCE9DC;
+  --bad-soft: #FBE4E1;
+  --font: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --canvas: #0F1512; --surface: #161E1A; --ink: #E7EDE9; --ink-2: #B5C1BA; --ink-3: #8C9A92; --line: #2A3530;
+  --brand: #3CC384; --brand-soft: #173326; --gold: #E8B83A; --gold-soft: #3A2F10;
+  --ok: #5BD08F; --mid: #E2C15A; --warn: #F09A62; --bad: #F2867B;
+  --ok-soft: #173326; --mid-soft: #352E14; --warn-soft: #3A2417; --bad-soft: #3D1D1A; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --canvas: #0F1512; --surface: #161E1A; --ink: #E7EDE9; --ink-2: #B5C1BA; --ink-3: #8C9A92; --line: #2A3530;
+  --brand: #3CC384; --brand-soft: #173326; --gold: #E8B83A; --gold-soft: #3A2F10;
+  --ok: #5BD08F; --mid: #E2C15A; --warn: #F09A62; --bad: #F2867B;
+  --ok-soft: #173326; --mid-soft: #352E14; --warn-soft: #3A2417; --bad-soft: #3D1D1A; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+.wrap { max-width: 920px; margin: 0 auto; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; font-weight: 700; }
+h2 { font-size: 21px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+section { margin-top: 48px; display: grid; gap: 16px; }
+.lead { font-size: 16px; color: var(--ink-2); max-width: 65ch; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* header */
+header.top { padding-top: 40px; display: grid; gap: 20px; }
+.verdict { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.big-grade { width: 92px; height: 92px; border-radius: 10px; display: grid; place-items: center; background: var(--warn-soft); color: var(--warn); }
+.big-grade b { font-size: 36px; line-height: 1; }
+.big-grade span { font-size: 12px; font-weight: 600; }
+.verdict p { max-width: 60ch; }
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.howto div { border-top: 3px solid var(--brand); padding-top: 10px; }
+.howto b { display: block; margin-bottom: 2px; }
+
+/* root problems */
+.problems { display: grid; gap: 12px; }
+.problem { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; }
+.meters { display: grid; gap: 8px; margin-top: 4px; }
+.meter { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; font-size: 13px; }
+.meter .bars { display: grid; gap: 3px; min-width: 0; }
+.bar { height: 10px; border-radius: 3px; position: relative; }
+.bar.now { background: var(--bad); }
+.bar.goal { background: var(--brand); }
+.bar-label { font-size: 12px; color: var(--ink-3); }
+.names { display: flex; flex-wrap: wrap; gap: 8px; }
+.name-chip { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+.name-chip b { font-family: var(--mono); }
+
+/* slop comparison */
+.slop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.slop > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.slop .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; justify-self: start; }
+.slop ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.t-bad { background: var(--bad-soft); color: var(--bad); }
+.t-warn { background: var(--warn-soft); color: var(--warn); }
+.t-ok { background: var(--ok-soft); color: var(--ok); }
+
+/* screens */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.screens { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.screen-row { border-top: 1px solid var(--line); }
+.screen-row:first-child { border-top: 0; }
+.screen-head { width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) 140px 20px; gap: 14px; align-items: center; padding: 12px 16px; background: transparent; border: 0; color: inherit; text-align: left; }
+.screen-head:hover { background: var(--canvas); }
+.grade { font-weight: 700; font-size: 14px; border-radius: 6px; text-align: center; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.g-good { background: var(--ok-soft); color: var(--ok); }
+.g-mid { background: var(--mid-soft); color: var(--mid); }
+.g-poor { background: var(--warn-soft); color: var(--warn); }
+.g-fail { background: var(--bad-soft); color: var(--bad); }
+.screen-name b { display: block; font-weight: 600; }
+.screen-name span { font-size: 13px; color: var(--ink-3); }
+.scorebar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.scorebar i { display: block; height: 100%; border-radius: 4px; }
+.chev { color: var(--ink-3); transition: transform .15s; }
+.screen-row.open .chev { transform: rotate(90deg); }
+.screen-body { padding: 4px 16px 18px 86px; display: grid; gap: 14px; }
+.dims { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.dim { display: grid; gap: 4px; font-size: 11px; color: var(--ink-3); text-align: center; }
+.dim .col { height: 44px; background: var(--canvas); border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden; }
+.dim .col i { width: 100%; display: block; }
+.dim b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.issues li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 14px; align-items: baseline; }
+.sev { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; text-align: center; }
+.sev-critical { background: var(--bad-soft); color: var(--bad); }
+.sev-major { background: var(--warn-soft); color: var(--warn); }
+.sev-minor { background: var(--canvas); color: var(--ink-2); border: 1px solid var(--line); }
+.sev-keep { background: var(--ok-soft); color: var(--ok); }
+.fixlinks { font-size: 13px; color: var(--ink-3); }
+.fixlinks a { color: var(--brand); font-family: var(--mono); text-decoration: none; margin-right: 6px; }
+
+/* decisions */
+.decisions { display: grid; gap: 10px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; }
+.decision .q { font-weight: 600; }
+.decision .rec { font-size: 14px; color: var(--ink-2); grid-column: 1; }
+.decision .rec b { color: var(--ink); }
+.choice { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.choice button { border: 0; background: var(--surface); color: var(--ink-2); padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.choice button[aria-pressed="true"].yes { background: var(--brand); color: #fff; }
+.choice button[aria-pressed="true"].no { background: var(--bad); color: #fff; }
+
+/* phases */
+.phase-map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.phase-pill { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; text-align: left; color: inherit; }
+.phase-pill b { font-size: 13px; }
+.phase-pill span { font-size: 12px; color: var(--ink-3); }
+.phase-pill .prog { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.phase-pill .prog i { display: block; height: 100%; background: var(--brand); }
+.phase { display: grid; gap: 12px; scroll-margin-top: 16px; }
+.phase-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.phase-head .meta { font-size: 13px; color: var(--ink-3); }
+.linkbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+.order-note { font-size: 14px; background: var(--gold-soft); color: var(--ink); border-radius: 8px; padding: 10px 14px; }
+.fixes { display: grid; gap: 8px; }
+.fix { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 16px; scroll-margin-top: 16px; transition: border-color .15s; }
+.fix.on { border-color: var(--brand); background: linear-gradient(var(--brand-soft), var(--brand-soft)) padding-box; }
+.fix input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); cursor: pointer; }
+.fix .t { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.fix .t label { font-weight: 600; cursor: pointer; }
+.fix .id { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.fix .size { font-size: 11px; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+.fix .why { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.fix .what { font-size: 14px; margin-top: 4px; }
+.fix .what b { font-weight: 600; }
+.fix .where { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* sticky bar */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 20; }
+.dock-in { max-width: 920px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.dock .count { font-size: 14px; }
+.dock .count b { font-variant-numeric: tabular-nums; }
+.dock .btns { display: flex; gap: 8px; }
+.primary { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 14px; }
+.secondary { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.copied { font-size: 13px; color: var(--ok); }
+#copyBox { width: 100%; min-height: 90px; font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--canvas); color: var(--ink); }
+
+footer { margin-top: 56px; font-size: 13px; color: var(--ink-3); display: grid; gap: 6px; }
+footer a { color: var(--brand); }
+
+@media (max-width: 720px) {
+  h1 { font-size: 24px; }
+  .howto, .slop { grid-template-columns: 1fr; }
+  .phase-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .screen-head { grid-template-columns: 48px minmax(0, 1fr) 16px; }
+  .screen-head .scorebar { display: none; }
+  .screen-body { padding-left: 16px; }
+  .dims { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .meter { grid-template-columns: 1fr; gap: 4px; }
+  .decision { grid-template-columns: 1fr; }
+  .choice { grid-row: auto; grid-column: 1; justify-self: start; }
+  .verdict { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="muted small">P-ARCHIVE (PANELCO III SmartDocs) · audited 2 Dec 2026 · 24 screens, desktop and phone, light and dark</p>
+      <h1 style="margin-top:6px">Design audit and fix plan</h1>
+    </div>
+    <div class="verdict">
+      <div class="big-grade"><b>D+</b><span>54 / 100</span></div>
+      <p>The app does a lot and most of it works. The screens don't match that. They look like several different apps sharing one shade of green, they mix "made by AI" habits with "so plain it says nothing" habits, and some pages break outright. Every problem below has a fix you can approve or reject.</p>
+    </div>
+    <div class="howto">
+      <div><b>1. Read the problems</b><span class="muted small">Start with the three root causes, then open any screen to see what's wrong with it.</span></div>
+      <div><b>2. Tick the fixes you want</b><span class="muted small">Each fix says why it matters and what will change. Your ticks are saved in this browser.</span></div>
+      <div><b>3. Send me the list</b><span class="muted small">Press <em>Copy for Claude</em> at the bottom and paste it into the chat. I'll apply only those, in order.</span></div>
+    </div>
+  </header>
+
+  <section id="why">
+    <h2>Why it looks this way: three root causes</h2>
+    <p class="lead">Almost every issue on every screen traces back to one of these. Fixing a screen without fixing these just moves the problem.</p>
+    <div class="problems">
+      <div class="problem">
+        <h3>1. There's no design system, just piled-up styles</h3>
+        <p class="muted">Each page sets its own colours, sizes and corners inline. Nothing is shared, so nothing matches. The colour variables even have wrong names: the one called "navy" is green and the one called "yellow" is white.</p>
+        <div class="meters" id="meters"></div>
+      </div>
+      <div class="problem">
+        <h3>2. The product doesn't know its name or shape</h3>
+        <p class="muted">Four names appear across the screens. Pages use four different layouts, and a few have no menu at all. Admin tools sit under Settings and Help instead of the main menu. Five working pages have no menu link anywhere.</p>
+        <div class="names">
+          <span class="name-chip"><b>28×</b> SmartDocs</span>
+          <span class="name-chip"><b>23×</b> P-ARCHIVE</span>
+          <span class="name-chip"><b>22×</b> PANELCO III</span>
+          <span class="name-chip"><b>15×</b> Lightning AI</span>
+        </div>
+      </div>
+      <div class="problem">
+        <h3>3. It's stuck between "AI-made" and "too plain"</h3>
+        <p class="muted">Some parts use the stock habits AI tools produce. Other parts overcorrect into bland sameness. Neither says anything about a power cooperative's records office. The comparison below shows both.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="slop">
+    <h2>AI slop vs too clean: where this app sits</h2>
+    <p class="lead">Based on 2026 design writing about AI-generated interfaces. The middle column is the newer problem: designs that avoid the obvious AI look and end up just as generic.</p>
+    <div class="slop">
+      <div>
+        <span class="tag t-bad">Looks AI-made</span>
+        <p class="small muted">Stock defaults a model reaches for first. Found here:</p>
+        <ul>
+          <li>Icon in a tinted rounded square on every card</li>
+          <li>Green gradient hero banner on Help</li>
+          <li>Rows of pill chips in the AI chat</li>
+          <li>"Welcome back, Admin! Glad to have you back!"</li>
+          <li>"Where should we begin?" chatbot opener</li>
+          <li>Lightning-bolt icon standing in for "AI"</li>
+          <li>Arrows glued to buttons ("Sign in →")</li>
+        </ul>
+      </div>
+      <div>
+        <span class="tag t-warn">Too clean, says nothing</span>
+        <p class="small muted">Overcorrected "tasteful" defaults. Found here:</p>
+        <ul>
+          <li>One shade of green on off-white, everywhere</li>
+          <li>The same bordered, shadowed card around every block</li>
+          <li>All-caps tiny labels: "GOOD TO KNOW", "RECENTS"</li>
+          <li>01 / 02 step numbers on a two-step form</li>
+          <li>Slogan titles: "Your documents, connected."</li>
+          <li>Lots of space, little information per screen</li>
+        </ul>
+      </div>
+      <div>
+        <span class="tag t-ok">What it should be</span>
+        <p class="small muted">A records tool people use all day:</p>
+        <ul>
+          <li>Tables first; more rows, fewer decorative cards</li>
+          <li>Green for brand and main actions; the seal's gold only for "needs your action"</li>
+          <li>Status colours mean status, nothing else</li>
+          <li>One working typeface with steady number columns</li>
+          <li>Words that name real things: memorandum, office order, DTR</li>
+          <li>Every screen answers "what do I do next?"</li>
+          <li>Dense, not crowded: limits on lines, actions and words per row and block</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2>Screen report card</h2>
+    <p class="lead">Each screen scored 1–10 on eight things: layout, components, elements, spacing, type, wording, colour and whether it works. Open a row to see what's wrong and which fixes solve it.</p>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Sort screens">
+        <button id="sortWorst" aria-pressed="true">Worst first</button>
+        <button id="sortApp" aria-pressed="false">App order</button>
+      </div>
+      <div class="seg" role="group" aria-label="Filter screens">
+        <button data-f="all" aria-pressed="true">All 26</button>
+        <button data-f="fail" aria-pressed="false">D and F only</button>
+      </div>
+    </div>
+    <div class="screens" id="screenList"></div>
+  </section>
+
+  <section id="decisions">
+    <h2>Five decisions to make first</h2>
+    <p class="lead">These shape everything after Phase 0. Each has my recommendation. Agree, or disagree and tell me what you'd prefer when you send the list.</p>
+    <div class="decisions" id="decisionList"></div>
+  </section>
+
+  <section id="plan">
+    <h2>The fix plan</h2>
+    <p class="lead">Six phases. Phase 0 is safe to approve on its own. Phases 1, 2 and 3 must go in that order, or screens get restyled twice. Phases 4 and 5 run alongside.</p>
+    <div class="phase-map" id="phaseMap"></div>
+    <div id="phases" style="display:grid;gap:40px;margin-top:8px"></div>
+  </section>
+
+  <footer>
+    <p>Full written version: <span class="mono">docs/design-audit-2026-12.md</span> in the project.</p>
+    <p>Not covered: the ONLYOFFICE editor (it wasn't running), emails, the 2FA screen, and the manager and employee views.</p>
+    <p>Research: <a href="https://superdesign.dev/blog/why-ai-design-looks-generic">superdesign.dev</a> · <a href="https://github.com/funboy322/avoid-ai-design">avoid-ai-design</a> · <a href="https://www.925studios.co/blog/ai-slop-design-tells">925studios</a> · <a href="https://vibecodekit.dev/ai-slop-design">vibecodekit</a> · <a href="https://www.sailop.com/blog/ai-slop-2026-state-of-the-ai-generated-web">Sailop</a> · <a href="https://onei.ai/blog/frontend-design-skills-for-coding-agents">onei.ai</a> · <a href="https://uxdesign.cc/designing-for-information-density-69775165a18e">UX Collective</a> · <a href="https://www.toptal.com/designers/ui/dashboard-design-best-practices">Toptal</a></p>
+  </footer>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <span class="count"><b id="nSel">0</b> of <b id="nAll">0</b> fixes approved · <b id="nDec">0</b> of 5 decisions answered</span>
+    <span class="btns">
+      <button class="secondary" id="clearBtn">Clear</button>
+      <button class="primary" id="copyBtn">Copy for Claude</button>
+    </span>
+    <span class="copied" id="copied" hidden></span>
+    <textarea id="copyBox" hidden readonly aria-label="Approved list to paste into the chat"></textarea>
+  </div>
+</div>
+
+<script>
+const METERS = [
+  ["Colours", 257, 30], ["Font sizes", 95, 6], ["Corner styles", 66, 3], ["Shadows", 59, 2]
+];
+
+const DIMS = ["Layout","Parts","Elements","Spacing","Type","Words","Colour","Works"];
+
+// [id, name, path, score, [8 dims], issues[[sev,text]], fixes[]]
+const SCREENS = [
+ ["login","Login","/login",72,[8,7,7,8,7,6,8,6],[
+  ["critical","Shows the default password (P@55w0rd) to anyone who opens the page."],
+  ["minor","Two tiny all-caps labels on one screen: \"YOUR COOPERATIVE, CONNECTED\" and \"WELCOME BACK\"."],
+  ["minor","\"Employee login\" and the line under it say the same thing twice."],
+  ["minor","The Employee ID hint \"00000\" looks like a value, not a hint."],
+  ["keep","Best screen in the app. \"Find the right record. Get a clear answer.\" is a great headline."]],["P0-1","P1-4","P4-1"]],
+ ["dash","Dashboard","/dashboard",52,[5,5,4,6,5,3,5,6],[
+  ["major","Opens with 13 words of filler: \"Welcome back, Admin! Glad to have you back! Let's get started.\""],
+  ["major","Doesn't show what needs attention: 8 failed files, 6+ reviews waiting, unread alerts."],
+  ["major","The logo text wraps to \"P- / ARCHIVE\", and the menu jumps a few pixels depending on the page."],
+  ["major","On a phone, table headings overlap each other and icons sit on top of text."],
+  ["minor","Folder carousel hides most folders and promotes ones with 0 documents."],
+  ["minor","Recent, Shared and All files are three lists of the same files, each designed differently."],
+  ["minor","Upload button is black, a colour used nowhere else, and turns green in dark mode."]],["P0-4","P0-5","P0-9","P3-1","P3-2","P3-3","P3-4"]],
+ ["upload","Upload documents","/upload",64,[6,6,5,7,7,6,7,7],[
+  ["major","The Upload button sits at the top right, faded, far from the form you just filled in."],
+  ["minor","Narrow centred column while other pages are full width."],
+  ["minor","\"01 / 02\" step numbers and a \"GOOD TO KNOW\" tile block add nothing."],
+  ["minor","\"Up to 1 GB\" needs checking against the server's real upload limit."],
+  ["keep","\"All optional, all editable\" is honest and clear."]],["P3-10","P3-11","P2-6"]],
+ ["library","Document Library","/library",61,[6,5,5,6,6,4,6,7],[
+  ["major","The table scrolls inside a box inside a scrolling page: two scrollbars."],
+  ["major","Access says \"Only you\" on files shared with departments."],
+  ["major","Clicking a file has no detail view for versions, approvals, comments or sharing, all of which exist in the backend."],
+  ["minor","Slogan title \"Your documents, connected.\" instead of \"Library\"."],
+  ["minor","Stat strip is decoration and overflows on phones."],
+  ["minor","\"Last modified\" cell holds a date, an avatar and a version chip."],
+  ["keep","Tabs, search, department and category filters are complete and useful."]],["P3-5","P3-6","P3-7","P3-8","P3-9","P1-8"]],
+ ["preview","Document preview","/library/{id}/preview",22,[2,2,2,3,3,2,3,1],[
+  ["critical","When the editor server is off, users get a blank page with a Docker command they can't run."],
+  ["critical","No menu, no back button, no title. The only button leads to the same broken editor."],
+  ["major","The app already has its own read-only preview it could fall back to."]],["P0-2","P0-3","P3-12"]],
+ ["edit","Edit document","/library/{id}/edit",50,[3,6,6,6,6,7,6,5],[
+  ["critical","The page loses the menu and top bar, and its heading is cut off at the top."],
+  ["major","Department list has duplicates: FSD twice, OGM twice, ISD and IT Services."],
+  ["minor","Says \"SmartDocs\" while the rest of the app says P-ARCHIVE."],
+  ["minor","Filled dropdowns are tinted green and look like success messages."],
+  ["minor","\"Save changes\" looks weaker than it should for the main action."],
+  ["minor","Every field has helper text, including obvious ones like Sender and Recipient."],
+  ["keep","The helper text on Expiration date and Replace file is clear and useful."]],["P0-3","P0-10","P3-13","P2-4","P4-7"]],
+ ["chat","AI chat, start","/chat",60,[6,5,4,6,6,5,6,7],[
+  ["major","\"Where should we begin?\" is copied straight from consumer chatbots."],
+  ["major","11 buttons, chips and dropdowns before you've typed anything."],
+  ["minor","\"Lightning AI\" with a bolt icon is odd for a power co-op, where lightning means outages."],
+  ["minor","Chat has its own layout, so it feels like leaving the app."],
+  ["minor","History is full of test messages, with no rename or delete."],
+  ["keep","\"Find transformer maintenance docs\" and \"Translate report to Filipino\" are great, specific suggestions."]],["P3-14","P3-16","P2-1","P2-4"]],
+ ["thread","AI chat, answer","/chat/{id}",70,[7,7,7,7,7,7,7,7],[
+  ["minor","Five sources show as five big identical boxes; a short numbered list would do."],
+  ["minor","Answer headings are bold text with colons instead of real headings."],
+  ["major","Answers are padded: the same fixed sections every time, even empty ones (\"Corrective Actions: Not identified\")."],
+  ["minor","Timestamp has no date."],
+  ["keep","Every answer cites its source passages. This is the product's best feature."]],["P3-15","P3-32"]],
+ ["notif","Notifications","/notifications",55,[6,5,4,5,6,5,5,6],[
+  ["major","Four signals for two facts: READ/UNREAD badge, ACTION REQUIRED badge, coloured edge and a dot."],
+  ["major","\"Action required\" with no button to take the action."],
+  ["minor","Every alert is its own card, making a wall of boxes."],
+  ["minor","Only one group, \"EARLIER\", so the grouping does nothing."],
+  ["minor","Test data like \"ddddddd\" and \"hahahah\" makes it look broken."]],["P3-17","P3-18","P4-5"]],
+ ["queue","Processing queue","/queue",65,[7,6,6,7,6,8,6,6],[
+  ["major","No menu link. You can only reach it from System Health."],
+  ["minor","\"Retry\" offered on unsupported file types, where retrying can't work."],
+  ["minor","The status counts look like a filter but don't filter."],
+  ["keep","Best error messages in the app: specific and human."]],["P0-11","P2-2","P3-19"]],
+ ["trash","Recycle bin","/trash",66,[7,6,6,7,6,7,6,7],[
+  ["minor","Table styling doesn't match the Library."],
+  ["minor","Long titles wrap to three lines."],
+  ["minor","No bulk restore, no permanent delete, no note on how long items are kept."]],["P3-21","P3-17"]],
+ ["reviews","Classification reviews","/classification-reviews",60,[6,5,5,6,6,6,5,6],[
+  ["major","The suggested category and department, the thing being reviewed, is small grey text."],
+  ["minor","Every row has the same yellow badge, so it tells you nothing."],
+  ["minor","Approve and reject are hidden behind another click."]],["P3-20","P1-7"]],
+ ["storage","Storage usage","/storage-usage",56,[5,5,6,6,5,6,5,6],[
+  ["minor","A small card floating in the middle of a wide page."],
+  ["minor","Duplicate departments again."],
+  ["minor","Numbers with no bars or proportions; no menu link."]],["P3-29","P0-10"]],
+ ["account","Settings: account","/settings",57,[5,6,5,6,5,5,6,6],[
+  ["major","Admin tools live here, under Settings, where nobody looks for them."],
+  ["minor","\"My Account\" title appears twice, stacked."],
+  ["minor","Top bar says \"Admin\" but the form says \"System Administrator\"."],
+  ["minor","Mentions email verification but there's no email field."],
+  ["minor","The save button sits in one box and saves another."]],["P2-2","P3-22","P3-23","P4-7"]],
+ ["security","Settings: security","/settings/security",50,[3,6,5,5,5,6,6,5],[
+  ["critical","A card renders above the page title, so the page loads in the wrong order."],
+  ["major","Admin has 2FA off, shown only as a tiny pill."],
+  ["minor","System-wide settings mixed into a personal page; password rules stated twice."]],["P0-7","P3-22","P3-24"]],
+ ["appear","Settings: appearance","/settings/preferences",60,[6,6,5,6,6,6,6,6],[
+  ["minor","\"Appearance\" also holds language, email alerts and AI model settings."],
+  ["minor","Four separate Save buttons; unclear what each saves."],
+  ["minor","Theme switch duplicates the one in the top bar."]],["P3-22","P2-5"]],
+ ["users","Admin: users","/admin/users",66,[7,6,6,7,6,6,6,7],[
+  ["major","No user has 2FA, including the only admin. Shown as a cosmetic yellow badge."],
+  ["minor","Admin and Employee roles look identical."],
+  ["minor","Edit buttons are tiny."]],["P3-25","P3-24"]],
+ ["cats","Admin: categories","/admin/categories",65,[6,6,5,7,7,7,6,6],[
+  ["minor","Sub-categories show no document count."],
+  ["minor","Keywords are a cut-off comma list you can't read."]],["P3-26"]],
+ ["depts","Admin: departments","/admin/departments",65,[7,6,6,7,6,6,6,6],[
+  ["major","Shows the duplicate departments directly. Needs a data fix, not a style fix."],
+  ["minor","\"Not configured\" repeated down a whole column."]],["P0-10"]],
+ ["health","Admin: system health","/admin/system-health",70,[7,6,7,7,7,7,7,7],[
+  ["minor","Two yellow banners saying almost the same thing."],
+  ["minor","Teal vs green badges with no defined difference."],
+  ["keep","Honest, useful overview. Best admin screen."]],["P3-28"]],
+ ["audit","Admin: audit logs","/admin/audit-logs",58,[4,6,6,6,6,6,6,7],[
+  ["major","Filters float above the title, so the page header is out of place."],
+  ["minor","Raw browser strings make rows two lines tall."],
+  ["minor","\"Deleted\" shows in the same green as \"Viewed\"."]],["P0-8","P3-27"]],
+ ["retention","Admin: retention","/admin/documents/retention-review",64,[7,6,6,7,7,7,6,6],[
+  ["minor","Clean, but not in any menu. Only reachable from Help."]],["P2-2"]],
+ ["help","Help","/help",50,[6,4,3,6,6,4,4,6],[
+  ["major","It's a list of links, not help. No answers to common questions."],
+  ["major","The most AI-looking block in the app: gradient banner, big icon tile, pill chips."],
+  ["minor","Pastel icon tiles in five colours that appear nowhere else."]],["P3-30"]],
+ ["404","Error pages","/(missing page)",50,[6,5,3,6,6,6,5,6],[
+  ["major","The cooperative seal is squashed flat."],
+  ["minor","Only one way out; no \"Go back\"."]],["P0-6","P3-31"]],
+ ["dark","Dark mode","(all pages)",65,[7,6,6,7,6,6,6,7],[
+  ["minor","Table headings turn blue, a colour used nowhere else."],
+  ["minor","The main button changes colour between themes."],
+  ["keep","Mostly consistent and readable."]],["P1-2","P1-6"]],
+ ["mobile","Phone layout","(all pages, 375px)",40,[3,4,5,4,5,6,5,3],[
+  ["critical","Dashboard table headings overlap; icons sit on text."],
+  ["major","Library stat strip and carousels overflow or cut cards in half."],
+  ["minor","Four big buttons crowd the top bar."]],["P0-9","P2-5"]]
+];
+
+const DECISIONS = [
+ ["D-1","What is the product called?","Use <b>P-ARCHIVE</b>, with \"by PANELCO III\" as the owner. Keep \"SmartDocs\" only as the code project name."],
+ ["D-2","What is the AI feature called?","Rename \"Lightning AI\" to <b>Ask P-ARCHIVE</b> with a search or speech-bubble icon. Lightning suggests outages at a power co-op."],
+ ["D-3","Which typeface?","<b>IBM Plex Sans</b> for text and <b>IBM Plex Mono</b> for IDs and file sizes. Plain, sturdy, good with numbers, and not the usual AI pick."],
+ ["D-4","Add a second colour?","Keep the cooperative green. Add the seal's <b>gold</b> only for \"needs your action\". Two colours with clear jobs instead of one green for everything."],
+ ["D-5","How to organise the styles?","Keep <b>Bootstrap</b>, which already runs the pages. Move every custom style into one shared file and delete the unused Tailwind setup."]
+];
+
+// [id, title, why, what, where, size]
+const PHASES = [
+ {n:0, name:"Fix what's broken", short:"Bugs & security", days:"about 1 day", note:"Safe on its own. Doesn't depend on any decision.", fixes:[
+  ["P0-1","Hide the default password on the login page","Anyone can read it today, so every untouched account is open.","Remove the line. Point people to IT or \"Forgot your password?\". Make new accounts change the password on first login.","auth/login.blade.php","S"],
+  ["P0-2","Fall back to the built-in preview when the editor is off","Today users hit a blank page with a Docker command.","Show the app's own read-only preview with a short note: \"Live editing is unavailable right now.\" Admins see the technical detail on System Health.","documents/preview, OnlyOfficeController","M"],
+  ["P0-3","Put the menu back on Edit and Preview pages","These pages lose the sidebar and the heading is cut off.","Both pages use the main layout like every other page.","documents/edit, documents/preview","S"],
+  ["P0-4","Stop the menu jumping between pages","The active item adds extra top space, so the menu shifts.","Remove that one spacing rule.","layouts/app.blade.php line 44","S"],
+  ["P0-5","Stop \"P-ARCHIVE\" wrapping onto two lines","The logo text breaks as \"P- / ARCHIVE\".","Keep it on one line and size it to fit.","layouts/app.blade.php","S"],
+  ["P0-6","Un-squash the logo on error pages","The seal is stretched flat on 404.","Keep its real proportions.","errors/layout.blade.php","S"],
+  ["P0-7","Fix the order of the Security settings page","A card shows above the page title.","Title first, then personal security, then admin-only settings.","settings/security.blade.php","S"],
+  ["P0-8","Fix the Audit logs header","Filters float above the title.","Title in the normal place, filters in one row below it.","admin/audit-logs/index.blade.php","S"],
+  ["P0-9","Fix tables on phones","Headings overlap and icons sit on text.","On small screens, each row stacks as name plus one line of details.","home, documents/index","M"],
+  ["P0-10","Merge duplicate departments","FSD, OGM and ISD each exist twice under different names.","A one-time script moves users and files to the kept record and removes the duplicate.","database, Department model","M"],
+  ["P0-11","Don't offer Retry when it can't work","Retrying an unsupported file type always fails.","Show \"Replace file\" instead for those errors.","queue/index.blade.php","S"]]},
+ {n:1, name:"Build the foundations", short:"Design system", days:"2–3 days", note:"Needs decisions D-3, D-4 and D-5. Must come before Phases 2 and 3.", fixes:[
+  ["P1-1","One shared stylesheet","Styles are scattered across every page, so nothing matches.","Move all custom styles into one file loaded by every layout. Delete the unused Tailwind setup.","resources/css, all layouts","L"],
+  ["P1-2","Honest colour names and a small palette","257 colours today; the variable called \"navy\" is green.","Named colours for brand, gold, text, lines, backgrounds and status, for light and dark. Target 30 colours or fewer, 3 corner sizes, 2 shadows.","p3.css","M"],
+  ["P1-3","One typeface and six text sizes","95 font sizes today, and the configured font never loads.","Load the chosen font. Six sizes only. Steady-width numbers in tables; mono for IDs and sizes.","p3.css, layouts","M"],
+  ["P1-4","Remove tiny all-caps labels","\"GOOD TO KNOW\", \"RECENTS\" and similar labels are template decoration.","Normal sentence-case labels where a label is needed; drop the rest. Table headings in sentence case too.","many views","S"],
+  ["P1-5","Use icons only where they help","Icon-in-a-coloured-square on every card is the most common AI tell.","Keep icons for file types, menu items and status. One size, one colour. Remove the tiles.","many views","M"],
+  ["P1-6","Three button styles, used the same everywhere","Black, outlined-green and solid-green buttons compete today.","Main (solid green), secondary (outline), danger (red). Same height and shape. No arrows in labels.","p3.css, all views","M"],
+  ["P1-7","One badge style with clear meanings","Badges mean different things on different pages.","OK, warning, danger, info, neutral, plus gold \"Needs action\". Never a badge every row has.","p3.css, all views","S"],
+  ["P1-8","Set a crowding limit for every list and block","\"More rows, fewer cards\" can tip into clutter without limits.","Rows 40px (32px compact), at most 2 lines. 1 visible action per row, the rest in a ⋯ menu. At most 3 facts per detail line, 1 badge per row, 2 filters plus search above a table, 5 items per summary block, 6 fields in the detail panel before \"More details\".","p3.css, all list views","M"],
+  ["P1-9","One rule for long text","Long titles and browser strings wrap to 2–3 lines and push rows apart.","Cut to one line with \"…\", full text on hover and in the detail view. No title ever wraps to a third line.","p3.css, all list views","S"]]},
+ {n:2, name:"One layout, one name", short:"Shell & naming", days:"1–2 days", note:"Needs decisions D-1 and D-2, and Phase 1.", fixes:[
+  ["P2-1","Every page uses the main layout","Chat and Settings each have their own, so they feel like other apps.","Same sidebar everywhere. Chat history and settings sections become a second column inside the page.","layouts/chat, layouts/settings","L"],
+  ["P2-2","Reorganise the menu","Admin tools are hidden; five pages have no link.","Dashboard, Library, Upload, Ask. Then Work: Review queue, Processing, Recycle bin. Then Admin (admins only). Help and Settings at the bottom.","layouts/app.blade.php","M"],
+  ["P2-3","One page-header style","Page titles come in four styles today: green, black, with icon, different sizes.","Same title size and colour, optional one-line description, buttons on the right, on every page.","new component, all views","M"],
+  ["P2-4","Use one name everywhere","SmartDocs, P-ARCHIVE, PANELCO III and Lightning AI are mixed.","Apply decisions D-1 and D-2 to every on-screen word, stored in the language files so it can't drift.","views, lang/","M"],
+  ["P2-5","Tidy the top bar","Two theme buttons, wrong display name, crowded on phones.","One theme toggle, the real name, the date only where useful.","layouts/app.blade.php","S"],
+  ["P2-6","Consistent page widths","Upload is a narrow centred column; Library is full width.","Lists and tables full width. Forms up to 880px, aligned left with the title.","all views","S"]]},
+ {n:3, name:"Fix each screen", short:"Screens", days:"4–6 days", note:"Uses only the parts built in Phases 1 and 2.", fixes:[
+  ["P3-1","Dashboard: replace the greeting","13 words of filler at the top of the most-used page.","Title \"Dashboard\" with one line saying what's waiting, e.g. \"3 documents need your review · 8 failed\".","home.blade.php","S"],
+  ["P3-2","Dashboard: \"Needs your attention\" block","Nothing on the dashboard tells you what to do.","Reviews assigned to you, failed files, documents expiring soon, reset requests. Hidden when empty.","home, HomeController","M"],
+  ["P3-3","Dashboard: replace the folder carousel","It hides folders and shows empty ones.","A short list of the six busiest folders, plus \"All folders\".","home.blade.php","S"],
+  ["P3-4","Dashboard: one recent-files table","Three differently designed lists of the same files.","One \"Recent activity\" table with Mine / Shared with me tabs.","home.blade.php","M"],
+  ["P3-5","Library: plain title, no stat strip","Slogan title and decorative numbers.","\"Library\" with a line like \"56 documents across 3 departments\".","documents/index","S"],
+  ["P3-6","Library: folders as a side filter","Second carousel, designed differently from the Dashboard's.","Folders as a filter list beside the table, same folder style as everywhere.","documents/index","M"],
+  ["P3-7","Library: one fact per column, one scrollbar","Mixed cells and a table scrolling inside the page.","Name · Owner · Modified · Version · Access · menu. The page scrolls, not the table.","documents/index","M"],
+  ["P3-8","Library: show the real access","\"Only you\" shows on shared files.","Only me / Department / Anyone with link / Specific people.","documents/index","S"],
+  ["P3-9","Library: detail panel on row click","Versions, approvals, comments and sharing have no screen.","A side panel with preview, details, versions, approval status, comments and sharing.","documents/index, DocumentController","L"],
+  ["P3-10","Upload: simplify the drop zone","Step numbers and tip tiles add nothing.","One line inside the drop zone: \"PDF, DOCX, TXT, PNG or JPG · up to 1 GB each\", checked against the real server limit.","documents/create","S"],
+  ["P3-11","Upload: button at the bottom","The Upload button is far from the form.","\"Upload 3 files\" at the end of the form, enabled once files are chosen.","documents/create","S"],
+  ["P3-12","Preview: a proper document page","Blank page with no menu or title.","Breadcrumb, title, Download / Edit / Share, the viewer and the detail panel.","documents/preview","M"],
+  ["P3-13","Edit details: clear Save and Cancel","Main action looks weak; filled fields look like success.","Solid Save, plain Cancel, no green tint on fields.","documents/edit","S"],
+  ["P3-14","Chat: calmer start screen","Chatbot opener and 11 controls before typing.","\"Ask about your documents\", one line on what it searches, the input, three specific suggestions. Options go in a menu.","chat/index","M"],
+  ["P3-15","Chat: compact sources","Five big identical boxes.","A short numbered list, collapsed after three, linked from the [1] [2] marks in the answer.","chat/show","S"],
+  ["P3-16","Chat: manage history","Test chats pile up with no way to clean them.","Rename and delete. Group by Today / This week / Older.","chat, ChatController","M"],
+  ["P3-17","One list style for alerts, queue, reviews and bin","Four pages, four list designs.","Title line, detail line, actions on the right, thin dividers, no card per row.","4 views","M"],
+  ["P3-18","Notifications: one clear signal each","Four signals for two facts; no action button.","Unread = bold with a dot. Needs action = gold badge plus the button to do it. Group by date.","notifications/index","S"],
+  ["P3-19","Processing: counts become filters","Status counts look clickable but aren't.","Tabs: All · Failed 8 · Processing · Completed.","queue/index","S"],
+  ["P3-20","Reviews: show the suggestion, act inline","The thing being reviewed is the smallest text.","Suggested category and department as the main text; Accept / Change / Reject on the row.","documents/classification-reviews","M"],
+  ["P3-21","Recycle bin: match the Library, add bulk actions","Different table; no bulk restore or permanent delete.","Library table style, one-line titles, \"Kept for N days\", bulk restore, admin permanent delete with confirmation.","documents/trash","M"],
+  ["P3-22","Settings: separate personal and system","Admin-wide settings mixed into personal pages.","Personal: Profile, Password and 2FA, Appearance, Email alerts. System (admins): General, AI, Sessions, Backups.","settings/*","L"],
+  ["P3-23","Profile: one form, one Save","Save button in the wrong box; missing email field.","Single form, Save at the bottom, email shown, no decorative field icons.","settings/index","S"],
+  ["P3-24","Warn admins without 2FA","Admin has 2FA off and barely notices.","Warning on the Security page and a gold item on the dashboard.","settings/security, home","S"],
+  ["P3-25","Users: tell roles apart","Admin and Employee look the same; tiny Edit buttons.","Distinct role badges, ✓ / — for 2FA, bigger Edit target.","admin/users/index","S"],
+  ["P3-26","Categories: counts and readable keywords","No counts on sub-categories; keywords cut off.","Counts on every row; \"12 keywords\" opens the list.","admin/categories/index","S"],
+  ["P3-27","Audit logs: colour by action type","Deletions look like successes.","Neutral for create/update, red for delete, amber for failed logins. Shorten browser strings.","admin/audit-logs/index","S"],
+  ["P3-28","System health: one banner, clear colours","Two near-identical banners; undefined teal.","One summary banner; only ok / warning / danger / neutral.","admin/system-health/index","S"],
+  ["P3-29","Storage: full-width table with bars","Small floating card, no proportions.","Full-width table with a bar per department; moved under Admin.","documents/storage-usage","S"],
+  ["P3-30","Help: real answers","It's only a link list with an AI-style banner.","Short answers: uploading folders, what statuses mean, who can see a file, why a file failed, password resets. Contact IT line.","help/index","M"],
+  ["P3-31","Error pages: clear and consistent","Squashed logo; one way out.","Fixed logo, one-line explanation, Go back and Dashboard. Same for 403, 419 and 500.","errors/*","S"],
+  ["P3-32","AI answers: short and direct","Every answer uses the same fixed sections, even empty ones like \"Corrective Actions: Not identified in the document.\"","Direct answer in 1–2 sentences, then at most 5 bullets. Skip sections with nothing in them. Cite with [1] [2] instead of \"(passage [1])\" in the text.","app/Services/Ai prompt, chat/show","M"]]},
+ {n:4, name:"Rewrite the words", short:"Copy", days:"about 1 day", note:"Can run alongside Phase 3.", fixes:[
+  ["P4-1","Remove filler phrases","Greetings and slogans take space and say nothing.","Remove \"Welcome back\", \"Glad to have you back\", \"Let's get started\", \"Where should we begin?\", \"…connected.\", \"Everything is up to date\", arrows in buttons and exclamation marks.","all views","S"],
+  ["P4-2","Plain, specific wording rules","Vague labels don't tell people what happens.","Sentence case. Buttons say what they do (\"Upload 3 files\", \"Restore\"). Use real document names: memorandum, office order, DTR, work order.","all views","M"],
+  ["P4-3","One date format","\"26 November 2026\" on one page, \"Nov 26, 2026\" on the next.","\"26 Nov 2026\" in tables; add time where it matters; \"2 hours ago\" only in alerts.","all views","S"],
+  ["P4-4","Useful empty states","Empty pages don't say what to do.","Say what's empty and the one action that fixes it.","all views","S"],
+  ["P4-5","Realistic demo data","Test entries like \"ddddddd\" make screens look broken.","Reseed alerts, chats and requests with believable content before demos.","database/seeders","S"],
+  ["P4-6","Word limits for every kind of text","Nothing stops descriptions and hints from growing.","Page title 1–3 words. Page description 1 line or none. Card title 1–4 words. Field hint 1 sentence, only if needed. Button 1–3 words, starting with a verb. Empty state and error 2 sentences. Toast 1 short sentence. Notification title 6 words or fewer.","all views","S"],
+  ["P4-7","Say each thing once","Titles repeat as card titles, rules appear twice, hints repeat labels.","No description that restates its title. No title repeated in the first card. Password rules only under the field. One heading on login. Drop hints from self-explanatory fields (Reference number, Sender, Recipient). No placeholder that repeats its label.","all views","S"]]},
+ {n:5, name:"Check the work", short:"Verify", days:"ongoing", note:"Runs at the end of every phase.", fixes:[
+  ["P5-1","Automatic guard against old habits","Without a check, inline styles and old names creep back.","A test that fails if a page has inline styles, stray colours, or the words SmartDocs or Lightning.","tests/","S"],
+  ["P5-2","Screenshot every screen","To compare before and after.","All 24 screens, desktop and phone, light and dark.","—","S"],
+  ["P5-3","Contrast check","Light grey text can be hard to read.","All text passes the WCAG AA contrast level in both themes.","—","S"],
+  ["P5-4","Keyboard check","Some controls have no visible focus.","Visible focus ring everywhere; menus and the detail panel work by keyboard.","—","S"],
+  ["P5-5","Run the existing tests","Changes mustn't break features.","php artisan test passes after each phase.","—","S"],
+  ["P5-6","Crowding and wordiness check","Limits only help if someone checks them.","On every screen, count lines and actions per row, badges, items per block and words per hint, button and message against P1-8 and P4-6. Check 5 sample AI answers against P3-32. Fix anything over the limit before closing the phase.","—","S"]]}
+];
+
+const STORE = "p3-audit-v1";
+let state = { fixes: {}, dec: {} };
+try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.fixes) state = s; } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const ALL_FIXES = PHASES.flatMap(p => p.fixes.map(f => f[0]));
+const FIX_TITLE = Object.fromEntries(PHASES.flatMap(p => p.fixes.map(f => [f[0], f[1]])));
+
+function gClass(s) { return s >= 75 ? "g-good" : s >= 65 ? "g-mid" : s >= 50 ? "g-poor" : "g-fail"; }
+function gColor(s) { return s >= 75 ? "var(--ok)" : s >= 65 ? "var(--mid)" : s >= 50 ? "var(--warn)" : "var(--bad)"; }
+function letter(s) {
+  const base = s >= 85 ? "A" : s >= 75 ? "B" : s >= 65 ? "C" : s >= 50 ? "D" : "F";
+  if (base === "F") return "F";
+  const lo = {A:85,B:75,C:65,D:50}[base], hi = {A:101,B:85,C:75,D:65}[base];
+  const pos = (s - lo) / (hi - lo);
+  return base + (pos >= 0.67 ? "+" : pos < 0.34 ? "−" : "");
+}
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+// meters
+document.getElementById("meters").innerHTML = METERS.map(([k, now, goal]) => `
+  <div class="meter"><span><b>${k}</b></span>
+    <div class="bars">
+      <div class="bar now" style="width:100%"></div><span class="bar-label mono">${now} today</span>
+      <div class="bar goal" style="width:${Math.max(goal / now * 100, 2)}%"></div><span class="bar-label mono">${goal} target</span>
+    </div></div>`).join("");
+
+// screens
+let sortWorst = true, filt = "all";
+function renderScreens() {
+  let list = SCREENS.map((s, i) => ({ s, i }));
+  if (filt === "fail") list = list.filter(x => x.s[3] < 65);
+  if (sortWorst) list.sort((a, b) => a.s[3] - b.s[3]);
+  const el = document.getElementById("screenList");
+  el.innerHTML = list.map(({ s }) => {
+    const [id, name, path, score, dims, issues, fixes] = s;
+    return `<div class="screen-row" id="scr-${id}">
+      <button class="screen-head" aria-expanded="false" aria-controls="body-${id}">
+        <span class="grade ${gClass(score)}">${letter(score)}</span>
+        <span class="screen-name"><b>${esc(name)}</b><span class="mono">${esc(path)}</span></span>
+        <span class="scorebar" title="${score} / 100"><i style="width:${score}%;background:${gColor(score)}"></i></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div class="screen-body" id="body-${id}" hidden>
+        <p class="small muted">Score <b class="mono" style="color:var(--ink)">${score}</b> / 100</p>
+        <div class="dims">${dims.map((d, k) => `<div class="dim"><div class="col"><i style="height:${d * 10}%;background:${gColor(d * 10)}"></i></div><b>${d}</b>${DIMS[k]}</div>`).join("")}</div>
+        <ul class="issues">${issues.map(([sev, t]) => `<li><span class="sev sev-${sev}">${sev === "keep" ? "keep" : sev}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+        <p class="fixlinks">Fixed by: ${fixes.map(f => `<a href="#fix-${f}" data-jump="${f}" title="${esc(FIX_TITLE[f] || "")}">${f}</a>`).join("")}</p>
+      </div></div>`;
+  }).join("");
+}
+document.getElementById("screenList").addEventListener("click", e => {
+  const j = e.target.closest("[data-jump]");
+  if (j) { e.preventDefault(); jumpTo(j.dataset.jump); return; }
+  const h = e.target.closest(".screen-head");
+  if (!h) return;
+  const row = h.parentElement, body = row.querySelector(".screen-body");
+  const open = body.hidden;
+  body.hidden = !open; row.classList.toggle("open", open); h.setAttribute("aria-expanded", open);
+});
+document.getElementById("sortWorst").onclick = () => { sortWorst = true; setPressed("sortWorst", "sortApp"); renderScreens(); };
+document.getElementById("sortApp").onclick = () => { sortWorst = false; setPressed("sortApp", "sortWorst"); renderScreens(); };
+function setPressed(on, off) { document.getElementById(on).setAttribute("aria-pressed", "true"); document.getElementById(off).setAttribute("aria-pressed", "false"); }
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
+  filt = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderScreens();
+});
+
+function jumpTo(id) {
+  const el = document.getElementById("fix-" + id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+// decisions
+function renderDecisions() {
+  document.getElementById("decisionList").innerHTML = DECISIONS.map(([id, q, rec]) => {
+    const v = state.dec[id];
+    return `<div class="decision"><p class="q"><span class="mono small muted">${id}</span> ${q}</p>
+      <p class="rec">My recommendation: ${rec}</p>
+      <span class="choice" role="group" aria-label="${id}">
+        <button class="yes" data-d="${id}" data-v="agree" aria-pressed="${v === "agree"}">Agree</button>
+        <button class="no" data-d="${id}" data-v="change" aria-pressed="${v === "change"}">Change it</button>
+      </span></div>`;
+  }).join("");
+}
+document.getElementById("decisionList").addEventListener("click", e => {
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  const id = b.dataset.d;
+  state.dec[id] = state.dec[id] === b.dataset.v ? undefined : b.dataset.v;
+  save(); renderDecisions(); updateCounts();
+});
+
+// phases
+function renderPhases() {
+  document.getElementById("phases").innerHTML = PHASES.map(p => `
+    <div class="phase" id="phase-${p.n}">
+      <div class="phase-head">
+        <div><h3 style="font-size:19px">Phase ${p.n} · ${p.name}</h3><p class="meta">${p.fixes.length} fixes · ${p.days}</p></div>
+        <button class="linkbtn" data-all="${p.n}">Approve all in phase ${p.n}</button>
+      </div>
+      <p class="order-note">${p.note}</p>
+      <div class="fixes">${p.fixes.map(([id, t, why, what, where, size]) => `
+        <div class="fix ${state.fixes[id] ? "on" : ""}" id="fix-${id}">
+          <input type="checkbox" id="cb-${id}" data-fix="${id}" ${state.fixes[id] ? "checked" : ""}>
+          <div>
+            <div class="t"><label for="cb-${id}">${esc(t)}</label><span class="id">${id}</span><span class="size" title="Effort">${{S:"small",M:"medium",L:"large"}[size]}</span></div>
+            <p class="why">${esc(why)}</p>
+            <p class="what"><b>Change:</b> ${esc(what)}</p>
+            <p class="where mono">${esc(where)}</p>
+          </div>
+        </div>`).join("")}</div>
+    </div>`).join("");
+}
+document.getElementById("phases").addEventListener("change", e => {
+  const id = e.target.dataset.fix; if (!id) return;
+  state.fixes[id] = e.target.checked; if (!e.target.checked) delete state.fixes[id];
+  e.target.closest(".fix").classList.toggle("on", e.target.checked);
+  save(); updateCounts();
+});
+document.getElementById("phases").addEventListener("click", e => {
+  const b = e.target.closest("[data-all]"); if (!b) return;
+  const p = PHASES[+b.dataset.all];
+  const allOn = p.fixes.every(f => state.fixes[f[0]]);
+  p.fixes.forEach(f => { if (allOn) delete state.fixes[f[0]]; else state.fixes[f[0]] = true; });
+  save(); renderPhases(); updateCounts();
+});
+
+function renderMap() {
+  document.getElementById("phaseMap").innerHTML = PHASES.map(p => {
+    const on = p.fixes.filter(f => state.fixes[f[0]]).length;
+    return `<button class="phase-pill" data-go="${p.n}"><b>${p.n} · ${p.short}</b><span class="mono">${on}/${p.fixes.length} approved</span><span class="prog"><i style="width:${on / p.fixes.length * 100}%"></i></span></button>`;
+  }).join("");
+}
+document.getElementById("phaseMap").addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  document.getElementById("phase-" + b.dataset.go).scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+function updateCounts() {
+  const sel = ALL_FIXES.filter(id => state.fixes[id]);
+  document.getElementById("nSel").textContent = sel.length;
+  document.getElementById("nAll").textContent = ALL_FIXES.length;
+  document.getElementById("nDec").textContent = Object.values(state.dec).filter(Boolean).length;
+  renderMap();
+}
+
+function buildMessage() {
+  const sel = ALL_FIXES.filter(id => state.fixes[id]);
+  const lines = ["Apply these fixes from docs/design-audit-2026-12.md, in phase order:"];
+  PHASES.forEach(p => {
+    const ids = p.fixes.map(f => f[0]).filter(id => state.fixes[id]);
+    if (ids.length) lines.push(`Phase ${p.n}: ${ids.join(", ")}`);
+  });
+  if (!sel.length) lines.push("(no fixes selected)");
+  const dec = DECISIONS.map(([id]) => `${id}: ${state.dec[id] === "agree" ? "agree" : state.dec[id] === "change" ? "change (I'll explain)" : "not decided"}`);
+  lines.push("Decisions: " + dec.join("; "));
+  return lines.join("\n");
+}
+document.getElementById("copyBtn").onclick = () => {
+  const msg = buildMessage(), box = document.getElementById("copyBox"), note = document.getElementById("copied");
+  const fallback = () => { box.hidden = false; box.value = msg; box.focus(); box.select(); note.hidden = false; note.textContent = "Copy the text below and paste it into the chat."; };
+  try {
+    navigator.clipboard.writeText(msg).then(() => { box.hidden = true; note.hidden = false; note.textContent = "Copied. Paste it into the chat."; setTimeout(() => note.hidden = true, 3000); }, fallback);
+  } catch (e) { fallback(); }
+};
+document.getElementById("clearBtn").onclick = () => {
+  state = { fixes: {}, dec: {} }; save(); renderPhases(); renderDecisions(); updateCounts();
+  document.getElementById("copyBox").hidden = true;
+};
+
+renderScreens(); renderDecisions(); renderPhases(); updateCounts();
+</script>
