@@ -1,205 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    .reset-request-page {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        padding: clamp(1rem, 4vw, 3rem);
-        background:
-            radial-gradient(ellipse at 14% 12%, rgba(12, 150, 91, .13), transparent 32rem),
-            radial-gradient(ellipse at 88% 86%, rgba(93, 164, 119, .13), transparent 34rem),
-            #f5f8f5;
-    }
-    .reset-request-frame {
-        width: min(100%, 480px);
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid rgba(9, 69, 46, .08);
-        border-radius: 1.5rem;
-        box-shadow: 0 28px 80px rgba(19, 58, 39, .13);
-    }
-    .reset-request-header {
-        position: relative;
-        padding: clamp(2rem, 5vw, 3rem) clamp(2rem, 5vw, 3rem) 1.5rem;
-        text-align: center;
-    }
-    .reset-request-back {
-        position: absolute;
-        top: 1.25rem;
-        left: 1.25rem;
-        margin-top: 0;
-    }
-    .reset-request-bell {
-        position: absolute;
-        top: 1.25rem;
-        right: 1.25rem;
-        color: var(--brand-ink);
-        font-size: 1.1rem;
-        opacity: .85;
-    }
-    .reset-request-bell:hover { color: var(--brand-ink); }
-    .reset-request-brand {
-        display: flex;
-        align-items: center;
-        gap: .8rem;
-        justify-content: center;
-        margin-bottom: 1rem;
-    }
-    .reset-request-brand img {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-        padding: 5px;
-        background: #fff;
-        border-radius: 13px;
-    }
-    .reset-request-brand span {
-        font-weight: 700;
-        color: #163a2b;
-        font-size: 1.25rem;
-    }
-    .reset-request-brand small {
-        display: block;
-        margin-top: .05rem;
-        color: #718078;
-        font-size: .7rem;
-        letter-spacing: .06em;
-    }
-    .reset-request-title {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: #163a2b;
-        margin: .25rem 0 .5rem;
-        letter-spacing: -.02em;
-    }
-    .reset-request-subtitle {
-        color: #718078;
-        font-size: .9rem;
-        margin-bottom: 1.5rem;
-        line-height: 1.5;
-    }
-    .reset-request-form {
-        padding: 0 clamp(2rem, 5vw, 3rem) clamp(2rem, 5vw, 3rem);
-    }
-    .reset-request-form .form-label {
-        margin-bottom: .5rem;
-        color: #294438;
-        font-size: .84rem;
-        font-weight: 600;
-    }
-    .reset-request-form .form-control {
-        min-height: 48px;
-        border-color: #dce6df;
-        border-radius: .7rem;
-        font-size: .92rem;
-    }
-    .reset-request-form .form-control:focus {
-        border-color: #159461;
-        box-shadow: 0 0 0 .22rem rgba(21,148,97,.13);
-    }
-    .reset-request-form .form-control.is-invalid {
-        border-color: var(--danger);
-    }
-    .reset-request-form textarea.form-control {
-        min-height: 100px;
-        resize: vertical;
-    }
-    .reset-request-submit {
-        width: 100%;
-        min-height: 49px;
-        margin-top: 1rem;
-        color: #fff;
-        background: var(--brand-ink);
-        border: 0;
-        border-radius: .7rem;
-        font-weight: 650;
-        font-size: .92rem;
-        transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
-    }
-    .reset-request-submit:hover {
-        background: #06623d;
-        box-shadow: 0 8px 18px rgba(8,122,75,.2);
-        transform: translateY(-1px);
-    }
-    .reset-request-help {
-        margin: 1.5rem 0 0;
-        padding: 1rem 1.25rem;
-        color: #294438;
-        background: var(--brand-soft);
-        border: 1px solid var(--brand-line);
-        border-radius: .85rem;
-        font-size: .8rem;
-        line-height: 1.6;
-        text-align: center;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: .5rem;
-    }
-    .reset-request-help i {
-        color: var(--brand-ink);
-        font-size: 1rem;
-        flex: 0 0 auto;
-    }
-    .reset-request-help a {
-        color: var(--brand-ink);
-        font-weight: 600;
-        text-decoration: none;
-    }
-    .reset-request-help a:hover {
-        color: var(--brand-ink);
-        text-decoration: underline;
-    }
-    .reset-request-back {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        color: var(--brand-ink);
-        text-decoration: none;
-        font-size: .85rem;
-        font-weight: 600;
-        margin-top: 0;
-    }
-    .reset-request-back:hover {
-        color: var(--brand-ink);
-        text-decoration: underline;
-    }
-    .alert-danger {
-        background: #fdecea;
-        border: 1px solid #f5c6c7;
-        color: #842029;
-        border-radius: .7rem;
-        padding: .75rem 1rem;
-        margin-bottom: 1rem;
-        font-size: .88rem;
-    }
-    .alert-danger i {
-        color: var(--danger);
-    }
-    .alert-success {
-        background: var(--ok-soft);
-        border: 1px solid #c3e6cb;
-        color: var(--ok);
-        border-radius: .7rem;
-        padding: .75rem 1rem;
-        margin-bottom: 1rem;
-        font-size: .88rem;
-    }
-    .alert-success i {
-        color: var(--brand);
-    }
-    .invalid-feedback {
-        color: var(--danger);
-        font-size: .8rem;
-        margin-top: .25rem;
-    }
-    .is-invalid {
-        border-color: var(--danger) !important;
-    }
-</style>
+@vite('resources/css/pages/auth-passwords-request-reset.css')
 
 <div class="reset-request-page">
     <div class="reset-request-frame">
@@ -261,27 +63,11 @@
     <div class="rst-body">
         <div class="rst-title" id="resetStatusTitle">Notifications</div>
         <div class="rst-msg" id="resetStatusMsg">Enter your Employee ID, then click the bell to check your request status.</div>
-        <div class="rst-pw" id="resetStatusPw" style="display:none;"><i class="bi bi-key me-1"></i>Default password: P@55w0rd</div>
     </div>
     <button type="button" class="rst-close" id="resetStatusClose" aria-label="Close"><i class="bi bi-x-lg"></i></button>
 </div>
 
-<style>
-    .reset-status-toast {
-        position: fixed; top: 1.25rem; left: 50%; transform: translateX(-50%) translateY(-120%);
-        z-index: 1080; min-width: 300px; max-width: 460px; background: #fff; border: 1px solid var(--line);
-        border-radius: 1rem; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: .9rem 1.1rem;
-        display: flex; align-items: flex-start; gap: .75rem; transition: transform .35s ease, opacity .35s ease; opacity: 0;
-    }
-    .reset-status-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-    .reset-status-toast .rst-ico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: .7rem; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: var(--brand-soft); color: var(--brand); }
-    .reset-status-toast .rst-body { flex: 1 1 auto; min-width: 0; }
-    .reset-status-toast .rst-title { font-weight: 700; font-size: .92rem; color: var(--ink); margin: 0 0 .2rem; }
-    .reset-status-toast .rst-msg { font-size: .82rem; color: #5a5a5a; line-height: 1.45; margin: 0; }
-    .reset-status-toast .rst-close { background: transparent; border: 0; color: var(--ink-3); font-size: 1rem; cursor: pointer; padding: 0; line-height: 1; }
-    .reset-status-toast .rst-close:hover { color: #555; }
-    .reset-status-toast .rst-pw { margin-top: .4rem; padding: .35rem .6rem; background: var(--canvas); border-radius: .5rem; font-size: .78rem; color: var(--ink); font-weight: 600; display: inline-block; }
-</style>
+@vite('resources/css/pages/auth-passwords-request-reset-2.css')
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -290,7 +76,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var title = document.getElementById('resetStatusTitle');
     var msg = document.getElementById('resetStatusMsg');
     var icon = document.getElementById('resetStatusIcon');
-    var pw = document.getElementById('resetStatusPw');
     var closeBtn = document.getElementById('resetStatusClose');
     var empInput = document.getElementById('employee_id');
 
@@ -298,21 +83,17 @@ document.addEventListener('DOMContentLoaded', function () {
         title.textContent = t;
         msg.textContent = m;
         if (type === 'approved') {
-            icon.style.background = '#e6f3ea'; icon.style.color = '#00A868';
+            icon.style.background = 'var(--brand-soft)'; icon.style.color = 'var(--brand)';
             icon.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
-            pw.style.display = 'inline-block';
         } else if (type === 'declined') {
-            icon.style.background = '#f8d7da'; icon.style.color = '#dc3545';
+            icon.style.background = 'var(--danger-soft)'; icon.style.color = 'var(--danger)';
             icon.innerHTML = '<i class="bi bi-x-circle-fill"></i>';
-            pw.style.display = 'none';
         } else if (type === 'pending') {
-            icon.style.background = '#fff3cd'; icon.style.color = '#856404';
+            icon.style.background = 'var(--warn-soft)'; icon.style.color = 'var(--warn)';
             icon.innerHTML = '<i class="bi bi-hourglass-split"></i>';
-            pw.style.display = 'none';
         } else {
-            icon.style.background = '#e7f1fb'; icon.style.color = '#0d6efd';
+            icon.style.background = 'var(--info-soft)'; icon.style.color = 'var(--info)';
             icon.innerHTML = '<i class="bi bi-bell-fill"></i>';
-            pw.style.display = 'none';
         }
         toast.classList.add('show');
         clearTimeout(toast._t);
@@ -333,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 headers: { 'Accept': 'application/json' }
             }).then(function (r) { return r.json(); }).then(function (data) {
                 if (data.status === 'approved') {
-                    showToast('Request Approved', 'Your password has been reset to the default. Sign in with your Employee ID and the default password.', 'approved');
+                    showToast('Request Approved', 'Your password was reset. Get the temporary password from your email or your administrator, then sign in. You will be asked to choose a new one.', 'approved');
                 } else if (data.status === 'declined') {
                     showToast('Request Declined', data.admin_note ? ('Your request was declined: ' + data.admin_note) : 'Your password reset request was declined by the administrator.', 'declined');
                 } else if (data.status === 'pending') {

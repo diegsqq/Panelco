@@ -41,6 +41,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'employee_id',
+        'must_change_password',
         'name',
         'first_name',
         'last_name',
@@ -95,6 +96,7 @@ class User extends Authenticatable
             'notify_login_alert' => 'boolean',
             'two_factor_enabled' => 'boolean',
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 

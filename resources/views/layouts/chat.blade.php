@@ -16,7 +16,7 @@
 </head>
 <body class="p3-chat-layout">
     @if (session('status'))
-    <div style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;background:var(--brand);color:#fff;border-radius:.65rem;padding:.55rem 1.25rem;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.35)">
+    <div style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9999;background:var(--brand);color:#fff;border-radius:var(--radius-lg);padding:.55rem 1.25rem;font-size:var(--fs-body);font-weight:600;box-shadow:var(--shadow-2)">
         {{ session('status') }}
     </div>
     @endif

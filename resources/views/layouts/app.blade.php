@@ -60,7 +60,7 @@
                     <div class="text-center pt-4 px-4">
                         <div class="p3-meow"><img src="{{ asset('images/meow.gif') }}" alt="meow" style="width:110px;height:110px;object-fit:contain"></div>
                         <h5 class="fw-bold mt-3 mb-0">Leaving so soon?</h5>
-                        <p class="text-muted mb-0 mt-2" style="font-size:.85rem">You can always log back in anytime. Your documents will be waiting.</p>
+                        <p class="text-muted mb-0 mt-2" style="font-size:var(--fs-body)">You can always log back in anytime. Your documents will be waiting.</p>
                     </div>
                     <div class="p3-modal-actions">
                         <button type="button" class="btn btn-outline-secondary px-4 flex-fill" data-bs-dismiss="modal">Stay</button>
@@ -107,37 +107,37 @@
                         <button type="button" class="p3-topbar-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
                             <i class="bi bi-bell-fill"></i>
                             @if($unreadCount > 0)
-                                <span class="badge bg-danger position-absolute" style="top:2px;right:2px;font-size:.6rem;width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">{{ $unreadCount }}</span>
+                                <span class="badge bg-danger position-absolute" style="top:2px;right:2px;font-size:var(--fs-meta);width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">{{ $unreadCount }}</span>
                             @endif
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end p-0" style="min-width:340px;max-height:440px;overflow-y:auto;">
                             <li class="px-3 py-2 border-bottom">
-                                <div class="fw-semibold" style="font-size:.88rem;">Notifications</div>
+                                <div class="fw-semibold" style="font-size:var(--fs-body);">Notifications</div>
                                 <div class="text-muted small">{{ $unreadCount }} unread</div>
                             </li>
                             @forelse($notifications as $n)
                             <li>
                                 @if($n->type === 'password_reset_request' && isset($n->metadata['password_reset_request_id']))
                                 <a href="{{ route('admin.password-reset-requests.show', ['passwordResetRequest' => $n->metadata['password_reset_request_id']]) }}" class="dropdown-item py-2 d-flex align-items-start gap-2 notification-item{{ !$n->is_read ? ' fw-bold bg-light' : ' text-muted' }}" data-notification-id="{{ $n->id }}" data-notification-read="{{ $n->is_read ? '1' : '0' }}">
-                                    <div style="flex:0 0 26px;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:<?php echo !$n->is_read ? 'var(--brand)' : '#dce6df'; ?>;color:white;">
-                                        <i class="bi bi-key-fill" style="font-size:.85rem;"></i>
+                                    <div style="flex:0 0 26px;width:26px;height:26px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:<?php echo !$n->is_read ? 'var(--brand)' : 'var(--line)'; ?>;color:white;">
+                                        <i class="bi bi-key-fill" style="font-size:var(--fs-body);"></i>
                                     </div>
                                     <div class="flex-grow-1 min-w-0">
-                                        <div class="fw-semibold" style="font-size:.82rem;">{{ $n->title }}</div>
+                                        <div class="fw-semibold" style="font-size:var(--fs-table);">{{ $n->title }}</div>
                                         <div class="text-muted small" style="white-space:normal;overflow-wrap:anywhere;">{{ $n->message }}</div>
-                                        <div class="text-muted" style="font-size:.68rem;">{{ $n->created_at?->diffForHumans() }}</div>
-                                        <div class="text-primary small mt-1" style="font-size:.7rem;"><i class="bi bi-arrow-right me-1"></i>Click to review</div>
+                                        <div class="text-muted" style="font-size:var(--fs-meta);">{{ $n->created_at?->diffForHumans() }}</div>
+                                        <div class="text-primary small mt-1" style="font-size:var(--fs-meta);"><i class="bi bi-arrow-right me-1"></i>Click to review</div>
                                     </div>
                                 </a>
                                 @else
                                 <a href="#" class="dropdown-item py-2 d-flex align-items-start gap-2 notification-item text-reset" data-notification-id="{{ $n->id }}" data-notification-read="1">
-                                    <div style="flex:0 0 26px;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--ink-3);border:1px solid #dee2e6;">
-                                        <i class="bi bi-bell" style="font-size:.85rem;color:var(--ink-3);"></i>
+                                    <div style="flex:0 0 26px;width:26px;height:26px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line);">
+                                        <i class="bi bi-bell" style="font-size:var(--fs-body);color:var(--ink-3);"></i>
                                     </div>
                                     <div class="flex-grow-1 min-w-0">
-                                        <div class="fw-semibold" style="font-size:.82rem;color:var(--ink-3);">{{ $n->title }}</div>
-                                        <div class="text-muted small" style="white-space:normal;overflow-wrap:anywhere;font-size:.8rem;color:var(--ink-3);">{{ $n->message }}</div>
-                                        <div class="text-muted" style="font-size:.68rem;color:var(--ink-3);">
+                                        <div class="fw-semibold" style="font-size:var(--fs-table);color:var(--ink-3);">{{ $n->title }}</div>
+                                        <div class="text-muted small" style="white-space:normal;overflow-wrap:anywhere;font-size:var(--fs-table);color:var(--ink-3);">{{ $n->message }}</div>
+                                        <div class="text-muted" style="font-size:var(--fs-meta);color:var(--ink-3);">
                                             {{ Str::limit($n->created_at->diffForHumans(), 35) }}
                                         </div>
                                     </div>
@@ -167,15 +167,15 @@
                                 @if(auth()->user()->avatar_path)
                                     <img src="{{ route('profile.avatar') }}?v={{ auth()->user()->updated_at?->timestamp }}" alt="{{ auth()->user()->name }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
                                 @else
-                                    <span class="fw-bold" style="font-size:.7rem;">{{ auth()->user()->initials() }}</span>
+                                    <span class="fw-bold" style="font-size:var(--fs-meta);">{{ auth()->user()->initials() }}</span>
                                 @endif
                             </span>
-                            <i class="bi bi-chevron-down" style="font-size:.65rem;"></i>
+                            <i class="bi bi-chevron-down" style="font-size:var(--fs-meta);"></i>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:200px;border-radius:.85rem;padding:.4rem;">
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width:200px;border-radius:var(--radius-lg);padding:.4rem;">
                             <li class="px-3 py-2">
-                                <div class="fw-semibold" style="font-size:.88rem;">{{ auth()->user()->name }}</div>
-                                <div class="text-muted" style="font-size:.75rem;">{{ auth()->user()->employee_id }}</div>
+                                <div class="fw-semibold" style="font-size:var(--fs-body);">{{ auth()->user()->name }}</div>
+                                <div class="text-muted" style="font-size:var(--fs-meta);">{{ auth()->user()->employee_id }}</div>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li><a class="dropdown-item rounded-2" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2"></i>Settings</a></li>
@@ -190,7 +190,7 @@
                 </div>
             </div>
             <main class="p-3" id="main-content" tabindex="-1">
-                @if (session('status'))<div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 py-3 shadow-sm" role="alert" id="flashOk" style="border:1px solid #c3e6cb;border-radius:.75rem"><span class="stat-icon" style="width:34px;height:34px;background:var(--ok-soft);color:var(--ok)"><i class="bi bi-check-circle-fill"></i></span><span class="fw-semibold text-success">{{ session('status') }}</span><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button></div>@endif
+                @if (session('status'))<div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 py-3 shadow-sm" role="alert" id="flashOk" style="border:1px solid var(--brand-line);border-radius:var(--radius-lg)"><span class="stat-icon" style="width:34px;height:34px;background:var(--ok-soft);color:var(--ok)"><i class="bi bi-check-circle-fill"></i></span><span class="fw-semibold text-success">{{ session('status') }}</span><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button></div>@endif
                 @if (session('warning'))<div class="alert alert-warning alert-dismissible fade show" role="alert">{{ session('warning') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>@endif
                 @if ($errors->any())<div class="alert alert-danger alert-dismissible fade show" role="alert"><ul class="mb-0">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>@endif
                 @yield('content')
@@ -212,11 +212,11 @@
      ══════════════════════════════════════════════ --}}
 <div class="modal fade" id="settingsModal" tabindex="-1" aria-label="Settings" aria-modal="true" role="dialog">
     <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width:900px;height:90vh;margin:auto;">
-        <div class="modal-content" style="height:90vh;border-radius:1.25rem;overflow:hidden;border:none;box-shadow:0 24px 64px rgba(0,0,0,.18);">
+        <div class="modal-content" style="height:90vh;border-radius:var(--radius-lg);overflow:hidden;border:none;box-shadow:var(--shadow-2);">
 
             {{-- Header --}}
             <div class="d-flex align-items-center justify-content-between px-4 py-3" style="border-bottom:1px solid var(--line-soft);flex:0 0 auto;">
-                <div class="fw-bold" style="font-size:1.1rem;color:#111">Settings</div>
+                <div class="fw-bold" style="font-size:var(--fs-section);color:var(--ink)">Settings</div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
@@ -228,8 +228,8 @@
 
                     {{-- Search --}}
                     <div class="position-relative mb-3">
-                        <i class="bi bi-search position-absolute" style="left:.75rem;top:50%;transform:translateY(-50%);color:#bbb;font-size:.8rem;pointer-events:none"></i>
-                        <input id="sModalSearch" type="text" class="form-control form-control-sm" placeholder="Search settings" style="padding-left:2.1rem;border-radius:2rem;border-color:var(--line);font-size:.8rem;" aria-label="Search settings">
+                        <i class="bi bi-search position-absolute" style="left:.75rem;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:var(--fs-table);pointer-events:none"></i>
+                        <input id="sModalSearch" type="text" class="form-control form-control-sm" placeholder="Search settings" style="padding-left:2.1rem;border-radius:999px;border-color:var(--line);font-size:var(--fs-table);" aria-label="Search settings">
                     </div>
 
                     <div class="smn-section">Account</div>
@@ -264,16 +264,16 @@
                                         @if(auth()->user()->avatar_path)
                                             <img src="{{ route('profile.avatar') }}?v={{ auth()->user()->updated_at?->timestamp }}" alt="{{ auth()->user()->name }}">
                                         @else
-                                            <span class="fw-bold" style="color:var(--brand-ink);font-size:1.4rem">{{ auth()->user()->initials() }}</span>
+                                            <span class="fw-bold" style="color:var(--brand-ink);font-size:var(--fs-page)">{{ auth()->user()->initials() }}</span>
                                         @endif
                                     </div>
                                 </div>
                                 <div>
-                                    <div class="fw-bold" style="font-size:1rem">{{ auth()->user()->name }}</div>
+                                    <div class="fw-bold" style="font-size:var(--fs-section)">{{ auth()->user()->name }}</div>
                                     @if(auth()->user()->job_title)<div class="small" style="color:var(--brand)">{{ auth()->user()->job_title }}</div>@endif
                                     <div class="small text-muted">{{ auth()->user()->email }}</div>
                                 </div>
-                                <a href="{{ route('settings.index') }}" class="btn btn-sm ms-auto" style="border:1px solid var(--brand-line);color:var(--brand-ink);border-radius:.65rem;font-size:.8rem" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()">
+                                <a href="{{ route('settings.index') }}" class="btn btn-sm ms-auto" style="border:1px solid var(--brand-line);color:var(--brand-ink);border-radius:var(--radius-lg);font-size:var(--fs-table)" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()">
                                     <i class="bi bi-pencil me-1"></i>Edit profile
                                 </a>
                             </div>
@@ -341,7 +341,7 @@
                                 <div class="s-row-body"><div class="s-row-label">Light</div><div class="s-row-sub">Bright white interface</div></div>
                                 <form method="POST" action="{{ route('settings.theme') }}">
                                     @csrf<input type="hidden" name="theme" value="light">
-                                    <button type="submit" class="btn btn-sm" style="border-radius:.55rem;border:1px solid {{ auth()->user()->theme !== 'dark' ? 'var(--brand)' : 'var(--line)' }};color:{{ auth()->user()->theme !== 'dark' ? 'var(--brand-ink)' : '#888' }};font-size:.78rem;font-weight:600;background:{{ auth()->user()->theme !== 'dark' ? 'var(--brand-soft)' : '#fff' }}">
+                                    <button type="submit" class="btn btn-sm" style="border-radius:var(--radius);border:1px solid {{ auth()->user()->theme !== 'dark' ? 'var(--brand)' : 'var(--line)' }};color:{{ auth()->user()->theme !== 'dark' ? 'var(--brand-ink)' : 'var(--ink-3)' }};font-size:var(--fs-meta);font-weight:600;background:{{ auth()->user()->theme !== 'dark' ? 'var(--brand-soft)' : '#fff' }}">
                                         {{ auth()->user()->theme !== 'dark' ? '✓ Active' : 'Set' }}
                                     </button>
                                 </form>
@@ -351,7 +351,7 @@
                                 <div class="s-row-body"><div class="s-row-label">Dark</div><div class="s-row-sub">Easy on the eyes at night</div></div>
                                 <form method="POST" action="{{ route('settings.theme') }}">
                                     @csrf<input type="hidden" name="theme" value="dark">
-                                    <button type="submit" class="btn btn-sm" style="border-radius:.55rem;border:1px solid {{ auth()->user()->theme === 'dark' ? 'var(--brand)' : 'var(--line)' }};color:{{ auth()->user()->theme === 'dark' ? 'var(--brand-ink)' : '#888' }};font-size:.78rem;font-weight:600;background:{{ auth()->user()->theme === 'dark' ? 'var(--brand-soft)' : '#fff' }}">
+                                    <button type="submit" class="btn btn-sm" style="border-radius:var(--radius);border:1px solid {{ auth()->user()->theme === 'dark' ? 'var(--brand)' : 'var(--line)' }};color:{{ auth()->user()->theme === 'dark' ? 'var(--brand-ink)' : 'var(--ink-3)' }};font-size:var(--fs-meta);font-weight:600;background:{{ auth()->user()->theme === 'dark' ? 'var(--brand-soft)' : '#fff' }}">
                                         {{ auth()->user()->theme === 'dark' ? '✓ Active' : 'Set' }}
                                     </button>
                                 </form>
@@ -423,7 +423,7 @@
                                 </div>
 
                                 {{-- Approval decisions --}}
-                                <div class="card border-0 mb-3" style="border-left:3px solid #fd7e14;">
+                                <div class="card border-0 mb-3" style="border-left:3px solid var(--warn);">
                                     <div class="card-body p-3">
                                         <div class="d-flex align-items-start gap-3">
                                             <div class="s-row-ico green w-8 h-8">
@@ -474,47 +474,7 @@
     </div>{{-- /modal-dialog --}}
 </div>{{-- /settingsModal --}}
 
-<style>
-    /* ── Settings modal nav ── */
-    .smn-section { font-size:.67rem;font-weight:700;color:#bbb;letter-spacing:.55px;padding:.5rem .5rem .2rem; }
-    .smn-item { display:flex;align-items:center;gap:.6rem;width:100%;padding:.48rem .7rem;border:none;background:transparent;border-radius:.6rem;font-size:.83rem;font-weight:500;color:#333;cursor:pointer;text-align:left;transition:background .12s ease,color .12s ease;white-space:nowrap; }
-    .smn-item:hover:not(.active) { background:var(--line-soft);color:#111; }
-    .smn-item.active { background:var(--brand-soft);color:var(--brand-ink);font-weight:600; }
-    .smn-item i { width:16px;text-align:center;font-size:.95rem;flex:0 0 16px; }
-    [data-theme="dark"] .smn-item { color:var(--ink-2); }
-    [data-theme="dark"] .smn-item:hover:not(.active) { background:var(--surface-2);color:var(--ink); }
-    [data-theme="dark"] .smn-item.active { background:var(--brand-soft);color:var(--brand-ink); }
-    /* ── Settings modal panels ── */
-    .s-panel-title { font-size:1.3rem;font-weight:800;color:#111;margin-bottom:.15rem; }
-    .s-panel-sub   { font-size:.82rem;color:#888;margin-bottom:1.25rem; }
-    [data-theme="dark"] .s-panel-title { color:#fff; }
-    [data-theme="dark"] .s-panel-sub   { color:var(--ink-3); }
-    .s-section-lbl { font-size:.73rem;font-weight:700;color:#888;letter-spacing:.45px;margin:.1rem 0 .4rem; }
-    .s-group { border:1px solid var(--line-soft);border-radius:.85rem;overflow:hidden;margin-bottom:1.1rem;background:#fff; }
-    [data-theme="dark"] .s-group { background:var(--surface);border-color:var(--line); }
-    .s-row { display:flex;align-items:center;gap:.85rem;padding:.75rem 1rem;border-bottom:1px solid var(--canvas);transition:background .1s; }
-    .s-row:last-child { border-bottom:0; }
-    .s-row:hover { background:var(--surface-2); }
-    [data-theme="dark"] .s-row { border-color:var(--surface-2); }
-    [data-theme="dark"] .s-row:hover { background:var(--surface-2); }
-    .s-row-ico { width:32px;height:32px;border-radius:50%;background:var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#666;flex:0 0 32px; }
-    .s-row-ico.green { background:var(--brand-soft);color:var(--brand); }
-    [data-theme="dark"] .s-row-ico { background:var(--surface-2);color:#fff; }
-    [data-theme="dark"] .s-row-ico.green { color:#fff; }
-    .s-row-body { flex:1 1 auto;min-width:0; }
-    .s-row-label { font-size:.85rem;font-weight:600;color:#111; }
-    .s-row-sub   { font-size:.74rem;color:#888; }
-    [data-theme="dark"] .s-row-label { color:var(--ink); }
-    [data-theme="dark"] .s-row-sub   { color:var(--ink-3); }
-    .s-row-action { color:#ccc;font-size:.85rem;text-decoration:none;flex:0 0 auto;transition:color .12s; }
-    .s-row-action:hover { color:var(--brand); }
-    /* modal dark bg */
-    [data-theme="dark"] #settingsModal .modal-content { background:var(--surface); }
-    [data-theme="dark"] #settingsModal .modal-content > div:first-child { border-color:var(--line)!important; }
-    [data-theme="dark"] #settingsModal > .modal-dialog > .modal-content > .d-flex > div:first-child { background:var(--canvas)!important;border-color:var(--line)!important; }
-    [data-theme="dark"] .smn-section { color:#4a5e54; }
-    [data-theme="dark"] #settingsModal .modal-content > .d-flex > div:first-child { background:var(--canvas); }
-</style>
+@vite('resources/css/pages/layouts-app.css')
 <script>
 (function () {
     /* ── Settings modal: tab switching ── */

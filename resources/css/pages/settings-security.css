@@ -1,0 +1,16 @@
+/* Page styles, moved out of the matching Blade view (file name = view path with dashes). */
+/* Security page */
+.p3-steps { display: flex; flex-direction: column; gap: .55rem; }
+.p3-step-row { display: flex; align-items: center; gap: .65rem; font-size: var(--fs-table); color: var(--ink-2); }
+[data-theme="dark"] .p3-step-row { color: var(--ink); }
+.p3-step { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--p3-navy); color: #fff; font-size: var(--fs-meta); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-2); }
+.p3-security-note { font-size: var(--fs-table); color: var(--brand-ink); background: var(--brand-soft); border: 1px dashed var(--brand-line); border-radius: var(--radius-lg); padding: .5rem .75rem; }
+[data-theme="dark"] .p3-security-note { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
+.p3-security-chip { font-size: var(--fs-meta); font-weight: 600; color: var(--ok); background: var(--ok-soft); border: 1px solid var(--brand-line); border-radius: 999px; padding: .3rem .8rem; }
+[data-theme="dark"] .p3-security-chip { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
+[data-theme="dark"] .stat-icon { color: var(--brand-ink); }
+/* Password strength meter */
+.pw-track { height: 6px; border-radius: 999px; background: var(--ok-soft); overflow: hidden; }
+[data-theme="dark"] .pw-track { background: var(--line-soft); }
+.pw-fill { height: 100%; width: 0; border-radius: 999px; background: var(--danger); transition: width .3s ease, background-color .3s ease; }
+.pw-label { font-size: var(--fs-meta); }

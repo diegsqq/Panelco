@@ -11,7 +11,7 @@
     @forelse ($documents as $document)
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom p-3">
             <div class="flex-grow-1" style="min-width:16rem">
-                <a href="{{ route('documents.edit-content', $document) }}" class="fw-semibold text-decoration-none" style="color:var(--brand-ink)">{{ $document->display_title }}</a>
+                <a href="{{ route('documents.edit-content', $document) }}" class="fw-semibold text-decoration-none p3-truncate" style="color:var(--brand-ink);max-width:40rem" title="{{ $document->display_title }}">{{ $document->display_title }}</a>
                 <div class="small text-muted">{{ $document->original_filename }} · uploaded by {{ $document->uploader?->name ?? '—' }} · {{ $document->created_at->format('M d, Y') }}</div>
                 <div class="small text-muted">{{ $document->department?->name ?? 'No department' }}</div>
                 <div class="small mt-1">

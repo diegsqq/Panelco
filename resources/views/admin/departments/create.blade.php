@@ -8,7 +8,7 @@
 <div class="mb-3"><label class="form-label">Name</label><input name="name" class="form-control" value="{{ old('name', $department->name ?? '') }}" required></div>
 <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2">{{ old('description', $department->description ?? '') }}</textarea></div>
 <div class="mb-3"><label class="form-label">Classification keywords</label><input name="keywords" class="form-control" value="{{ old('keywords', $department->keywords ?? '') }}" placeholder="comma-separated terms or phrases"><div class="form-text">Used to suggest this department from document content. Use terms that clearly identify work handled by this unit.</div></div>
-<button class="btn" style="background:#ffffff;color:var(--brand);border:1px solid var(--brand)">Save</button>
+<button class="btn" style="background:var(--surface);color:var(--brand);border:1px solid var(--brand)">Save</button>
 <a href="{{ route('admin.departments.index') }}" class="btn btn-link">Cancel</a>
 </form>
 @if(isset($department))

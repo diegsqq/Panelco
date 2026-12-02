@@ -83,6 +83,7 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'] ?? $data['employee_id'],
             'password' => Hash::make($data['password']),
+            'must_change_password' => true,
             'role' => $data['role'] ?? User::ROLE_EMPLOYEE,
             'department_id' => $data['department_id'] ?? null,
         ]);
@@ -178,6 +179,7 @@ class UserController extends Controller
         $passwordWasReset = ! empty($data['password']);
         if ($passwordWasReset) {
             $user->password = Hash::make($data['password']);
+            $user->must_change_password = true;
         }
         $user->save();
 

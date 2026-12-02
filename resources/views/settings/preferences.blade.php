@@ -23,7 +23,7 @@
 <input type="hidden" name="theme" value="light">
 <button type="submit" class="p3-theme-tile w-100 {{ $me->theme !== 'dark' ? 'on' : '' }}">
 <i class="bi bi-sun-fill"></i><span>{{ __('settings.light') }}</span>
-@if($me->theme !== 'dark')<i class="bi bi-check-circle-fill ms-auto" style="font-size:.95rem"></i>@endif
+@if($me->theme !== 'dark')<i class="bi bi-check-circle-fill ms-auto" style="font-size:var(--fs-section)"></i>@endif
 </button>
 </form>
 <form method="POST" action="{{ route('settings.theme') }}" class="flex-fill d-flex">
@@ -31,7 +31,7 @@
 <input type="hidden" name="theme" value="dark">
 <button type="submit" class="p3-theme-tile w-100 {{ $me->theme === 'dark' ? 'on' : '' }}">
 <i class="bi bi-moon-stars-fill"></i><span>{{ __('settings.dark') }}</span>
-@if($me->theme === 'dark')<i class="bi bi-check-circle-fill ms-auto" style="font-size:.95rem"></i>@endif
+@if($me->theme === 'dark')<i class="bi bi-check-circle-fill ms-auto" style="font-size:var(--fs-section)"></i>@endif
 </button>
 </form>
 </div>
@@ -170,7 +170,7 @@
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_chat_enabled') ? 'true' : 'false' }}" id="aiChatPill"><input type="checkbox" name="ai_chat_enabled" class="d-none" value="1" {{ $on('ai_chat_enabled') ? 'checked' : '' }}><i class="bi bi-chat-dots me-1"></i>Lightning AI</label>
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_autofill_enabled') ? 'true' : 'false' }}" id="aiAutofillPill"><input type="checkbox" name="ai_autofill_enabled" class="d-none" value="1" {{ $on('ai_autofill_enabled') ? 'checked' : '' }}><i class="bi bi-magic me-1"></i>Upload Autofill</label>
 <label class="btn btn-sm p3-dept-pill" role="checkbox" tabindex="0" aria-checked="{{ $on('ai_suggest_enabled') ? 'true' : 'false' }}" id="aiSuggestPill"><input type="checkbox" name="ai_suggest_enabled" class="d-none" value="1" {{ $on('ai_suggest_enabled') ? 'checked' : '' }}><i class="bi bi-tags me-1"></i>Category Suggestions</label>
-<small id="aiToggleStatus" class="d-none text-success" style="font-size:.78rem"></small>
+<small id="aiToggleStatus" class="d-none text-success" style="font-size:var(--fs-meta)"></small>
 </div>
 </div>
 </div>

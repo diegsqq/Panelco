@@ -339,7 +339,7 @@ class SettingsController extends Controller
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
-        $user->update(['password' => $data['password']]);
+        $user->update(['password' => $data['password'], 'must_change_password' => false]);
 
         AuditLog::create([
             'user_id' => $user->id,

@@ -26,7 +26,7 @@
 @endif
 <div class="modal fade" id="newUserModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="newUserModalLabel" aria-hidden="true">
 <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-<div class="modal-content" style="border-radius:1rem;overflow:hidden">
+<div class="modal-content" style="border-radius:var(--radius-lg);overflow:hidden">
 <div class="modal-header border-0 pb-0">
 <div class="d-flex align-items-center gap-2">
 <span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-person-plus-fill"></i></span>

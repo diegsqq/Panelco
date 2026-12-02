@@ -1,0 +1,97 @@
+/* Page styles, moved out of the matching Blade view (file name = view path with dashes). */
+.hp-page { max-width: 1120px; margin: 0 auto; }
+
+.hp-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-ink) 55%, var(--brand-ink) 100%);
+    border-radius: 999px; padding: 2.2rem 2.4rem; color: #fff;
+    box-shadow: var(--shadow-2); margin-bottom: 1.75rem;
+}
+.hp-hero::before, .hp-hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    border: 1px solid rgba(255,255,255,.16);
+}
+.hp-hero::before { width: 300px; height: 300px; right: -120px; top: -130px; }
+.hp-hero::after { width: 200px; height: 200px; right: -30px; bottom: -100px; }
+.hp-hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.hp-hero-ico {
+    width: 68px; height: 68px; flex: 0 0 68px; border-radius: var(--radius-lg);
+    background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center;
+    font-size: var(--fs-display); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22);
+}
+.hp-hero-title { font-size: var(--fs-display); font-weight: 800; margin: 0; line-height: 1.1; }
+.hp-hero-sub { color: rgba(255,255,255,.85); font-size: var(--fs-section); margin: .35rem 0 0; max-width: 560px; }
+.hp-hero-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; position: relative; z-index: 1; }
+.hp-chip { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: .3rem .8rem; font-size: var(--fs-meta); font-weight: 600; color: #fff; display: inline-flex; align-items: center; gap: .35rem; }
+
+.hp-section { margin-bottom: 1.75rem; }
+.hp-section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; flex-wrap: wrap; }
+.hp-section-title { font-size: var(--fs-section); font-weight: 800; color: var(--ink); margin: 0; display: flex; align-items: center; gap: .55rem; }
+.hp-section-title i { color: var(--brand); }
+.hp-section-sub { font-size: var(--fs-body); color: var(--ink-3); margin: .15rem 0 0; }
+
+.hp-card {
+    background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg);
+    padding: 1.5rem 1.6rem; height: 100%;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    position: relative; overflow: hidden;
+}
+.hp-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--brand), var(--brand-line)); opacity: 0;
+    transition: opacity .2s ease;
+}
+.hp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: var(--brand-line); }
+.hp-card:hover::before { opacity: 1; }
+.hp-card-head { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.1rem; }
+.hp-card-ico {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-page);
+}
+.hp-card-ico.account { background: var(--info-soft); color: var(--info); }
+.hp-card-ico.documents { background: var(--brand-soft); color: var(--brand); }
+.hp-card-ico.notifications { background: var(--warn-soft); color: var(--warn); }
+.hp-card-ico.admin { background: var(--danger-soft); color: var(--danger); }
+.hp-card-title { font-weight: 800; font-size: var(--fs-section); color: var(--ink); margin: 0; line-height: 1.15; }
+.hp-card-sub { font-size: var(--fs-meta); color: var(--ink-3); margin: .15rem 0 0; }
+.hp-link-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+.hp-link {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .55rem .7rem; border-radius: var(--radius); text-decoration: none;
+    color: var(--ink-2); font-size: var(--fs-body); font-weight: 500;
+    transition: all .15s ease; border: 1px solid transparent;
+}
+.hp-link i { font-size: var(--fs-section); color: var(--ink-3); transition: color .15s ease; }
+.hp-link:hover { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand-ink); transform: translateX(2px); }
+.hp-link:hover i { color: var(--brand); }
+.hp-link .hp-link-arrow { margin-left: auto; font-size: var(--fs-meta); color: var(--ink-3); transition: transform .15s ease; }
+.hp-link:hover .hp-link-arrow { transform: translateX(3px); color: var(--brand); }
+
+.hp-cta {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--brand-soft) 0%, var(--surface) 100%);
+    border: 1px solid var(--brand-line); border-radius: var(--radius-lg); padding: 2rem 2.2rem;
+    text-align: center; margin-top: 2rem;
+}
+.hp-cta-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-soft); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--brand); font-size: var(--fs-display); box-shadow: var(--shadow-2); }
+.hp-cta h5 { font-weight: 800; color: var(--ink); margin-bottom: .35rem; }
+.hp-cta p { color: var(--ink-3); font-size: var(--fs-body); margin-bottom: 1.1rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+.hp-cta > a { background: var(--brand); border-color: var(--brand); color: #fff; }
+.hp-cta > a:hover, .hp-cta > a:focus { background: var(--brand-ink); border-color: var(--brand-ink); color: #fff; }
+
+[data-theme="dark"] .hp-card { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .hp-card-title { color: var(--ink); }
+[data-theme="dark"] .hp-link { color: var(--ink-2); }
+[data-theme="dark"] .hp-link:hover { background: var(--brand-soft); border-color: var(--brand-ink); color: var(--brand-ink); }
+[data-theme="dark"] .hp-link i { color: var(--ink-3); }
+[data-theme="dark"] .hp-section-title { color: var(--ink); }
+[data-theme="dark"] .hp-cta { background: linear-gradient(135deg, var(--surface) 0%, var(--surface) 100%); border-color: var(--brand-ink); }
+[data-theme="dark"] .hp-cta h5 { color: var(--ink); }
+[data-theme="dark"] .hp-cta p { color: var(--ink-3); }
+
+@media (max-width: 575.98px) {
+    .hp-hero { padding: 1.6rem 1.5rem; border-radius: var(--radius-lg); }
+    .hp-hero-title { font-size: var(--fs-page); }
+    .hp-hero-ico { width: 56px; height: 56px; font-size: var(--fs-display); }
+    .hp-card { padding: 1.25rem 1.3rem; }
+}

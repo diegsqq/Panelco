@@ -128,7 +128,7 @@ class PasswordResetRequestController extends Controller
         }
 
         // Reset password to default
-        $user->update(['password' => 'P@55w0rd']);
+        $user->update(['password' => 'P@55w0rd', 'must_change_password' => true]);
 
         // Update the request
         $passwordResetRequest->update([

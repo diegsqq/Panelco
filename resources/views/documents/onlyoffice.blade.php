@@ -31,34 +31,7 @@
     </div>
 </div>
 
-<style>
-    #p3BackBtn {
-        position: absolute;
-        top: 5px;
-        right: 60px;
-        left: auto;
-        transform: none;
-        z-index: 9999;
-
-        display: inline-flex;
-        align-items: center;
-        gap: .25rem;
-        padding: .25rem .5rem;
-        background: var(--brand);
-        color: #fff !important;
-        border-radius: .4rem;
-        font-size: .7rem;
-        font-weight: 600;
-        text-decoration: none !important;
-        white-space: nowrap;
-        box-shadow: 0 1px 4px rgba(0,80,40,.3);
-        transition: background .15s;
-    }
-    #p3BackBtn:hover { background: var(--brand-ink); }
-    #p3BackBtn i { font-size: .85rem; }
-    [data-theme="dark"] #p3BackBtn { background: var(--brand); }
-    [data-theme="dark"] #p3BackBtn:hover { background: var(--brand-ink); }
-</style>
+@vite('resources/css/pages/documents-onlyoffice.css')
 
 <script src="{{ $editorScript }}"></script>
 <script>

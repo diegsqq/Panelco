@@ -31,7 +31,7 @@
 <img id="avatarPreview" src="{{ route('profile.avatar') }}?v={{ $me->updated_at?->timestamp }}" alt="{{ $me->name }}">
 @else
 <img id="avatarPreview" class="d-none" alt="preview">
-<span id="avatarInitials" class="fw-bold" style="color:var(--brand-ink);font-size:1.7rem">{{ $me->initials() }}</span>
+<span id="avatarInitials" class="fw-bold" style="color:var(--brand-ink);font-size:var(--fs-display)">{{ $me->initials() }}</span>
 @endif
 </div>
 <form method="POST" action="{{ route('settings.profile.avatar') }}" enctype="multipart/form-data" id="avatarForm">
@@ -116,7 +116,7 @@
 </form>
 
 @if($me->pending_email)
-<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid #ffe69c;border-radius:.75rem">
+<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid var(--gold-line);border-radius:var(--radius-lg)">
 <div class="fw-bold" style="color:var(--warn)"><i class="bi bi-envelope-check me-1"></i>Verify new email address</div>
 <small style="color:var(--warn)">Enter the 6-digit code sent to <b>{{ $me->pending_email }}</b> to activate it.</small>
 <form method="POST" action="{{ route('settings.profile.verify-email') }}" class="d-flex gap-2 mt-2 flex-wrap">
@@ -128,13 +128,13 @@
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
 <input type="hidden" name="type" value="email">
-<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:.8rem">Didn't get the code? Resend</button>
+<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:var(--fs-table)">Didn't get the code? Resend</button>
 </form>
 </div>
 @endif
 
 @if($me->pending_phone)
-<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid #ffe69c;border-radius:.75rem">
+<div class="alert mt-3 mb-0" style="background:var(--warn-soft);border:1px solid var(--gold-line);border-radius:var(--radius-lg)">
 <div class="fw-bold" style="color:var(--warn)"><i class="bi bi-phone me-1"></i>Verify new contact number</div>
 <small style="color:var(--warn)">Enter the 6-digit code sent to your email <b>{{ $me->email }}</b> to activate <b>{{ $me->pending_phone }}</b>.</small>
 <form method="POST" action="{{ route('settings.profile.verify-phone') }}" class="d-flex gap-2 mt-2 flex-wrap">
@@ -146,7 +146,7 @@
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
 @csrf
 <input type="hidden" name="type" value="phone">
-<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:.8rem">Didn't get the code? Resend</button>
+<button class="btn btn-link p-0 text-decoration-none" style="color:var(--brand-ink);font-size:var(--fs-table)">Didn't get the code? Resend</button>
 </form>
 </div>
 @endif

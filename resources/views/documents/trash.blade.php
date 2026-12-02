@@ -25,7 +25,7 @@
                 @forelse($documents as $document)
                     <tr>
                         <td>
-                            <div class="fw-semibold">{{ $document->display_title }}</div>
+                            <div class="fw-semibold p3-truncate" style="max-width:32rem" title="{{ $document->display_title }}">{{ $document->display_title }}</div>
                             <small class="text-muted">{{ $document->original_filename }}</small>
                         </td>
                         <td>{{ $document->department?->name ?? '—' }}</td>

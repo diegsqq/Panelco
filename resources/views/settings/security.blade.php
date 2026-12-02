@@ -156,23 +156,7 @@
 @endforelse
 </div>
 
-<style>
-/* Security page */
-.p3-steps { display: flex; flex-direction: column; gap: .55rem; }
-.p3-step-row { display: flex; align-items: center; gap: .65rem; font-size: .84rem; color: #4b5a52; }
-[data-theme="dark"] .p3-step-row { color: #dfe8e3; }
-.p3-step { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--p3-navy); color: #fff; font-size: .72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,168,104,.3); }
-.p3-security-note { font-size: .8rem; color: var(--brand-ink); background: var(--brand-soft); border: 1px dashed var(--brand-line); border-radius: .65rem; padding: .5rem .75rem; }
-[data-theme="dark"] .p3-security-note { color: var(--brand-ink); background: var(--brand-soft); border-color: var(--brand-line); }
-.p3-security-chip { font-size: .75rem; font-weight: 600; color: var(--ok); background: var(--ok-soft); border: 1px solid #b7e1c3; border-radius: 2rem; padding: .3rem .8rem; }
-[data-theme="dark"] .p3-security-chip { color: #8fe0b3; background: var(--brand-soft); border-color: var(--brand-line); }
-[data-theme="dark"] .stat-icon { color: var(--brand-ink); }
-/* Password strength meter */
-.pw-track { height: 6px; border-radius: 99px; background: #e3ebe6; overflow: hidden; }
-[data-theme="dark"] .pw-track { background: #22302a; }
-.pw-fill { height: 100%; width: 0; border-radius: 99px; background: var(--danger); transition: width .3s ease, background-color .3s ease; }
-.pw-label { font-size: .75rem; }
-</style>
+@vite('resources/css/pages/settings-security.css')
 
 <script>
 (function () {
@@ -194,11 +178,11 @@
     var label = document.getElementById('pwLabel');
     if (!pw || !fill || !label) return;
     var levels = [
-        { w: 15,  c: '#dc3545', t: 'Too short' },
-        { w: 40,  c: '#dc3545', t: 'Weak — add numbers' },
-        { w: 65,  c: '#f0ad4e', t: 'Fair — add symbols or uppercase' },
-        { w: 85,  c: '#f0ad4e', t: 'Good password' },
-        { w: 100, c: '#00A868', t: 'Strong password' }
+        { w: 15,  c: 'var(--danger)', t: 'Too short' },
+        { w: 40,  c: 'var(--danger)', t: 'Weak — add numbers' },
+        { w: 65,  c: 'var(--warn)', t: 'Fair — add symbols or uppercase' },
+        { w: 85,  c: 'var(--warn)', t: 'Good password' },
+        { w: 100, c: 'var(--brand)', t: 'Strong password' }
     ];
     pw.addEventListener('input', function () {
         var v = pw.value;
