@@ -122,7 +122,7 @@
 <form method="POST" action="{{ route('settings.profile.verify-email') }}" class="d-flex gap-2 mt-2 flex-wrap">
 @csrf
 @method('PUT')
-<input name="code" class="form-control p3-code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
+<input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
 <button class="btn btn-sm btn-outline-success px-3">Verify Email</button>
 </form>
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">
@@ -140,7 +140,7 @@
 <form method="POST" action="{{ route('settings.profile.verify-phone') }}" class="d-flex gap-2 mt-2 flex-wrap">
 @csrf
 @method('PUT')
-<input name="code" class="form-control p3-code-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
+<input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="6-digit verification code">
 <button class="btn btn-sm btn-outline-success px-3">Verify Number</button>
 </form>
 <form method="POST" action="{{ route('settings.profile.resend') }}" class="mt-1">

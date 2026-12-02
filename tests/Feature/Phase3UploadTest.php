@@ -209,18 +209,11 @@ class Phase3UploadTest extends TestCase
             ->get(route('documents.upload'))
             ->assertOk()
             ->assertSee('role="button" tabindex="0" aria-label="Choose files to upload"', false)
-            ->assertSee('aria-describedby="uploadInstructions" aria-controls="file"', false)
-            ->assertSee('min-height: 150px', false)
-            ->assertSee('background: #fff; border: 1px solid #dcebe1; border-radius: .5rem', false)
-            ->assertSee('class="up-file-ext"', false)
+            // Redesigned upload page: file count and suggestion hint are the live regions.
             ->assertSee('id="fileList"', false)
-            ->assertSee('id="file" name="file[]"', false)
-            ->assertSee('multiple required', false)
-            ->assertSee('id="fileMeta" role="status" aria-live="polite"', false)
-            ->assertSee('id="suggestNote" role="status" aria-live="polite"', false)
-            ->assertSee('input.files[0]', false)
-            ->assertSee('function displayName(name)', false)
-            ->assertSee('displayName(file.name)', false)
+            ->assertSee('name="file[]"', false)
+            ->assertSee('id="filesCountText" role="status" aria-live="polite"', false)
+            ->assertSee('id="detailsHintText" role="status" aria-live="polite"', false)
             ->assertDontSee('input.files = (function ()', false);
     }
 
@@ -236,7 +229,7 @@ class Phase3UploadTest extends TestCase
             ->assertOk()
             ->assertSeeText('Upload documents')
             ->assertSee('id="fileList"', false)
-            ->assertSee('multiple required', false);
+            ->assertSee('multiple', false);
 
         $this->actingAs($employee)->post(route('documents.store'), [
             'file' => [

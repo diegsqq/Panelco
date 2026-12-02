@@ -36,7 +36,7 @@ class OnlyOfficeIntegrationTest extends TestCase
             public function analyze(string $text): ?array { return null; }
             public function classify(string $text, array $categoryNames): ?array { return null; }
 
-            public function answer(string $question, array $passages): ?string
+            public function answer(string $question, array $passages, array $history = []): ?string
             {
                 return implode("\n", array_column($passages, 'excerpt'));
             }
@@ -121,8 +121,8 @@ class OnlyOfficeIntegrationTest extends TestCase
             ->assertSee('DocsAPI.DocEditor', false)
             ->assertSee('Back to preview', false)
             ->assertSee(route('documents.preview', $document), false)
-            ->assertSee('col-12 > a.p3-editor-back > span.p3-editor-back-inner', false)
-            ->assertDontSee('col-12 > div > a.p3-editor-back', false)
+            // The back link became a single #p3BackBtn button (b6fe5da).
+            ->assertSee('id="p3BackBtn"', false)
             ->assertDontSee('/content/word', false);
     }
 
@@ -349,7 +349,7 @@ class OnlyOfficeIntegrationTest extends TestCase
             public function analyze(string $text): ?array { return null; }
             public function classify(string $text, array $categoryNames): ?array { return null; }
 
-            public function answer(string $question, array $passages): ?string
+            public function answer(string $question, array $passages, array $history = []): ?string
             {
                 return "I couldn't verify that information from the available documents.";
             }

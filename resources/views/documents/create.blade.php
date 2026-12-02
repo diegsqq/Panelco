@@ -101,7 +101,7 @@
 
     <div class="up-hint-strip" id="detailsHint">
         <i class="bi bi-info-circle" style="color:var(--brand);flex:0 0 auto"></i>
-        <span id="detailsHintText">Pick a file first and P-ARCHIVE will fill these in for you.</span>
+        <span id="detailsHintText" role="status" aria-live="polite">Pick a file first and P-ARCHIVE will fill these in for you.</span>
     </div>
 
     <div class="up-details-row">
@@ -161,7 +161,7 @@
             <i class="bi bi-lock-fill"></i>
             <span id="accessStatusText">Access will be set to <strong>Only you</strong> when you upload.</span>
         </div>
-        <div class="up-files-count" id="filesCountText">No files selected</div>
+        <div class="up-files-count" id="filesCountText" role="status" aria-live="polite">No files selected</div>
     </div>
 </div>
 

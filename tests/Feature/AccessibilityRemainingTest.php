@@ -24,15 +24,29 @@ class AccessibilityRemainingTest extends TestCase
             ->assertSee('id="settingsFirstName"', false)
             ->assertSee('for="settingsLastName"', false)
             ->assertSee('id="settingsLastName"', false)
-            ->assertSee('for="settingsEmail"', false)
-            ->assertSee('id="settingsEmail"', false)
-            ->assertSee('for="settingsPhone"', false)
-            ->assertSee('id="settingsPhone"', false)
-            ->assertSee('for="settingsJobTitle"', false)
-            ->assertSee('id="settingsJobTitle"', false)
+            // Email, contact number and job title were removed from this form on 16 Nov 2026 (3c65c35).
+            ->assertSee('for="settingsEmployeeId"', false)
+            ->assertSee('id="settingsEmployeeId"', false)
             ->assertSee('for="settingsOrganization"', false)
             ->assertSee('id="settingsOrganization"', false)
             ->assertSee('aria-label="6-digit verification code"', false);
+    }
+
+    public function test_saving_profile_keeps_fields_the_form_no_longer_shows(): void
+    {
+        $user = User::factory()->create(['job_title' => 'Records Officer', 'phone' => '09171234567']);
+
+        $this->actingAs($user)->put(route('settings.profile'), [
+            'first_name' => 'Ana',
+            'last_name' => 'Cruz',
+            'employee_id' => $user->employee_id ?? '12345',
+            'organization' => 'PANELCO III',
+        ])->assertSessionHasNoErrors();
+
+        $user->refresh();
+        $this->assertSame('Records Officer', $user->job_title);
+        $this->assertSame('09171234567', $user->phone);
+        $this->assertNull($user->pending_phone);
     }
 
     public function test_settings_preferences_labels_and_keyboard_operable_ai_pills(): void

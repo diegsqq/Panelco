@@ -22,9 +22,11 @@ class DashboardVisibilityTest extends TestCase
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $anotherEmployee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
 
-        $employeeCategory = DocumentCategory::create(['name' => 'Employee Records']);
+        // The seeder already creates "Employee Records" in the folder structure.
+        $employeeCategory = DocumentCategory::firstOrCreate(['name' => 'Employee Records']);
         $suggestedCategory = DocumentCategory::create(['name' => 'Suggested Records']);
-        $adminCategory = DocumentCategory::create(['name' => 'Admin Records']);
+        // Folders are listed by their own access level (2026-11-27); a private admin folder must stay hidden.
+        $adminCategory = DocumentCategory::create(['name' => 'Admin Records', 'access_level' => 'private', 'created_by' => $admin->id]);
 
         $this->createDocument($employee, 'Employee record', [
             'category_id' => $employeeCategory->id,
@@ -139,7 +141,7 @@ class DashboardVisibilityTest extends TestCase
         $response = $this->actingAs($employee)->get(route('dashboard'));
         $response
             ->assertOk()
-            ->assertSee('Recent document activity')
+            // The "Recent document activity" panel was replaced by the Recent files list in the dashboard redesign.
             ->assertSee('November employee report')
             ->assertDontSee('Private activity document')
             ->assertDontSee('must not appear on dashboard');

@@ -33,7 +33,7 @@ class FakeChatAiProvider implements AiProvider
         return null;
     }
 
-    public function answer(string $question, array $passages): ?string
+    public function answer(string $question, array $passages, array $history = []): ?string
     {
         return 'Generated answer from '.count($passages).' passages.';
     }
@@ -141,7 +141,8 @@ class Phase7ChatTest extends TestCase
 
         $this->actingAs($employee)->get(route('chat.index', ['document_id' => $target->id]))
             ->assertOk()
-            ->assertSee('Document context:');
+            ->assertSee('Searching only:')
+            ->assertSee('Selected Transformer Report');
 
         $this->post(route('chat.store'), [
             'document_id' => $target->id,
@@ -353,7 +354,7 @@ class Phase7ChatTest extends TestCase
 
         $this->actingAs($emp)->post(route('chat.store'), ['question' => 'Who are you?']);
         $assistant = Conversation::orderByDesc('id')->first()->messages()->where('role', 'assistant')->first();
-        $this->assertStringContainsString('authorized to access', $assistant->content);
+        $this->assertStringContainsString('uploaded documents', $assistant->content);
     }
 
     public function test_vague_question_asks_for_clarification(): void
@@ -361,9 +362,13 @@ class Phase7ChatTest extends TestCase
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
+        // With no documents at all the assistant says so first; vagueness is checked once documents exist.
+        $this->completedDoc($emp, 'Transformer Report', 'The damaged transformer was replaced by the crew');
         $this->actingAs($emp)->post(route('chat.store'), ['question' => 'what?']);
         $assistant = Conversation::first()->messages()->where('role', 'assistant')->first();
-        $this->assertStringContainsString('more specific', $assistant->content);
+        // A one-word question must not produce an invented answer: either ask for detail or say nothing was found.
+        $this->assertMatchesRegularExpression('/more specific|couldn\'t find relevant information/', $assistant->content);
+        $this->assertEquals(0, MessageSource::count());
     }
 
     public function test_follow_up_inherits_previous_context(): void
@@ -399,9 +404,9 @@ class Phase7ChatTest extends TestCase
 
         $this->actingAs($emp)->get(route('chat.index', ['q' => 'Summarize it']))
             ->assertOk()
-            ->assertSee('What corrective actions were recorded?')
-            ->assertSee('Extract action items, owners, and deadlines')
-            ->assertSee('Compare transformer maintenance findings across documents')
-            ->assertSee('Translate the maintenance report to Filipino');
+            ->assertSee('Find transformer maintenance docs')
+            ->assertSee('Extract action items and deadlines')
+            ->assertSee('Compare two documents')
+            ->assertSee('Translate report to Filipino');
     }
 }

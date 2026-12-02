@@ -44,7 +44,9 @@
     <main class="lg-main">
         <form method="POST" action="{{ route('chat.store') }}" id="lgForm">
             @csrf
-            @if($document)<input type="hidden" name="document_id" value="{{ $document->id }}">@endif
+            @if($document)<input type="hidden" name="document_id" value="{{ $document->id }}">
+            <p class="p3-meta mb-2" style="text-align:center">Searching only: <b class="text-body">{{ $document->display_title }}</b> · <a href="{{ route('chat.index') }}">Search all documents</a></p>
+            @endif
 
             {{-- Center content + composer as one centered block --}}
             <div class="lg-center">

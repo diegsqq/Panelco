@@ -14,7 +14,7 @@ class OpenAiCompatibleProviderTest extends TestCase
         Http::fake([
             '*' => Http::response([
                 'choices' => [
-                    ['message' => ['content' => '{"answer":"Document Summary\\nA supported summary."}']],
+                    ['message' => ['content' => "**Document Summary**\nA supported summary. [1]"]],
                 ],
             ]),
         ]);
@@ -24,18 +24,18 @@ class OpenAiCompatibleProviderTest extends TestCase
             ['title' => 'Maintenance Report', 'page' => 1, 'excerpt' => 'The crew repaired the damaged transformer.'],
         ]);
 
-        $this->assertSame("Document Summary\nA supported summary.", $answer);
+        // The prompt was rewritten in b6fe5da to ask for plain markdown instead of JSON.
+        $this->assertStringContainsString('A supported summary. [1]', (string) $answer);
         Http::assertSent(function (Request $request): bool {
             $system = $request->data()['messages'][0]['content'];
 
-            return str_contains($system, 'Document Summary, Important Details, and Corrective Actions')
-                && str_contains($system, 'correct wording while preserving the original meaning')
-                && str_contains($system, 'Never invent replacement facts')
-                && str_contains($system, 'responsible person and deadline')
-                && str_contains($system, 'compare only details present in the passages')
-                && str_contains($system, 'translate the supported source content into the requested language')
-                && str_contains($system, 'does not state it')
-                && ! str_contains($system, 'reply exactly');
+            // Grounding rules that must survive any prompt rewrite.
+            return str_contains($system, 'cite the source label')
+                && str_contains($system, 'Never invent facts')
+                && str_contains($system, 'say so plainly')
+                && str_contains($system, 'preserve names, dates, and meaning')
+                && str_contains($system, 'preserve original facts')
+                && str_contains($system, 'name the source document');
         });
     }
 }

@@ -15,6 +15,6 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Answers grounded in real records');
+            ->assertSee('Know your records.');
     }
 }

@@ -25,27 +25,14 @@ class WelcomePageTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            // Hero benefits strip and decorative SMART/DOCS animations were removed (def772f).
             ->assertSee('Know your records.')
             ->assertSee('Trust every answer.')
-            ->assertSee('Answers you can trace.')
-            ->assertSee('role-based document access')
             ->assertSee('Skip to main content')
             ->assertSee('id="main-content"', false)
-            ->assertSee('Grounded chat')
             ->assertSee('aria-label="Main navigation"', false)
-            ->assertSee('src="'.asset('images/logo.png').'" alt="PANELCO III SmartDocs AI" class="hero-logo"', false)
-            ->assertSee('animation:logo-float 5s ease-in-out infinite', false)
-            ->assertDontSee('Sample inspection report')
-            ->assertDontSee('Access controlled')
-            ->assertSee('animation:hero-color-drift 18s ease-in-out infinite alternate', false)
-            ->assertSee('.hero::before{content:"SMART";top:4.7rem;left:4%', false)
-            ->assertSee('.hero::after{content:"DOCS";top:11.4rem;right:3%', false)
-            ->assertSee('animation:smart-drift 1.8s ease-in-out infinite alternate', false)
-            ->assertSee('animation:docs-drift 1.8s ease-in-out infinite alternate', false)
-            ->assertSee('@keyframes smart-drift', false)
-            ->assertSee('@keyframes docs-drift', false)
-            ->assertSee('@media(prefers-reduced-motion:reduce)', false)
-            ->assertSee('animation:none!important', false)
+            ->assertSee('images/logo.png', false)
+            ->assertSee('prefers-reduced-motion', false)
             ->assertDontSee('~200k')
             ->assertSee('href="'.route('login').'"', false)
             ->assertSee('name="description"', false);
@@ -76,15 +63,13 @@ class WelcomePageTest extends TestCase
             ->assertSee('aria-expanded="false"', false)
             ->assertSee('aria-label="Primary navigation"', false)
             ->assertSee('aria-current="page"', false)
-            ->assertSee('aria-controls="settingsMenu"', false)
-            ->assertSee('aria-controls="settingsMenu" aria-expanded="false"', false)
             ->assertSee('sidebar.inert = mobileNav.matches && !open;', false)
-            ->assertSee("e.key === 'Escape'", false)
-            ->assertSee('@media (prefers-reduced-motion: reduce)', false)
-            ->assertSee('animation-duration: .01ms !important;', false)
-            ->assertSee('transition-duration: .01ms !important;', false)
-            ->assertSee('scroll-behavior: auto !important;', false)
-            ->assertSee('body:has(#p3Dashboard) .p3-topbar { display: flex !important; }', false);
+            ->assertSee("e.key === 'Escape'", false);
+
+        // Reduced-motion and phone top-bar rules live in the stylesheets since Phase 1.
+        $css = file_get_contents(resource_path('css/p3.css')).file_get_contents(resource_path('css/pages/home.css'));
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
+        $this->assertStringContainsString('body:has(#p3Dashboard) .p3-topbar { display: flex !important; }', $css);
     }
 
     public function test_dashboard_has_drive_style_right_click_create_menu(): void

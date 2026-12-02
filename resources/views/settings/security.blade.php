@@ -69,6 +69,65 @@
 </form>
 </div>
 </div>
+{{-- Two-factor authentication --}}
+<div class="col-lg-6">
+<div class="card card-p3 p-4 h-100">
+<div class="d-flex align-items-center gap-2 mb-3">
+<span class="stat-icon" style="background:var(--brand-soft);color:var(--p3-navy)"><i class="bi bi-phone-shield"></i></span>
+<div><div class="fw-semibold">Two-Factor Authentication (2FA)</div><small class="text-muted">Google Authenticator or any TOTP app — no SMS needed.</small></div>
+</div>
+
+<div class="mt-2">
+@if($me->two_factor_enabled)
+<div class="alert alert-success d-flex align-items-start gap-2" role="alert">
+<i class="bi bi-check-circle-fill mt-1"></i>
+<small>Your account requires a 6-digit app code after the password at every sign-in.</small>
+</div>
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+<form method="POST" action="{{ route('settings.2fa.disable') }}">
+@csrf
+<button class="btn btn-outline-danger" onclick="return confirm('Turn off two-factor authentication? Your account will be less protected.')"><i class="bi bi-shield-x me-1"></i>Turn OFF 2FA</button>
+</form>
+<span class="p3-security-chip"><i class="bi bi-phone me-1"></i>Authenticator app active</span>
+</div>
+@elseif($pending2fa && $qrSvg)
+<div class="text-center mb-3">
+<div class="p3-qr-box d-inline-block">{!! $qrSvg !!}</div>
+</div>
+<div class="p3-steps mb-3">
+<div class="p3-step-row"><span class="p3-step">1</span><span>Install <b>Google Authenticator</b> (or any TOTP app).</span></div>
+<div class="p3-step-row"><span class="p3-step">2</span><span>Scan this QR, or type the key <code>{{ $pending2fa }}</code>.</span></div>
+<div class="p3-step-row"><span class="p3-step">3</span><span>Enter the current 6-digit code below.</span></div>
+</div>
+<form method="POST" action="{{ route('settings.2fa.confirm') }}" class="d-flex gap-2 flex-wrap align-items-center">
+@csrf
+<input name="code" class="form-control p3-code-input" aria-label="6-digit verification code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" autocomplete="one-time-code" required>
+<button class="btn btn-outline-success px-3"><i class="bi bi-shield-check me-1"></i>Activate 2FA</button>
+</form>
+@elseif($pending2fa)
+<div class="alert alert-danger" role="alert">
+<small><i class="bi bi-exclamation-triangle-fill me-1"></i>QR could not be generated. Start setup again.</small>
+</div>
+<form method="POST" action="{{ route('settings.2fa.setup') }}">
+@csrf
+<button class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>Restart setup</button>
+</form>
+@else
+<div class="d-flex gap-3 align-items-start mb-3">
+<span class="stat-icon" style="width:38px;height:38px;background:var(--brand-soft);color:var(--brand-ink);flex:0 0 38px"><i class="bi bi-qr-code" style="font-size:var(--fs-section)"></i></span>
+<small class="text-muted">After your password, open the app on your phone and type the current 6-digit code. Works offline, nothing is sent by SMS.</small>
+</div>
+<div class="p3-security-note mb-3"><i class="bi bi-lightbulb-fill me-1"></i>Recommended — blocks sign-in even if your password leaks.</div>
+<form method="POST" action="{{ route('settings.2fa.setup') }}">
+@csrf
+<button class="btn btn-outline-success px-4"><i class="bi bi-shield-lock me-1"></i>Enable 2FA</button>
+</form>
+@endif
+</div>
+
+</div>
+</div>
+</div>
 
 
 </div>

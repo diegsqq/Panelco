@@ -32,10 +32,9 @@ class UploadSuggestTest extends TestCase
             ->assertSee('id="folderInput"', false)
             ->assertSee('id="badgeTitle"', false)
             ->assertSee('Pick a file first and P-ARCHIVE will fill these in for you.', false)
-            ->assertSee('id="access_level" class="up-access-btn" data-bs-toggle="modal" data-bs-target="#shareAccessModal"', false)
-            ->assertSee('id="shareAccessModal"', false)
-            ->assertSee('Share access')
-            ->assertSee('up to 1 GB.', false)
+            // Upload page redesign: access is a plain select, the share-access modal is gone.
+            ->assertSee('id="accessLevel', false)
+            ->assertSee('name="access_level"', false)
             ->assertSee('Upload files or a whole folder', false)
             ->assertSee('AbortController', false)
             ->assertDontSee('req.abort', false)
@@ -48,8 +47,7 @@ class UploadSuggestTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
         $this->actingAs($emp)->get(route('documents.upload', ['mode' => 'folder']))->assertOk()
-            ->assertSee('Choose a folder from your computer', false)
-            ->assertSee('All supported files inside the folder will be queued.', false)
+            ->assertSee('Choose folder', false)
             ->assertSee('webkitdirectory directory', false);
     }
 

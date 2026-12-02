@@ -104,20 +104,24 @@ class SettingsController extends Controller
         $user->last_name = $lastName;
         $user->name = $firstName . ' ' . $lastName;
         $user->employee_id = $newEmployeeId;
-        $user->job_title = isset($data['job_title']) && $data['job_title'] !== null ? trim($data['job_title']) : null;
+        // The profile form no longer shows job title or phone; only change them when they are sent.
+        if ($request->has('job_title')) {
+            $user->job_title = isset($data['job_title']) && $data['job_title'] !== null ? trim($data['job_title']) : null;
+        }
         $user->organization = isset($data['organization']) && $data['organization'] !== null ? trim($data['organization']) : null;
 
         $status = 'Your account details were updated.';
         $newPhonePending = false;
+        $newEmailPending = false;
 
         // Contact number changed → code goes to the CURRENT email
         // (email is the working channel until SMS is configured).
-        if ($newPhone !== $user->phone) {
+        if ($request->has('phone') && $newPhone !== $user->phone) {
             $user->pending_phone = $newPhone;
             $user->phone_change_code = (string) random_int(100000, 999999);
             $user->verification_expires_at = now()->addMinutes(30);
             $newPhonePending = true;
-        } else {
+        } elseif ($request->has('phone')) {
             $user->pending_phone = null;
             $user->phone_change_code = null;
         }

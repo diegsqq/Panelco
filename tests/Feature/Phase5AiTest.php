@@ -30,7 +30,7 @@ class FakeAiProvider implements AiProvider
         return ['category' => $pick, 'confidence' => 0.82];
     }
 
-    public function answer(string $question, array $passages): ?string
+    public function answer(string $question, array $passages, array $history = []): ?string
     {
         return 'Fake generated answer.';
     }
@@ -127,7 +127,7 @@ class Phase5AiTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
         $manager = User::where('email', 'manager@panelco3.local')->first();
         $doc = $this->makeTxt($emp, 'Some plain content');
-        $cat = DocumentCategory::where('name', 'Memorandums')->first();
+        $cat = DocumentCategory::where('name', 'Memorandum')->first();
 
         $this->actingAs($emp)->post(route('documents.approve', $doc), ['category_id' => $cat->id])->assertForbidden();
 
@@ -146,7 +146,7 @@ class Phase5AiTest extends TestCase
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
         $suggestedCategory = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
-        $correctedCategory = DocumentCategory::where('name', 'Memorandums')->firstOrFail();
+        $correctedCategory = DocumentCategory::where('name', 'Memorandum')->firstOrFail();
         $suggestedDepartment = Department::where('name', 'Administration')->firstOrFail();
         $targetDepartment = Department::where('name', 'ISD')->firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
@@ -251,7 +251,7 @@ class Phase5AiTest extends TestCase
         $this->assertNull($provider->classify('anything', ['Memorandums']));
     }
 
-    public function test_unmatched_text_falls_back_to_other_documents(): void
+    public function test_unmatched_text_gets_no_category_suggestion(): void
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
@@ -271,7 +271,8 @@ class Phase5AiTest extends TestCase
 
         $doc->refresh();
         $this->assertEquals('completed', $doc->processing_status);
-        $this->assertEquals('Other Documents', $doc->suggestedCategory->name);
+        // The folder taxonomy (c5e1009) has no catch-all "Other Documents" folder; unmatched text gets no suggestion.
+        $this->assertNull($doc->suggested_category_id);
         $this->assertNull($doc->category_id);
     }
 }

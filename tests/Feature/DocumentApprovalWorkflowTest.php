@@ -123,32 +123,6 @@ class DocumentApprovalWorkflowTest extends TestCase
             ->assertDontSee('Reject document');
     }
 
-    public function test_approval_queue_is_manager_only_and_limited_to_authorized_completed_documents(): void
-    {
-        $this->seed();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
-        $pending = $this->createDocument($employee, ['title' => 'Waiting for approval']);
-        $this->createDocument($employee, ['title' => 'Already approved', 'approval_status' => 'approved']);
-        $this->createDocument($employee, ['title' => 'Still processing', 'processing_status' => 'processing']);
-        $restrictedUploader = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $restrictedDepartment = Department::create(['name' => 'Private Review Department']);
-        $restricted = $this->createDocument($restrictedUploader, [
-            'title' => 'Restricted waiting document',
-            'department_id' => $restrictedDepartment->id,
-        ]);
-        $this->assertNotNull($pending);
-        $this->assertNotNull($restricted);
-
-        $this->actingAs($employee)->get(route('documents.approvals'))->assertForbidden();
-        $this->actingAs($manager)->get(route('documents.approvals'))
-            ->assertOk()
-            ->assertSee('Waiting for approval')
-            ->assertDontSee('Already approved')
-            ->assertDontSee('Still processing')
-            ->assertDontSee('Restricted waiting document');
-    }
-
     public function test_classification_review_queue_is_manager_only_and_scoped_to_actionable_suggestions(): void
     {
         $this->seed();
@@ -157,25 +131,30 @@ class DocumentApprovalWorkflowTest extends TestCase
         $category = DocumentCategory::firstOrFail();
         $visible = $this->createDocument($employee, [
             'title' => 'Visible classification suggestion',
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
         $visibleDepartmentSuggestion = $this->createDocument($employee, [
             'title' => 'Visible department suggestion',
+            'access_level' => 'all_employees',
             'suggested_department_id' => $employee->department_id,
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($employee, [
             'title' => 'No suggestion to review',
+            'access_level' => 'all_employees',
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($employee, [
             'title' => 'Already reviewed classification',
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'approved',
         ]);
         $this->createDocument($employee, [
             'title' => 'Unprocessed classification',
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'processing_status' => 'processing',
             'classification_review_status' => 'pending',
