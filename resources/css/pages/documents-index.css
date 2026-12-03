@@ -203,3 +203,16 @@ body:has(#libPage) main { overflow: visible !important; display: block !importan
     .lib-toolbar > * { min-width: 0; flex: 1 1 140px; }
     .lib-tabs { overflow-x: auto; max-width: 100%; }
 }
+
+/* When the table gets narrow (details panel open, small laptop), drop the columns
+   the details panel repeats so the document name keeps its room. */
+.lib-table-col { container-type: inline-size; }
+@container (max-width: 820px) {
+    .lib-table th:nth-child(5), .lib-table td:nth-child(5),
+    .lib-table th:nth-child(6), .lib-table td:nth-child(6) { display: none; }
+}
+@container (max-width: 600px) {
+    .lib-table th:nth-child(3), .lib-table td:nth-child(3) { display: none; }
+}
+/* Let the search/filter toolbar shrink and wrap instead of running under the details panel. */
+.lib-toolbar, .lib-tabs { flex: 1 1 auto; min-width: 0; max-width: 100%; }

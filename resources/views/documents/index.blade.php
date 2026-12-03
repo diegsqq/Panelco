@@ -59,7 +59,7 @@
                 </div>
 
                 <div class="lib-toolbar">
-                    <form method="GET" action="{{ route('documents.library') }}" class="d-flex flex-nowrap align-items-center gap-2 w-100" role="search" id="libFilterForm">
+                    <form method="GET" action="{{ route('documents.library') }}" class="d-flex flex-wrap align-items-center gap-2 w-100" role="search" id="libFilterForm">
                         @foreach(request()->except(['q','page']) as $k => $v)
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endforeach
