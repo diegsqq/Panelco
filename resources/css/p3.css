@@ -498,6 +498,7 @@ small, .small { font-size: var(--fs-meta); }
         [data-theme="dark"] .dropdown-item { color: var(--ink); }
         [data-theme="dark"] .dropdown-item:hover, [data-theme="dark"] .dropdown-item:focus { background: var(--surface-2); color: var(--ink); }
         [data-theme="dark"] .dropdown-divider { border-color: var(--line); }
+        .pagination { --bs-pagination-color: var(--brand-ink); --bs-pagination-hover-color: var(--brand-ink); --bs-pagination-focus-color: var(--brand-ink); --bs-pagination-active-bg: var(--brand); --bs-pagination-active-border-color: var(--brand); }
         [data-theme="dark"] .pagination { --bs-pagination-bg: var(--surface); --bs-pagination-border-color: var(--line); --bs-pagination-color: var(--brand-ink); --bs-pagination-hover-bg: var(--surface-2); --bs-pagination-hover-border-color: var(--brand-ink); --bs-pagination-active-bg: var(--brand); --bs-pagination-active-border-color: var(--brand); --bs-pagination-disabled-bg: var(--surface); --bs-pagination-disabled-border-color: var(--line); --bs-pagination-disabled-color: var(--ink-3); }
         [data-theme="dark"] .breadcrumb-item, [data-theme="dark"] .breadcrumb-item.active { color: var(--ink-3); }
         [data-theme="dark"] .text-success { color: var(--brand-ink) !important; }
