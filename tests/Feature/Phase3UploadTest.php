@@ -47,16 +47,16 @@ class Phase3UploadTest extends TestCase
         $contents = "Identical document contents for duplicate detection.\n";
 
         $this->actingAs($employee)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('original.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('original.pdf', $contents),
         ])->assertRedirect(route('documents.library'));
 
-        $original = Document::where('original_filename', 'original.txt')->firstOrFail();
+        $original = Document::where('original_filename', 'original.pdf')->firstOrFail();
         $this->assertSame(hash('sha256', $contents), $original->file_hash);
 
         $this->actingAs($employee)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('renamed-copy.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('renamed-copy.pdf', $contents),
         ])->assertRedirect(route('documents.library'))
-            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped identical file(s): renamed-copy.txt.');
+            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped identical file(s): renamed-copy.pdf.');
 
         $this->assertSame(1, Document::count());
         Queue::assertPushed(ProcessDocument::class, 1);
@@ -72,12 +72,12 @@ class Phase3UploadTest extends TestCase
 
         $this->actingAs($employee)->post(route('documents.store'), [
             'file' => [
-                UploadedFile::fake()->createWithContent('first.txt', $contents),
-                UploadedFile::fake()->createWithContent('second.txt', $contents),
+                UploadedFile::fake()->createWithContent('first.pdf', $contents),
+                UploadedFile::fake()->createWithContent('second.pdf', $contents),
             ],
         ])->assertRedirect(route('documents.library'))
             ->assertSessionHas('status', 'Document uploaded and queued for processing.')
-            ->assertSessionHas('warning', 'Skipped identical file(s): second.txt.');
+            ->assertSessionHas('warning', 'Skipped identical file(s): second.pdf.');
 
         $this->assertSame(1, Document::count());
         Queue::assertPushed(ProcessDocument::class, 1);
@@ -101,7 +101,7 @@ class Phase3UploadTest extends TestCase
         ]);
 
         $this->actingAs($employee)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('legacy-copy.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('legacy-copy.pdf', $contents),
         ])->assertRedirect(route('documents.library'))
             ->assertSessionHas('warning');
 
@@ -119,7 +119,7 @@ class Phase3UploadTest extends TestCase
         $contents = "Private record only the admin can see.\n";
 
         $this->actingAs($admin)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.pdf', $contents),
             'access_level' => 'private',
         ])->assertRedirect(route('documents.library'));
 
@@ -127,7 +127,7 @@ class Phase3UploadTest extends TestCase
 
         // Employee cannot see the admin's private copy, so it must not block them.
         $this->actingAs($employee)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.pdf', $contents),
         ])->assertRedirect(route('documents.library'))
             ->assertSessionHas('status', 'Document uploaded and queued for processing.')
             ->assertSessionMissing('warning');
@@ -171,26 +171,27 @@ class Phase3UploadTest extends TestCase
         $contents = "Shared record everyone can see.\n";
 
         $this->actingAs($admin)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.pdf', $contents),
             'access_level' => 'all_employees',
         ])->assertRedirect(route('documents.library'));
 
         $this->actingAs($employee)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('Daily Time Record.pdf', $contents),
         ])->assertRedirect(route('documents.library'))
-            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped identical file(s): Daily Time Record.txt.');
+            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped identical file(s): Daily Time Record.pdf.');
 
         $this->assertSame(1, Document::count());
     }
 
-    public function test_unsupported_file_rejected(): void
+    public function test_unsupported_file_is_skipped(): void
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
         $this->actingAs($emp)->post(route('documents.store'), [
             'file' => UploadedFile::fake()->create('evil.exe', 100, 'application/x-msdownload'),
-        ])->assertSessionHasErrors('file');
+        ])->assertRedirect(route('documents.library'))
+            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped unsupported file(s): evil.exe.');
 
         $this->assertEquals(0, Document::count());
     }
@@ -233,9 +234,9 @@ class Phase3UploadTest extends TestCase
 
         $this->actingAs($employee)->post(route('documents.store'), [
             'file' => [
-                UploadedFile::fake()->createWithContent('first.txt', 'First document'),
-                UploadedFile::fake()->createWithContent('second.txt', 'Second document'),
-                UploadedFile::fake()->createWithContent('third.txt', 'Third document'),
+                UploadedFile::fake()->createWithContent('first.pdf', 'First document'),
+                UploadedFile::fake()->createWithContent('second.pdf', 'Second document'),
+                UploadedFile::fake()->createWithContent('third.pdf', 'Third document'),
             ],
         ])->assertRedirect(route('documents.library'))
             ->assertSessionHas('status', '3 documents uploaded and queued for processing.');
@@ -544,5 +545,37 @@ class Phase3UploadTest extends TestCase
             ->assertDontSeeText('Department shared report');
         $this->get(route('documents.edit-content', $own))->assertOk();
         $this->get(route('documents.edit-content', $shared))->assertForbidden();
+    }
+
+    public function test_folder_upload_skips_unsupported_files_and_keeps_valid_ones(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        Queue::fake();
+        $emp = User::where('email', 'employee@panelco3.local')->firstOrFail();
+
+        $this->actingAs($emp)->post(route('documents.store'), ['file' => [
+            UploadedFile::fake()->create('memo.pdf', 10, 'application/pdf'),
+            UploadedFile::fake()->create('notes.txt', 1, 'text/plain'),
+            UploadedFile::fake()->create('photo.png', 1, 'image/png'),
+        ]])->assertRedirect(route('documents.library'))
+            ->assertSessionHas('warning', 'Skipped unsupported file(s): notes.txt, photo.png.');
+
+        $this->assertSame(['memo.pdf'], Document::pluck('original_filename')->all());
+    }
+
+    public function test_upload_with_only_unsupported_files_creates_nothing(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        Queue::fake();
+        $emp = User::where('email', 'employee@panelco3.local')->firstOrFail();
+
+        $this->actingAs($emp)->post(route('documents.store'), ['file' => [
+            UploadedFile::fake()->create('notes.txt', 1, 'text/plain'),
+        ]])->assertRedirect(route('documents.library'))
+            ->assertSessionHas('warning', 'No new documents were uploaded. Skipped unsupported file(s): notes.txt.');
+
+        $this->assertSame(0, Document::count());
     }
 }

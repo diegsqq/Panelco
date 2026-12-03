@@ -48,7 +48,7 @@ class DocumentVersionHistoryTest extends TestCase
         ]);
 
         $this->actingAs($employee)->put(route('documents.update', $document), [
-            'file' => UploadedFile::fake()->createWithContent('report-v2.txt', $newContents),
+            'file' => UploadedFile::fake()->createWithContent('report-v2.pdf', $newContents),
             'title' => 'Versioned report',
         ])->assertRedirect(route('documents.edit-content', $document));
 
@@ -61,7 +61,7 @@ class DocumentVersionHistoryTest extends TestCase
         $this->assertSame('documents/old.txt', $version->storage_path);
         $this->assertSame(2, $document->version_number);
         $this->assertSame($employee->id, $document->current_version_uploaded_by);
-        $this->assertSame('report-v2.txt', $document->original_filename);
+        $this->assertSame('report-v2.pdf', $document->original_filename);
         $this->assertSame(hash('sha256', $newContents), $document->file_hash);
         $this->assertSame('pending', $document->processing_status);
         $this->assertNull($document->extracted_text);
@@ -96,7 +96,7 @@ class DocumentVersionHistoryTest extends TestCase
         ]);
 
         $this->actingAs($employee)->put(route('documents.update', $document), [
-            'file' => UploadedFile::fake()->createWithContent('copy.txt', $contents),
+            'file' => UploadedFile::fake()->createWithContent('copy.pdf', $contents),
         ])->assertRedirect()
             ->assertSessionHas('status', 'Document updated.');
 
@@ -137,7 +137,7 @@ class DocumentVersionHistoryTest extends TestCase
         ]);
 
         $this->actingAs($employee)->put(route('documents.update', $document), [
-            'file' => UploadedFile::fake()->createWithContent('duplicate.txt', $oldContents),
+            'file' => UploadedFile::fake()->createWithContent('duplicate.pdf', $oldContents),
         ])->assertSessionHasErrors('file');
 
         $this->assertSame(2, $document->fresh()->version_number);

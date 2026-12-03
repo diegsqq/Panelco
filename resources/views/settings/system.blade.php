@@ -81,7 +81,7 @@
 </div>
 <div class="col-md-8">
 <label for="settingsAllowedExtensions" class="form-label">Allowed file types <span class="text-muted small">(comma-separated)</span></label>
-<input id="settingsAllowedExtensions" name="allowed_extensions" class="form-control" value="{{ old('allowed_extensions', $val('allowed_extensions', 'pdf,docx,txt,png,jpg,jpeg')) }}" required>
+<input id="settingsAllowedExtensions" name="allowed_extensions" class="form-control" value="{{ old('allowed_extensions', $val('allowed_extensions', 'pdf,docx')) }}" required>
 </div>
 <div class="col-md-6">
 <label for="settingsFailedCleanupDays" class="form-label">Auto-Delete Failed Docs (days)</label>

@@ -35,9 +35,6 @@ class DocumentController extends Controller
     public const ALLOWED_MIMES = [
         'application/pdf',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'text/plain',
-        'image/png',
-        'image/jpeg',
     ];
 
     public const MAX_KB = 1048576;
@@ -758,6 +755,7 @@ class DocumentController extends Controller
 
         $count = 0;
         $duplicates = [];
+        $unsupported = [];
         $duplicateDetector = app(DuplicateDocumentDetector::class);
         foreach ($files as $file) {
             $originalName = $file->getClientOriginalName();
@@ -769,7 +767,9 @@ class DocumentController extends Controller
             }
 
             if (! in_array($file->getMimeType(), $allowedMimes, true)) {
-                return back()->withErrors(['file' => 'Unsupported file type for ' . $originalName . '. Allowed: PDF, DOCX, TXT, PNG, JPEG.'])->withInput();
+                $unsupported[] = $originalName;
+
+                continue;
             }
 
             if ($file->getSize() > $maxKb * 1024) {
@@ -832,9 +832,12 @@ class DocumentController extends Controller
                 ? 'Document uploaded and queued for processing.'
                 : $count . ' documents uploaded and queued for processing.');
         }
-        if ($duplicates !== []) {
-            $response->with('warning', ($count === 0 ? 'No new documents were uploaded. ' : '')
-                . 'Skipped identical file(s): ' . implode(', ', $duplicates) . '.');
+        $skipped = array_filter([
+            $unsupported !== [] ? 'Skipped unsupported file(s): ' . implode(', ', $unsupported) . '.' : null,
+            $duplicates !== [] ? 'Skipped identical file(s): ' . implode(', ', $duplicates) . '.' : null,
+        ]);
+        if ($skipped !== []) {
+            $response->with('warning', ($count === 0 ? 'No new documents were uploaded. ' : '') . implode(' ', $skipped));
         }
 
         return $response;

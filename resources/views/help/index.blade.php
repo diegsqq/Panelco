@@ -9,7 +9,7 @@
         $faq = [
             'Documents' => [
                 ['How do I upload a document or a whole folder?',
-                    'Go to <a href="' . route('documents.upload') . '">Upload</a>. Drag files onto the box, or use <b>Choose files</b> or <b>Choose folder</b>. P-ARCHIVE accepts PDF, DOCX, TXT, PNG and JPG. For a single file it suggests a title, folder and date; you can change them before you press <b>Upload</b>.'],
+                    'Go to <a href="' . route('documents.upload') . '">Upload</a>. Drag files onto the box, or use <b>Choose files</b> or <b>Choose folder</b>. P-ARCHIVE accepts PDF and DOCX. For a single file it suggests a title, folder and date; you can change them before you press <b>Upload</b>.'],
                 ['Who can see my document?',
                     'New documents are private: only you and administrators can open them. Open the document in the <a href="' . route('documents.library') . '">Library</a> and use <b>Share access</b> to share it with specific people, with all employees, or with anyone who has the link. The Access column shows the current setting.'],
                 ['Why did my file fail to process?',

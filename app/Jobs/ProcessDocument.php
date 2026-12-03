@@ -200,8 +200,6 @@ class ProcessDocument implements ShouldQueue
         return match (strtolower(pathinfo($document->original_filename, PATHINFO_EXTENSION))) {
             'pdf' => 'PDF',
             'docx' => 'Word Document',
-            'txt' => 'Text File',
-            'png', 'jpg', 'jpeg' => 'Image',
             default => null,
         };
     }

@@ -16,6 +16,21 @@ class UploadSuggestTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** A real DOCX upload; each line of $text is its own section so extraction keeps the line breaks. */
+    private function docx(string $name, string $text): UploadedFile
+    {
+        $phpWord = new \PhpOffice\PhpWord\PhpWord();
+        // A 1970 created date is rejected as implausible, so the client file date hint is used instead.
+        $phpWord->getDocInfo()->setCreated(0);
+        foreach (explode("\n", $text) as $line) {
+            $phpWord->addSection()->addText($line);
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'docx');
+        $phpWord->save($tmp, 'Word2007');
+
+        return new UploadedFile($tmp, $name, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true);
+    }
+
     public function test_suggest_requires_auth(): void
     {
         $this->post(route('documents.suggest'), [])->assertRedirect('/login');
@@ -60,7 +75,7 @@ class UploadSuggestTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('file');
     }
 
-    public function test_suggest_fills_title_category_and_date_from_txt(): void
+    public function test_suggest_fills_title_category_and_date_from_docx(): void
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
@@ -69,7 +84,7 @@ class UploadSuggestTest extends TestCase
             . "Preventive maintenance conducted. Transformer inspection completed and repair performed by the crew.";
 
         $res = $this->actingAs($emp)->postJson(route('documents.suggest'), [
-            'file' => UploadedFile::fake()->createWithContent('feeder3.txt', $content),
+            'file' => $this->docx('feeder3.docx', $content),
         ]);
 
         $res->assertOk()
@@ -118,7 +133,7 @@ class UploadSuggestTest extends TestCase
         $hint = strtotime('2025-03-04') * 1000; // browser sends milliseconds
 
         $res = $this->actingAs($emp)->postJson(route('documents.suggest'), [
-            'file' => UploadedFile::fake()->createWithContent('notes.txt', 'Some notes with no stated date inside.'),
+            'file' => $this->docx('notes.docx', 'Some notes with no stated date inside.'),
             'file_last_modified' => $hint,
         ]);
 
@@ -132,7 +147,7 @@ class UploadSuggestTest extends TestCase
         $hint = strtotime('2025-03-04') * 1000;
 
         $res = $this->actingAs($emp)->postJson(route('documents.suggest'), [
-            'file' => UploadedFile::fake()->createWithContent('memo.txt', "Memorandum\nDated January 15, 2024\nBody text here."),
+            'file' => $this->docx('memo.docx', "Memorandum\nDated January 15, 2024\nBody text here."),
             'file_last_modified' => $hint,
         ]);
 
@@ -148,11 +163,11 @@ class UploadSuggestTest extends TestCase
         $hint = strtotime('2025-03-04') * 1000;
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('plain.txt', 'No date in this text at all.'),
+            'file' => UploadedFile::fake()->createWithContent('plain.pdf', 'No date in this text at all.'),
             'file_last_modified' => $hint,
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'plain.txt')->first();
+        $doc = Document::where('original_filename', 'plain.pdf')->first();
         $this->assertNotNull($doc);
         $this->assertEquals('2025-03-04', substr((string) $doc->document_date, 0, 10));
     }
@@ -166,12 +181,12 @@ class UploadSuggestTest extends TestCase
         $hint = strtotime('2025-03-04') * 1000;
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('plain2.txt', 'No date in this text at all.'),
+            'file' => UploadedFile::fake()->createWithContent('plain2.pdf', 'No date in this text at all.'),
             'file_last_modified' => $hint,
             'document_date' => '2024-01-15',
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'plain2.txt')->first();
+        $doc = Document::where('original_filename', 'plain2.pdf')->first();
         $this->assertEquals('2024-01-15', substr((string) $doc->document_date, 0, 10));
     }
 
@@ -183,11 +198,11 @@ class UploadSuggestTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('copy-title.txt', 'A repeated document copy.'),
+            'file' => UploadedFile::fake()->createWithContent('copy-title.pdf', 'A repeated document copy.'),
             'title' => 'Quarterly Report (1)',
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'copy-title.txt')->firstOrFail();
+        $doc = Document::where('original_filename', 'copy-title.pdf')->firstOrFail();
         $this->assertSame('Quarterly Report', $doc->title);
     }
 
@@ -199,11 +214,11 @@ class UploadSuggestTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('legacy-title.txt', 'Legacy repeated document.'),
+            'file' => UploadedFile::fake()->createWithContent('legacy-title.pdf', 'Legacy repeated document.'),
             'title' => 'Financial Ratios',
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'legacy-title.txt')->firstOrFail();
+        $doc = Document::where('original_filename', 'legacy-title.pdf')->firstOrFail();
         DB::table('documents')->where('id', $doc->id)->update(['title' => 'Financial Ratios (1) (1)']);
         $doc->refresh();
 
@@ -220,12 +235,12 @@ class UploadSuggestTest extends TestCase
         $other = User::where('email', 'admin@panelco3.local')->firstOrFail();
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('shared-access.txt', 'Shared document.'),
+            'file' => UploadedFile::fake()->createWithContent('shared-access.pdf', 'Shared document.'),
             'access_level' => 'link',
             'user_ids' => [$other->id],
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'shared-access.txt')->firstOrFail();
+        $doc = Document::where('original_filename', 'shared-access.pdf')->firstOrFail();
         $this->assertSame('link', $doc->access_level);
         $this->assertTrue($doc->authorizedUsers->contains($other->id));
     }
@@ -238,10 +253,10 @@ class UploadSuggestTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
 
         $this->actingAs($emp)->post(route('documents.store'), [
-            'file' => UploadedFile::fake()->createWithContent('maintenance.txt', 'Transformer maintenance completed.'),
+            'file' => UploadedFile::fake()->createWithContent('maintenance.pdf', 'Transformer maintenance completed.'),
         ])->assertRedirect(route('documents.library'));
 
-        $doc = Document::where('original_filename', 'maintenance.txt')->firstOrFail();
+        $doc = Document::where('original_filename', 'maintenance.pdf')->firstOrFail();
         $this->assertNull($doc->category_id);
     }
 

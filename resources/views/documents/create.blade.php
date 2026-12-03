@@ -38,7 +38,7 @@
                 <div id="zoneIdle" class="d-flex flex-column align-items-center">
                     <div class="up-zone-ico"><i class="bi bi-cloud-arrow-up"></i></div>
                     <p class="up-zone-title">Drag &amp; drop your files here</p>
-                    <p class="up-zone-sub">PDF, DOCX, TXT, PNG or JPG · up to {{ $maxLabel }} each</p>
+                    <p class="up-zone-sub">PDF or DOCX · up to {{ $maxLabel }} each</p>
                     <div class="d-flex gap-2 flex-wrap justify-content-center">
                         <button type="button" class="up-zone-btn" onclick="event.stopPropagation();document.getElementById('file').click()">
                             <i class="bi bi-file-earmark-plus"></i>Choose files
@@ -60,8 +60,8 @@
             <div id="fileSummary" class="up-files-count mt-2"></div>
         </div>
     </div>
-    <input id="file"        name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple @if($folderMode) webkitdirectory directory @endif required>
-    <input id="folderInput" name="file[]" type="file" class="d-none" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple webkitdirectory directory>
+    <input id="file"        name="file[]" type="file" class="d-none" accept=".pdf,.docx" multiple @if($folderMode) webkitdirectory directory @endif required>
+    <input id="folderInput" name="file[]" type="file" class="d-none" accept=".pdf,.docx" multiple webkitdirectory directory>
     <input type="hidden" name="file_last_modified" id="fileLastModified" value="">
     @error('file')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
 </div>

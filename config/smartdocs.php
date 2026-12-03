@@ -6,11 +6,8 @@ return [
         'allowed_mimes' => [
             'application/pdf',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'text/plain',
-            'image/png',
-            'image/jpeg',
         ],
-        'allowed_extensions' => ['pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg'],
+        'allowed_extensions' => ['pdf', 'docx'],
     ],
 
     // OCR binary for scanned documents / image uploads.

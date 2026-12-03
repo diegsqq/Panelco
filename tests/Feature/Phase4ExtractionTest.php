@@ -74,7 +74,7 @@ class Phase4ExtractionTest extends TestCase
         $doc->refresh();
         $this->assertEquals('completed', $doc->processing_status);
         $this->assertStringContainsString('Zone 4', $doc->extracted_text);
-        $this->assertEquals('Text File', $doc->document_type);
+        $this->assertNull($doc->document_type);
         $this->assertGreaterThanOrEqual(1, $doc->chunks()->count());
     }
 
