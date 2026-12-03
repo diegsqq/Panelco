@@ -236,4 +236,46 @@ class DocumentVersionHistoryTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'document.version_downloaded')
             ->where('entity_id', $document->id)->exists());
     }
+
+    public function test_restoring_a_version_makes_it_current_and_keeps_the_replaced_file_in_history(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        $owner = User::where('email', 'employee@panelco3.local')->firstOrFail();
+        Storage::disk('private')->put('documents/history.txt', 'Previous version contents');
+        Storage::disk('private')->put('documents/current.txt', 'Current');
+        $document = Document::create([
+            'uploaded_by' => $owner->id,
+            'original_filename' => 'current.txt',
+            'storage_path' => 'documents/current.txt',
+            'version_number' => 2,
+            'mime_type' => 'text/plain',
+            'file_size' => 7,
+            'processing_status' => 'completed',
+        ]);
+        $version = DocumentVersion::create([
+            'document_id' => $document->id,
+            'version_number' => 1,
+            'uploaded_by' => $owner->id,
+            'original_filename' => 'previous.txt',
+            'storage_path' => 'documents/history.txt',
+            'mime_type' => 'text/plain',
+            'file_size' => 25,
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('documents.versions.restore', [$document, $version]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $document->refresh();
+        $this->assertSame(3, (int) $document->version_number);
+        $this->assertSame('documents/history.txt', $document->storage_path);
+        $this->assertSame('previous.txt', $document->original_filename);
+        $this->assertSame($owner->id, (int) $document->current_version_uploaded_by);
+        $this->assertTrue(DocumentVersion::where('document_id', $document->id)
+            ->where('version_number', 2)->where('storage_path', 'documents/current.txt')->exists());
+        $this->assertTrue(AuditLog::where('action', 'document.version_restored')
+            ->where('entity_id', $document->id)->exists());
+    }
 }

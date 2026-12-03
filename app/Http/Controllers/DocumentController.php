@@ -1714,7 +1714,7 @@ class DocumentController extends Controller
             return back()->withErrors(['version' => 'The selected version file is no longer available.']);
         }
 
-        DB::transaction(function () use ($document, $version) {
+        DB::transaction(function () use ($document, $version, $request) {
             DocumentVersion::create([
                 'document_id' => $document->id,
                 'version_number' => $document->version_number,

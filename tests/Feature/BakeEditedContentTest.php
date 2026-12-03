@@ -68,6 +68,45 @@ class BakeEditedContentTest extends TestCase
         Queue::assertPushed(ProcessDocument::class, fn ($job) => $job->documentId === $document->id && $job->versionNumber === 2);
     }
 
+    public function test_bake_clears_content_with_no_text_without_creating_a_version(): void
+    {
+        Storage::fake('private');
+        Queue::fake();
+        $user = User::factory()->create();
+        $whitespace = $this->makeDocument($user, ['content' => "  \n\t ", 'content_footer' => '<p>&nbsp;</p>']);
+        $emptyMarkup = $this->makeDocument($user, ['content' => '<p> </p>', 'content_header' => '<p><br></p>']);
+
+        $this->artisan('smartdocs:bake-edited-content')->assertSuccessful();
+
+        foreach ([$whitespace, $emptyMarkup] as $document) {
+            $fresh = $document->fresh();
+            $this->assertNull($fresh->content);
+            $this->assertNull($fresh->content_header);
+            $this->assertNull($fresh->content_footer);
+            $this->assertSame(1, (int) $fresh->version_number);
+            $this->assertSame($document->storage_path, $fresh->storage_path);
+            $this->assertSame($document->file_hash, $fresh->file_hash);
+            $this->assertSame('text/plain', $fresh->mime_type);
+        }
+        $this->assertSame(0, DocumentVersion::count());
+        $this->assertSame(0, AuditLog::where('action', 'document.content_baked')->count());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_bake_converts_image_only_content(): void
+    {
+        Storage::fake('private');
+        Queue::fake();
+        $user = User::factory()->create();
+        $pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+        $document = $this->makeDocument($user, ['content' => '<p><img src="' . $pixel . '" alt=""></p>']);
+
+        $this->artisan('smartdocs:bake-edited-content')->assertSuccessful();
+
+        $this->assertSame(2, (int) $document->fresh()->version_number);
+        $this->assertSame(1, DocumentVersion::count());
+    }
+
     public function test_bake_is_a_no_op_when_no_document_has_edited_content(): void
     {
         Storage::fake('private');

@@ -6,6 +6,7 @@ use App\Jobs\ProcessDocument;
 use App\Models\AuditLog;
 use App\Models\Document;
 use App\Models\DocumentVersion;
+use App\Services\DocumentContentSanitizer;
 use App\Services\DocumentDocxExporter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class BakeEditedContent extends Command
     protected $signature = 'smartdocs:bake-edited-content';
     protected $description = 'Store in-app edited content as a new DOCX version of each document and clear the editor columns';
 
-    public function handle(DocumentDocxExporter $exporter): int
+    public function handle(DocumentDocxExporter $exporter, DocumentContentSanitizer $sanitizer): int
     {
         $documents = Document::query()
             ->where(function ($query) {
@@ -28,7 +29,20 @@ class BakeEditedContent extends Command
             ->orderBy('id')
             ->get();
 
+        $converted = 0;
         foreach ($documents as $document) {
+            $html = $sanitizer->sanitize($document->content)
+                . $sanitizer->sanitize($document->content_header)
+                . $sanitizer->sanitize($document->content_footer);
+            $text = preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($text === '' && stripos($html, '<img') === false) {
+                // Nothing worth keeping: an empty DOCX must not replace the real file.
+                $document->update(['content' => null, 'content_header' => null, 'content_footer' => null]);
+                $this->line("#{$document->id} {$document->original_filename}: no text, content cleared (not converted)");
+
+                continue;
+            }
+
             $binary = $exporter->export($document);
             $newPath = 'documents/' . now()->format('Y/m') . '/' . Str::uuid() . '.docx';
             if (! Storage::disk('private')->put($newPath, $binary)) {
@@ -87,10 +101,12 @@ class BakeEditedContent extends Command
             }
 
             ProcessDocument::dispatch($document->id, $document->version_number);
+            $converted++;
             $this->line("#{$document->id} {$document->original_filename}: version {$previousVersion} -> {$document->version_number}");
         }
 
-        $this->info("Converted {$documents->count()} document(s).");
+        $cleared = $documents->count() - $converted;
+        $this->info("Converted {$converted} document(s); cleared {$cleared} with no text.");
 
         return self::SUCCESS;
     }
