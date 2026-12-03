@@ -50,7 +50,11 @@ class AppServiceProvider extends ServiceProvider
             config(['session.lifetime' => $sessionTimeout]);
         }
         if (! empty($settings['allowed_extensions'])) {
-            $exts = array_values(array_filter(array_map('trim', explode(',', $settings['allowed_extensions']))));
+            // Clamp to the config list so an old saved setting cannot re-enable other types.
+            $exts = array_values(array_intersect(
+                array_map('strtolower', array_map('trim', explode(',', $settings['allowed_extensions']))),
+                config('smartdocs.upload.allowed_extensions'),
+            ));
             if ($exts !== []) {
                 config(['smartdocs.upload.allowed_extensions' => $exts]);
             }

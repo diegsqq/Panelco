@@ -218,7 +218,7 @@ class SettingsFeaturesTest extends TestCase
             'ai_temperature' => 0.2,
             'ai_max_tokens' => 2048,
             'upload_max_kb' => 1048576,
-            'allowed_extensions' => 'pdf,docx,txt,png,jpg,jpeg',
+            'allowed_extensions' => 'pdf,docx',
             'failed_cleanup_days' => 0,
         ])->assertRedirect();
 
@@ -231,9 +231,43 @@ class SettingsFeaturesTest extends TestCase
             'ai_temperature' => 0.2,
             'ai_max_tokens' => 2048,
             'upload_max_kb' => 1048577,
-            'allowed_extensions' => 'pdf,docx,txt,png,jpg,jpeg',
+            'allowed_extensions' => 'pdf,docx',
             'failed_cleanup_days' => 0,
         ])->assertSessionHasErrors('upload_max_kb');
+    }
+
+    public function test_saved_allowed_extensions_cannot_re_enable_other_upload_types(): void
+    {
+        Storage::fake('private');
+        $admin = $this->user(['role' => 'admin']);
+        $document = \App\Models\Document::create([
+            'uploaded_by' => $admin->id,
+            'original_filename' => 'current.pdf',
+            'storage_path' => 'documents/current.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 10,
+            'processing_status' => 'completed',
+        ]);
+
+        // An install that saved the old default before this setting was restricted.
+        Setting::set('allowed_extensions', 'pdf,docx,txt,png');
+        $this->app->getProvider(\App\Providers\AppServiceProvider::class)->boot();
+        $this->assertSame(['pdf', 'docx'], config('smartdocs.upload.allowed_extensions'));
+
+        $this->actingAs($admin)->put(route('documents.update', $document), [
+            'file' => UploadedFile::fake()->createWithContent('notes.txt', 'Plain text replacement.'),
+        ])->assertSessionHasErrors('file');
+        $this->assertSame('current.pdf', $document->fresh()->original_filename);
+
+        $this->actingAs($admin)->put(route('settings.update'), [
+            'app_name' => 'P-ARCHIVE',
+            'ai_temperature' => 0.2,
+            'ai_max_tokens' => 2048,
+            'upload_max_kb' => 1048576,
+            'allowed_extensions' => 'pdf,docx,txt',
+            'failed_cleanup_days' => 0,
+        ])->assertSessionHasErrors('allowed_extensions');
+        $this->assertSame('pdf,docx,txt,png', Setting::get('allowed_extensions'));
     }
 
     public function test_two_factor_setup_confirm_then_login_requires_code(): void
