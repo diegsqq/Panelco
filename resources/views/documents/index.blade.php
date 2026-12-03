@@ -8,6 +8,9 @@
     {{-- ── Header (audit P3-5): plain title, no slogan or stat strip ── --}}
     <x-page-header title="Library" :description="number_format($documents->total()) . ' ' . \Illuminate\Support\Str::plural('document', $documents->total()) . (request()->hasAny(['q', 'category_id', 'department_id']) || isset($category) ? ' match this view.' : ' you can open.')" class="mb-0">
         <x-slot:actions>
+            @if(auth()->user()->isManager())
+                <a href="{{ route('documents.trash') }}" class="btn btn-outline-secondary"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>{{ __('nav.recycle_bin') }}</a>
+            @endif
             <a href="{{ route('documents.upload') }}" class="btn btn-success"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Upload</a>
         </x-slot:actions>
     </x-page-header>

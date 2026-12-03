@@ -34,6 +34,16 @@ class NavigationTest extends TestCase
             ->assertDontSee('href="'.route('admin.users.index').'"', false);
     }
 
+    public function test_library_links_the_recycle_bin_for_managers_only(): void
+    {
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $link = 'href="'.route('documents.trash').'"';
+
+        $this->actingAs($manager)->get(route('documents.library'))->assertOk()->assertSee($link, false);
+        $this->actingAs($employee)->get(route('documents.library'))->assertOk()->assertDontSee($link, false);
+    }
+
     public function test_settings_and_admin_pages_use_the_main_sidebar(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
