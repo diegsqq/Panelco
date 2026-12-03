@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Conversation;
 use App\Models\Document;
+use App\Models\DocumentVersion;
 use App\Models\MessageSource;
 use App\Models\User;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\NullAiProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FakeChatAiProvider implements AiProvider
@@ -410,6 +412,42 @@ class Phase7ChatTest extends TestCase
 
         $last = $conv->messages()->where('role', 'assistant')->latest('id')->first();
         $this->assertStringContainsString('transformer', strtolower($last->content));
+    }
+
+    public function test_edit_request_in_chat_does_not_change_the_document(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        // A provider that offers an edit plan, the shape the removed edit service consumed.
+        app()->instance(AiProvider::class, new class extends FakeChatAiProvider
+        {
+            public function planEdit(string $instruction, string $documentText): ?array
+            {
+                return ['search' => 'budget', 'replace' => 'allocation'];
+            }
+        });
+        $emp = User::where('email', 'employee@panelco3.local')->first();
+        $text = 'The annual budget covers the substation budget.';
+        $doc = $this->completedDoc($emp, 'Budget Memo', $text);
+        Storage::disk('private')->put('documents/x.txt', $text);
+        $doc->forceFill(['file_hash' => hash('sha256', $text), 'version_number' => 1])->save();
+        $versions = DocumentVersion::count();
+        $question = 'Replace "budget" with "allocation" in this document';
+
+        $this->actingAs($emp)->postJson(route('documents.ask', $doc), ['question' => $question])
+            ->assertOk()
+            ->assertJsonStructure(['answer']);
+        // Document-scoped chat is where the old edit path ran.
+        $this->post(route('chat.store'), ['document_id' => $doc->id, 'question' => $question])
+            ->assertRedirect();
+
+        $doc->refresh();
+        $this->assertSame(hash('sha256', $text), $doc->file_hash);
+        $this->assertSame(1, (int) $doc->version_number);
+        $this->assertSame($text, $doc->extracted_text);
+        $this->assertSame($text, $doc->chunks()->first()->content);
+        $this->assertSame($text, Storage::disk('private')->get($doc->storage_path));
+        $this->assertSame($versions, DocumentVersion::count());
     }
 
     public function test_chat_index_shows_suggestion_chips(): void

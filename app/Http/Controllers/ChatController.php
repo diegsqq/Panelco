@@ -7,9 +7,7 @@ use App\Models\Conversation;
 use App\Models\Document;
 use App\Models\MessageSource;
 use App\Models\User;
-use App\Models\AuditLog;
 use App\Services\Ai\AiProvider;
-use App\Services\DocumentEditService;
 use App\Services\DocumentRetrievalService;
 use App\Support\MarkdownLite;
 use Illuminate\Http\JsonResponse;
@@ -174,14 +172,7 @@ class ChatController extends Controller
 
         $answer = $comparisonDocument !== null
             ? $this->generateComparisonAnswer(auth()->user(), $searchQuestion, $document, $comparisonDocument, $question)
-            : $this->generateAnswer(auth()->user(), $searchQuestion, $document, $question, allowEdit: $document !== null, history: $history);
-
-        // If the AI produced an edit plan (a "change X to Y" instruction on a
-        // document-scoped chat), apply the replacement to the document content
-        // right now so the user doesn't have to open the editor separately.
-        if (! empty($answer['edit']) && $document !== null) {
-            $this->applyEditPlan($document, $answer['edit'], auth()->user());
-        }
+            : $this->generateAnswer(auth()->user(), $searchQuestion, $document, $question, history: $history);
 
         $assistant = $conversation->messages()->create(['role' => 'assistant', 'content' => $answer['content']]);
 
@@ -266,46 +257,22 @@ class ChatController extends Controller
      * Answer a question from the document index. Shared by the chat pages
      * and the inline "Ask Lightning" button on the document page.
      *
-     * @return array{content: string, chunks: list<array{chunk: \App\Models\DocumentChunk, document: Document, score: int, excerpt: string}>, edit: ?array}
+     * @return array{content: string, chunks: list<array{chunk: \App\Models\DocumentChunk, document: Document, score: int, excerpt: string}>}
      */
     private function generateAnswer(
         User $user,
         string $searchQuestion,
         ?Document $document,
         string $question,
-        bool $allowEdit = false,
         array $history = []
     ): array {
         // Greetings and identity questions are answered directly.
         if ($reply = $this->smallTalk($question)) {
-            return ['content' => $reply, 'chunks' => [], 'edit' => null];
+            return ['content' => $reply, 'chunks' => []];
         }
 
         $retrieval = app(DocumentRetrievalService::class);
 
-        // Only the signed in-editor endpoint may return an edit. A plain
-        // "change X to Y" there is an instruction, not a factual question.
-        if ($allowEdit && $document !== null) {
-            $plan = app(DocumentEditService::class)
-                ->plan($question, $retrieval->fullDocumentText($document));
-
-            if ($plan !== null) {
-                if (! $user->can('update', $document)) {
-                    return [
-                        'content' => 'You do not have permission to edit this document.',
-                        'chunks' => [],
-                        'edit' => null,
-                    ];
-                }
-
-                return [
-                    'content' => 'Done. I changed "' . $plan['searchString'] . '" to "'
-                        . $plan['replaceString'] . '" in ' . $plan['occurrences'] . ' place(s).',
-                    'chunks' => [],
-                    'edit' => $plan,
-                ];
-            }
-        }
         // In-editor and document-scoped chat must see the whole document, not
         // just the first five indexed chunks or keyword-matched excerpts.
         $result = $document !== null
@@ -320,7 +287,7 @@ class ChatController extends Controller
                 ? 'This document is still being processed and is not available for searching yet. Please try again after processing is complete.'
                 : DocumentRetrievalService::statusMessage($result['status']);
 
-            return ['content' => $message, 'chunks' => [], 'edit' => null];
+            return ['content' => $message, 'chunks' => []];
         }
 
         $ai = app(AiProvider::class);
@@ -355,123 +322,9 @@ class ChatController extends Controller
                 . "\n\n_Showing direct excerpts — the AI service is temporarily unavailable, so no generated summary is provided._";
         }
 
-        return ['content' => $content, 'chunks' => $result['chunks'], 'edit' => null];
+        return ['content' => $content, 'chunks' => $result['chunks']];
     }
 
-    /**
-     * Apply a DocumentEditService plan to the document's stored content.
-     * Public so OnlyOfficeController can call it after a chat-based edit.
-     */
-    public function applyEditPlanPublic(Document $document, array $plan, User $user): void
-    {
-        $this->applyEditPlan($document, $plan, $user);
-    }
-
-    /**
-     * Apply a DocumentEditService plan to the document's stored content.
-     * Works on:
-     *  - The original .docx file (XML-level patch, preserves formatting)
-     *  - The HTML content field (in-app editor, if already edited)
-     *  - The plain-text extracted_text field
-     *  - Indexed chunks
-     */
-    private function applyEditPlan(Document $document, array $plan, User $user): void
-    {
-        $search  = $plan['searchString']  ?? '';
-        $replace = $plan['replaceString'] ?? '';
-
-        if ($search === '' || $search === $replace) {
-            return;
-        }
-
-        $changed = false;
-        $hadInAppContent = trim((string) $document->content) !== '';
-
-        // ── 1. Patch the original .docx when it has never been in-app edited ──
-        // This keeps the original formatting (tables, images, fonts) intact
-        // so OnlyOffice reloads a properly formatted file, not a plain-text export.
-        if (! $hadInAppContent
-            && trim((string) $document->storage_path) !== ''
-            && \Illuminate\Support\Facades\Storage::disk('private')->exists((string) $document->storage_path)
-            && strtolower(pathinfo((string) $document->storage_path, PATHINFO_EXTENSION)) === 'docx'
-        ) {
-            try {
-                $this->patchDocxFile($document, $search, $replace);
-                $changed = true;
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('AI edit: docx patch failed', [
-                    'document_id' => $document->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
-        // ── 2. Apply to the HTML content (in-app editor) ──────────────────
-        if ($hadInAppContent) {
-            $newContent = str_replace($search, $replace, (string) $document->content);
-            if ($newContent !== (string) $document->content) {
-                $document->content = $newContent;
-                $changed = true;
-            }
-        }
-
-        // ── 3. Apply to extracted_text ─────────────────────────────────────
-        if (trim((string) $document->extracted_text) !== '') {
-            $newText = str_replace($search, $replace, (string) $document->extracted_text);
-            if ($newText !== (string) $document->extracted_text) {
-                $document->extracted_text = $newText;
-                $changed = true;
-            }
-        }
-
-        if (! $changed) {
-            return;
-        }
-
-        $document->content_updated_at = now();
-        $document->content_updated_by = $user->id;
-        $document->save();
-
-        // ── 4. Update indexed chunks so searches reflect the edit ──────────
-        $document->chunks()
-            ->where('content', 'like', '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%')
-            ->each(function ($chunk) use ($search, $replace) {
-                $chunk->update(['content' => str_replace($search, $replace, (string) $chunk->content)]);
-            });
-
-        AuditLog::create([
-            'user_id'     => $user->id,
-            'action'      => 'document.content_updated',
-            'entity_type' => Document::class,
-            'entity_id'   => $document->id,
-            'metadata'    => [
-                'source'      => 'lightning_ai_chat',
-                'search'      => $search,
-                'replace'     => $replace,
-                'occurrences' => $plan['occurrences'] ?? 1,
-            ],
-        ]);
-    }
-
-    /**
-     * Patch a .docx file on the private disk by doing a find-and-replace
-     * directly inside its word/document.xml (and header/footer XMLs).
-     * Works by unzipping in memory, replacing, and rezipping.
-     */
-    /**
-     * Patch a .docx file on the private disk using an XML-aware run-merging
-     * approach that handles text split across multiple Word runs.
-     * Delegates to DocxPatcher service.
-     */
-    private function patchDocxFile(Document $document, string $search, string $replace): void
-    {
-        $patched = app(\App\Services\DocxPatcher::class)
-            ->patch((string) $document->storage_path, $search, $replace);
-
-        if (! $patched) {
-            throw new \RuntimeException("Search string not found in docx: {$search}");
-        }
-    }
     private function isBareRefusal(string $reply): bool
     {
         $normalized = mb_strtolower(trim(strip_tags($reply)));
@@ -545,16 +398,15 @@ class ChatController extends Controller
      * Shared answer generation for trusted server-side callers such as the
      * signed OnlyOffice chat endpoint.
      *
-     * @return array{content: string, chunks: list<array<string, mixed>>, edit: ?array}
+     * @return array{content: string, chunks: list<array<string, mixed>>}
      */
     public function answerForDocument(
         User $user,
         Document $document,
         string $question,
-        bool $allowEdit = false,
         array $history = []
     ): array {
-        return $this->generateAnswer($user, $question, $document, $question, $allowEdit, $history);
+        return $this->generateAnswer($user, $question, $document, $question, $history);
     }
 
     private function smallTalk(string $question): ?string
