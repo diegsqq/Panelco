@@ -149,7 +149,7 @@ class DatabaseSeeder extends Seeder
                 'employee_id' => '00001',
                 'name' => 'System Administrator',
                 'password' => Hash::make('P@55w0rd'),
-                'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
+                'must_change_password' => ! app()->environment('local', 'testing'), // real installs must replace the shared default; local demo logins skip it
                 'role' => User::ROLE_ADMIN,
                 'department_id' => $admin->id,
             ]
@@ -162,7 +162,7 @@ class DatabaseSeeder extends Seeder
                 'employee_id' => '00002',
                 'name' => 'Document Manager',
                 'password' => Hash::make('P@55w0rd'),
-                'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
+                'must_change_password' => ! app()->environment('local', 'testing'), // real installs must replace the shared default; local demo logins skip it
                 'role' => User::ROLE_MANAGER,
                 'department_id' => $it->id,
             ]
@@ -175,7 +175,7 @@ class DatabaseSeeder extends Seeder
                 'employee_id' => '00003',
                 'name' => 'Employee',
                 'password' => Hash::make('P@55w0rd'),
-                'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
+                'must_change_password' => ! app()->environment('local', 'testing'), // real installs must replace the shared default; local demo logins skip it
                 'role' => User::ROLE_EMPLOYEE,
                 'department_id' => $it->id,
             ]
