@@ -61,8 +61,6 @@ class DocumentController extends Controller
 
     public function folder(Request $request, DocumentCategory $category): View
     {
-        abort_unless($category->isReachableBy($request->user()), 403);
-
         $request->merge(['category_id' => $category->id]);
 
         return $this->renderLibrary($request);
@@ -83,7 +81,7 @@ class DocumentController extends Controller
         $uploaderIds = Document::query()->whereIn('id', $visibleIds)
             ->whereNotNull('uploaded_by')->distinct()->pluck('uploaded_by');
         $categories = DocumentCategory::whereIn('id', $categoryIds)->orderBy('name')->get();
-        $folders = DocumentCategory::visibleTo($request->user())->orderBy('name')->get();
+        $folders = DocumentCategory::orderBy('name')->get();
 
         // Accurate document count per category across ALL visible documents.
         $catDocCounts = Document::query()
@@ -251,7 +249,7 @@ class DocumentController extends Controller
 
     public function create(): View
     {
-        $categories = DocumentCategory::visibleTo(auth()->user())->orderBy('name')->get();
+        $categories = DocumentCategory::orderBy('name')->get();
         $users = User::where('id', '!=', auth()->id())->orderBy('name')->get();
 
         return view('documents.create', compact('categories', 'users'));
@@ -262,7 +260,7 @@ class DocumentController extends Controller
         $this->authorize('update', $document);
 
         $document->load('category');
-        $categories = DocumentCategory::visibleTo(auth()->user())->orderBy('name')->get();
+        $categories = DocumentCategory::orderBy('name')->get();
 
         return view('documents.edit', compact('document', 'categories'));
     }
@@ -280,11 +278,6 @@ class DocumentController extends Controller
             'sender' => ['nullable', 'string', 'max:255'],
             'recipient' => ['nullable', 'string', 'max:255'],
         ]);
-
-        if (! empty($data['category_id'])) {
-            $category = DocumentCategory::findOrFail($data['category_id']);
-            abort_unless($category->isVisibleTo($request->user()), 403);
-        }
 
         $payload = [
             'title' => trim((string) ($data['title'] ?? '')) !== '' ? $data['title'] : null,
@@ -438,8 +431,7 @@ class DocumentController extends Controller
         $title = app(UploadSuggester::class)->normalizeTitle(trim((string) $request->input('title', '')));
         $categoryId = $request->input('category_id') ?: null;
         if ($categoryId !== null) {
-            $category = DocumentCategory::findOrFail($categoryId);
-            abort_unless($category->isVisibleTo($request->user()), 403);
+            DocumentCategory::findOrFail($categoryId);
         }
         $documentDate = $request->input('document_date') ?: null;
         $fileLastModified = $request->input('file_last_modified');
@@ -951,7 +943,7 @@ class DocumentController extends Controller
 
     public function trash(Request $request): View
     {
-        abort_unless($request->user()->isManager(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $documents = Document::onlyTrashed()
             ->visibleTo($request->user())
@@ -1047,7 +1039,7 @@ class DocumentController extends Controller
 
     public function classificationReviews(Request $request): View
     {
-        abort_unless($request->user()->isManager(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $documents = $this->visibleToUser($request)
             ->where('processing_status', 'completed')
@@ -1088,7 +1080,7 @@ class DocumentController extends Controller
 
     public function shareDocument(Request $request, Document $document): RedirectResponse
     {
-        $this->authorize('update', $document);
+        $this->authorize('share', $document);
 
         $data = $request->validate([
             'access_level' => ['sometimes', 'required', Rule::in(['private', 'link', 'all_employees'])],
@@ -1201,7 +1193,7 @@ class DocumentController extends Controller
 
     public function storageUsage(Request $request): View
     {
-        abort_unless($request->user()->isAdmin() || $request->user()->isManager(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
 
         $usage = Document::query()
             ->selectRaw('mime_type, COUNT(*) as document_count, COALESCE(SUM(file_size),0) as total_bytes')

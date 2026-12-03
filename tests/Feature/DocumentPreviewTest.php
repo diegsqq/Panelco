@@ -89,7 +89,7 @@ class DocumentPreviewTest extends TestCase
         $this->assertStringContainsString('sandbox', (string) $response->headers->get('Content-Security-Policy'));
     }
 
-    public function test_preview_hides_edit_button_for_users_without_update_permission(): void
+    public function test_preview_offers_upload_new_version_to_any_viewer(): void
     {
         Storage::fake('private');
         $owner = User::factory()->create();
@@ -99,7 +99,7 @@ class DocumentPreviewTest extends TestCase
 
         $this->actingAs($viewer)->get(route('documents.preview', $document))
             ->assertOk()
-            ->assertDontSee('Upload new version', false);
+            ->assertSee('Upload new version', false);
     }
 
     public function test_text_preview_shows_extracted_or_original_text(): void

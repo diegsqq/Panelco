@@ -35,37 +35,30 @@ class DocumentPolicy
         return $this->canAccess($user, $document);
     }
 
+    // Anyone who can open a document may upload a new version of it.
     public function update(User $user, Document $document): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
-        if ($user->role === User::ROLE_MANAGER && $this->canAccess($user, $document)) {
-            return true;
-        }
+        return $this->canAccess($user, $document);
+    }
 
-        return (int) $document->uploaded_by === (int) $user->id;
+    // Changing who can see a document stays with its uploader and admins.
+    public function share(User $user, Document $document): bool
+    {
+        return $user->isAdmin() || (int) $document->uploaded_by === (int) $user->id;
     }
 
     public function delete(User $user, Document $document): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
-        if ($user->role === User::ROLE_MANAGER && $this->canAccess($user, $document)) {
-            return true;
-        }
-
-        return false;
+        return $user->isAdmin();
     }
 
     public function restore(User $user, Document $document): bool
     {
-        return $this->delete($user, $document);
+        return $user->isAdmin();
     }
 
     public function approve(User $user, Document $document): bool
     {
-        return $user->isAdmin() || ($user->role === User::ROLE_MANAGER && $this->canAccess($user, $document));
+        return $user->isAdmin();
     }
 }

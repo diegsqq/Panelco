@@ -8,6 +8,7 @@ use App\Models\MessageSource;
 use App\Models\User;
 use App\Services\DocumentRetrievalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -60,6 +61,53 @@ class Phase8SecurityTest extends TestCase
         $result = app(DocumentRetrievalService::class)->retrieve($admin, 'zebra deletion');
 
         $this->assertEquals(DocumentRetrievalService::STATUS_NO_DOCUMENTS, $result['status']);
+    }
+
+    public function test_member_cannot_delete_but_can_upload_new_version_of_visible_document(): void
+    {
+        Storage::fake('private');
+        $owner = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $member = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $doc = $this->completedDoc($owner, 'Shared Memo', 'shared memo text');
+        $doc->update(['access_level' => 'all_employees']);
+        Storage::disk('private')->put($doc->storage_path, 'old contents');
+
+        $this->actingAs($member)->delete(route('documents.destroy', $doc))->assertForbidden();
+        $this->assertNotSoftDeleted('documents', ['id' => $doc->id]);
+
+        $this->put(route('documents.update', $doc), [
+            'file' => UploadedFile::fake()->createWithContent('shared-memo-v2.pdf', 'new contents'),
+        ])->assertRedirect();
+        $this->assertSame(2, $doc->fresh()->version_number);
+    }
+
+    public function test_member_cannot_change_sharing_of_another_users_document(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $member = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $doc = $this->completedDoc($owner, 'Link Memo', 'link memo text');
+        $doc->update(['access_level' => 'link']);
+
+        $this->actingAs($member)
+            ->post(route('documents.share', $doc), ['access_level' => 'all_employees'])
+            ->assertForbidden();
+        $this->assertSame('link', $doc->fresh()->access_level);
+
+        $this->actingAs($owner)
+            ->post(route('documents.share', $doc), ['access_level' => 'all_employees'])
+            ->assertRedirect();
+        $this->assertSame('all_employees', $doc->fresh()->access_level);
+    }
+
+    public function test_storage_usage_is_admin_only(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_EMPLOYEE]))
+            ->get(route('documents.storage-usage'))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]))
+            ->get(route('documents.storage-usage'))
+            ->assertOk();
     }
 
     private function privateDocOfMemberA(): array

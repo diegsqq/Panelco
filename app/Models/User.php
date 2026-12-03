@@ -18,17 +18,15 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
-    public const ROLE_MANAGER = 'document_manager';
     public const ROLE_EMPLOYEE = 'employee';
 
-    public const ROLES = [self::ROLE_ADMIN, self::ROLE_MANAGER, self::ROLE_EMPLOYEE];
+    public const ROLES = [self::ROLE_ADMIN, self::ROLE_EMPLOYEE];
 
     /** Display label for a role (admin shows as "System Administrator"). */
     public static function roleLabel(?string $role): string
     {
         return match ($role) {
             self::ROLE_ADMIN => 'System Administrator',
-            self::ROLE_MANAGER => 'Document Manager',
             self::ROLE_EMPLOYEE => 'Employee',
             default => str_replace('_', ' ', (string) $role),
         };
@@ -118,11 +116,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Document::class, 'document_user')->withTimestamps();
     }
 
-    public function authorizedCategories(): BelongsToMany
-    {
-        return $this->belongsToMany(DocumentCategory::class, 'category_user', 'user_id', 'category_id')->withTimestamps();
-    }
-
     public function conversations(): HasMany
     {
         return $this->hasMany(Conversation::class);
@@ -177,10 +170,5 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
-    }
-
-    public function isManager(): bool
-    {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_MANAGER], true);
     }
 }

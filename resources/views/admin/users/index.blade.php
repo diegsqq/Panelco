@@ -80,7 +80,7 @@
 @forelse ($users as $u)
 <tr>
 <td class="fw-semibold">{{ $u->name }}</td><td class="text-break">{{ $u->employee_id ?? '—' }}</td>
-<td><span class="p3-badge {{ $u->role === \App\Models\User::ROLE_ADMIN ? 'p3-role-admin' : ($u->role === \App\Models\User::ROLE_MANAGER ? 'p3-role-manager' : '') }}">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
+<td><span class="p3-badge {{ $u->role === \App\Models\User::ROLE_ADMIN ? 'p3-role-admin' : '' }}">{{ \App\Models\User::roleLabel($u->role) }}</span></td>
 <td>@if($u->is_active)<span class="text-muted">Active</span>@else<span class="p3-badge p3-badge-danger">Inactive</span>@endif</td>
 <td>@if($u->two_factor_enabled)<i class="bi bi-check-lg text-success" aria-hidden="true"></i><span class="visually-hidden">Enabled</span>@else<span class="text-muted" aria-label="Not enabled">—</span>@endif</td>
 <td class="text-nowrap">{{ $u->last_successful_sign_in_at ? \Illuminate\Support\Carbon::parse($u->last_successful_sign_in_at)->format('d M Y') : 'Never' }}</td>

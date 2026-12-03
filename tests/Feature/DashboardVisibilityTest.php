@@ -25,8 +25,8 @@ class DashboardVisibilityTest extends TestCase
         // The seeder already creates "Employee Records" in the folder structure.
         $employeeCategory = DocumentCategory::firstOrCreate(['name' => 'Employee Records']);
         $suggestedCategory = DocumentCategory::create(['name' => 'Suggested Records']);
-        // Folders are listed by their own access level (2026-11-27); a private admin folder must stay hidden.
-        $adminCategory = DocumentCategory::create(['name' => 'Admin Records', 'access_level' => 'private', 'created_by' => $admin->id]);
+        // Folders have no access rules of their own; every member sees every folder.
+        $adminCategory = DocumentCategory::create(['name' => 'Admin Records']);
 
         $this->createDocument($employee, 'Employee record', [
             'category_id' => $employeeCategory->id,
@@ -46,7 +46,7 @@ class DashboardVisibilityTest extends TestCase
             ->assertOk()
             ->assertSee('Employee Records')
             ->assertSee('Suggested Records')
-            ->assertDontSee('Admin Records');
+            ->assertSee('Admin Records');
 
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
@@ -177,18 +177,14 @@ class DashboardVisibilityTest extends TestCase
         $this->assertTrue(Route::has('documents.workflow-comment'));
     }
 
-    public function test_pending_classification_review_preview_is_manager_scoped_and_excludes_empty_suggestions(): void
+    public function test_pending_classification_review_preview_is_admin_only_and_excludes_empty_suggestions(): void
     {
         $this->seed();
         $category = DocumentCategory::create(['name' => 'Suggested Category']);
-        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $uploader = User::factory()->create();
         $visible = $this->createDocument($uploader, 'Review visible suggestion', [
             'access_level' => 'all_employees',
-            'suggested_category_id' => $category->id,
-            'classification_review_status' => 'pending',
-        ]);
-        $this->createDocument($uploader, 'Private uploader suggestion', [
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
@@ -208,10 +204,8 @@ class DashboardVisibilityTest extends TestCase
             'classification_review_status' => 'pending',
         ]);
 
-        $response = $this->actingAs($manager)->get(route('dashboard'));
-        $response
-            ->assertOk()
-            ->assertDontSee('Private uploader suggestion');
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+        $response->assertOk();
         // The other shared documents appear in "Shared with me", so the review list is checked through view data.
         $this->assertSame(1, $response->viewData('pendingClassificationReviewCount'));
         $this->assertSame(

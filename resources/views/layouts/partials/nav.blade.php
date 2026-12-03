@@ -1,7 +1,7 @@
 @php
     $me = auth()->user();
     // Counts only where they ask for action; hidden when zero.
-    $reviewCount = $me->isManager()
+    $reviewCount = $me->isAdmin()
         ? \App\Models\Document::visibleTo($me)
             ->where('processing_status', 'completed')
             ->where('classification_review_status', 'pending')
@@ -18,9 +18,9 @@
             ['route' => 'chat.index', 'active' => ['chat.*'], 'icon' => 'lightning-charge', 'label' => __('nav.lightning')],
         ],
         __('nav.work') => array_values(array_filter([
-            $me->isManager() ? ['route' => 'documents.classification-reviews', 'active' => ['documents.classification-reviews'], 'icon' => 'check2-square', 'label' => __('nav.review_queue'), 'count' => $reviewCount] : null,
+            $me->isAdmin() ? ['route' => 'documents.classification-reviews', 'active' => ['documents.classification-reviews'], 'icon' => 'check2-square', 'label' => __('nav.review_queue'), 'count' => $reviewCount] : null,
             ['route' => 'queue.index', 'active' => ['queue.index'], 'icon' => 'arrow-repeat', 'label' => __('nav.processing'), 'count' => $failedCount, 'countTitle' => __('nav.failed')],
-            $me->isManager() ? ['route' => 'documents.trash', 'active' => ['documents.trash'], 'icon' => 'trash3', 'label' => __('nav.recycle_bin')] : null,
+            $me->isAdmin() ? ['route' => 'documents.trash', 'active' => ['documents.trash'], 'icon' => 'trash3', 'label' => __('nav.recycle_bin')] : null,
         ])),
     ];
     if ($me->isAdmin()) {

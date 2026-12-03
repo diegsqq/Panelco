@@ -14,10 +14,10 @@ class DocumentRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_manager_can_restore_accessible_soft_deleted_document_and_its_files(): void
+    public function test_admin_can_restore_soft_deleted_document_and_its_files(): void
     {
         Storage::fake('private');
-        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $uploader = User::factory()->create();
         $document = $this->createDocument($uploader, 'Recoverable report.txt', 'all_employees');
         $version = DocumentVersion::create([
@@ -29,32 +29,28 @@ class DocumentRecoveryTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 8,
         ]);
-        $hiddenDocument = $this->createDocument($uploader, 'Private finance report.txt');
-        $sharedDocument = $this->createDocument($uploader, 'Shared finance report.txt');
-        $manager->authorizedDocuments()->attach($sharedDocument->id);
+        $privateDocument = $this->createDocument($uploader, 'Private finance report.txt');
 
         Storage::disk('private')->put($document->storage_path, 'current');
         Storage::disk('private')->put($version->storage_path, 'previous');
         $document->delete();
-        $hiddenDocument->delete();
-        $sharedDocument->delete();
+        $privateDocument->delete();
 
         Storage::disk('private')->assertExists($document->storage_path);
         Storage::disk('private')->assertExists($version->storage_path);
 
-        $this->actingAs($manager)
+        $this->actingAs($admin)
             ->get(route('documents.trash'))
             ->assertOk()
             ->assertSee('Recoverable report.txt')
-            ->assertSee('Shared finance report.txt')
-            ->assertDontSee('Private finance report.txt');
+            ->assertSee('Private finance report.txt');
 
         $this->post(route('documents.restore', $document))
             ->assertRedirect(route('documents.trash'))
             ->assertSessionHas('status', 'Document restored.');
 
         $this->assertNotSoftDeleted('documents', ['id' => $document->id]);
-        $this->assertSoftDeleted('documents', ['id' => $hiddenDocument->id]);
+        $this->assertSoftDeleted('documents', ['id' => $privateDocument->id]);
         Storage::disk('private')->assertExists($document->storage_path);
         Storage::disk('private')->assertExists($version->storage_path);
         $this->assertDatabaseHas('audit_logs', [

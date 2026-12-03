@@ -643,7 +643,6 @@ body.p3-chat-layout { background: inherit; color: inherit; }
 /* ── Phase 3 shared bits ── */
 .p3-role-admin { background: var(--brand) !important; color: #fff !important; }
 [data-theme="dark"] .p3-role-admin { color: var(--canvas) !important; }
-.p3-role-manager { background: transparent !important; color: var(--brand-ink) !important; box-shadow: inset 0 0 0 1px var(--brand); }
 .p3-bar { height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .p3-bar > span { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
 

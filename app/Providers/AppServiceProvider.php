@@ -63,7 +63,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Document::class, DocumentPolicy::class);
 
         Gate::define('admin', fn (User $user) => $user->isAdmin());
-        Gate::define('manage-documents', fn (User $user) => $user->isManager());
 
         Event::listen(Login::class, [AuthenticationAuditListener::class, 'login']);
         Event::listen(Failed::class, [AuthenticationAuditListener::class, 'failed']);

@@ -327,12 +327,12 @@ class Phase7ChatTest extends TestCase
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
-        $manager = User::where('email', 'manager@panelco3.local')->first();
+        $other = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
         $this->actingAs($emp)->post(route('chat.store'), ['question' => 'anything here?']);
         $conv = Conversation::first();
 
-        $this->actingAs($manager)->get(route('chat.show', $conv))->assertForbidden();
-        $this->actingAs($manager)->post(route('chat.ask', $conv), ['question' => 'hi'])->assertForbidden();
+        $this->actingAs($other)->get(route('chat.show', $conv))->assertForbidden();
+        $this->actingAs($other)->post(route('chat.ask', $conv), ['question' => 'hi'])->assertForbidden();
     }
 
     public function test_greetings_answered_without_search(): void

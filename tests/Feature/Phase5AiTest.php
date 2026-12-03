@@ -50,29 +50,29 @@ class Phase5AiTest extends TestCase
         $this->assertNull($doc->category_id);
     }
 
-    public function test_manager_can_approve_employee_cannot(): void
+    public function test_admin_can_approve_employee_cannot(): void
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
-        $manager = User::where('email', 'manager@panelco3.local')->first();
+        $admin = User::where('email', 'admin@panelco3.local')->first();
         $doc = $this->makeTxt($emp, 'Some plain content');
         $doc->update(['access_level' => 'all_employees']);
         $cat = DocumentCategory::where('name', 'Memorandum')->first();
 
         $this->actingAs($emp)->post(route('documents.approve', $doc), ['category_id' => $cat->id])->assertForbidden();
 
-        $this->actingAs($manager)->post(route('documents.approve', $doc), ['category_id' => $cat->id])->assertRedirect();
+        $this->actingAs($admin)->post(route('documents.approve', $doc), ['category_id' => $cat->id])->assertRedirect();
         $doc->refresh();
         $this->assertEquals($cat->id, $doc->category_id);
         $this->assertSame('approved', $doc->classification_review_status);
-        $this->assertEquals($manager->id, $doc->classification_reviewed_by);
+        $this->assertEquals($admin->id, $doc->classification_reviewed_by);
     }
 
-    public function test_manager_can_correct_and_approve_category_suggestion(): void
+    public function test_admin_can_correct_and_approve_category_suggestion(): void
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
+        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $suggestedCategory = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
         $correctedCategory = DocumentCategory::where('name', 'Memorandum')->firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
@@ -83,7 +83,7 @@ class Phase5AiTest extends TestCase
             'suggested_category_reason' => 'AI model recommendation based on extracted document text.',
         ]);
 
-        $this->actingAs($manager)->post(route('documents.approve', $document), [
+        $this->actingAs($admin)->post(route('documents.approve', $document), [
             'category_id' => $correctedCategory->id,
             'review_note' => 'Verified against the document contents.',
         ])->assertRedirect();
@@ -91,7 +91,7 @@ class Phase5AiTest extends TestCase
         $document->refresh();
         $this->assertSame($correctedCategory->id, $document->category_id);
         $this->assertSame('approved', $document->classification_review_status);
-        $this->assertSame($manager->id, $document->classification_reviewed_by);
+        $this->assertSame($admin->id, $document->classification_reviewed_by);
         $this->assertSame('Verified against the document contents.', $document->classification_review_note);
         $this->assertNotEmpty($document->suggested_category_reason);
         $this->assertSame(
@@ -101,11 +101,11 @@ class Phase5AiTest extends TestCase
         );
     }
 
-    public function test_manager_can_reject_suggestions_and_rejection_is_audited(): void
+    public function test_admin_can_reject_suggestions_and_rejection_is_audited(): void
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
+        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $category = DocumentCategory::firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update([
@@ -114,13 +114,13 @@ class Phase5AiTest extends TestCase
             'classification_confidence' => 0.61,
         ]);
 
-        $this->actingAs($manager)->post(route('documents.reject-classification', $document), [
+        $this->actingAs($admin)->post(route('documents.reject-classification', $document), [
             'review_note' => 'The suggested category does not match the document.',
         ])->assertRedirect();
 
         $document->refresh();
         $this->assertSame('rejected', $document->classification_review_status);
-        $this->assertSame($manager->id, $document->classification_reviewed_by);
+        $this->assertSame($admin->id, $document->classification_reviewed_by);
         $this->assertSame('The suggested category does not match the document.', $document->classification_review_note);
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'document.classification_rejected',
@@ -136,13 +136,13 @@ class Phase5AiTest extends TestCase
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
+        $sharedWith = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
         $category = DocumentCategory::firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update(['suggested_category_id' => $category->id]);
-        $document->authorizedUsers()->attach($manager->id);
+        $document->authorizedUsers()->attach($sharedWith->id);
 
-        $this->actingAs($manager)->get(route('documents.preview', $document))->assertOk();
+        $this->actingAs($sharedWith)->get(route('documents.preview', $document))->assertOk();
         $this->actingAs($employee)->get(route('documents.preview', $document))->assertOk();
     }
 
@@ -179,11 +179,11 @@ class Phase5AiTest extends TestCase
         $this->assertNull($doc->category_id);
     }
 
-    public function test_classification_review_queue_is_manager_only_and_scoped_to_actionable_suggestions(): void
+    public function test_classification_review_queue_is_admin_only_and_scoped_to_actionable_suggestions(): void
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
+        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $category = DocumentCategory::firstOrFail();
         $visible = $this->createReviewDocument($employee, [
             'title' => 'Visible classification suggestion',
@@ -209,25 +209,18 @@ class Phase5AiTest extends TestCase
             'processing_status' => 'processing',
             'classification_review_status' => 'pending',
         ]);
-        $restrictedUploader = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $this->createReviewDocument($restrictedUploader, [
-            'title' => 'Restricted classification suggestion',
-            'suggested_category_id' => $category->id,
-            'classification_review_status' => 'pending',
-        ]);
 
         $this->actingAs($employee)->get(route('documents.classification-reviews'))
             ->assertForbidden();
 
-        $response = $this->actingAs($manager)->get(route('documents.classification-reviews'));
+        $response = $this->actingAs($admin)->get(route('documents.classification-reviews'));
         $response
             ->assertOk()
             ->assertSee('Review queue')
             ->assertSee('Visible classification suggestion')
             ->assertDontSee('No suggestion to review')
             ->assertDontSee('Already reviewed classification')
-            ->assertDontSee('Unprocessed classification')
-            ->assertDontSee('Restricted classification suggestion');
+            ->assertDontSee('Unprocessed classification');
         $this->assertSame(
             [$visible->id],
             $response->viewData('documents')->pluck('id')->all()

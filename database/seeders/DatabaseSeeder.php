@@ -115,17 +115,6 @@ class DatabaseSeeder extends Seeder
         );
 
         User::firstOrCreate(
-            ['email' => 'manager@panelco3.local'],
-            [
-                'employee_id' => '00002',
-                'name' => 'Document Manager',
-                'password' => Hash::make('P@55w0rd'),
-                'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
-                'role' => User::ROLE_MANAGER,
-            ]
-        );
-
-        User::firstOrCreate(
             ['email' => 'employee@panelco3.local'],
             [
                 'employee_id' => '00003',

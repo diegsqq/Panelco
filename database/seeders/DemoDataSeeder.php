@@ -18,7 +18,6 @@ class DemoDataSeeder extends Seeder
     public function run(): void
     {
         $admin = User::where('email', 'admin@panelco3.local')->first();
-        $manager = User::where('email', 'manager@panelco3.local')->first();
         $employee = User::where('email', 'employee@panelco3.local')->first();
 
         if (! $admin || ! $employee) {
@@ -30,8 +29,8 @@ class DemoDataSeeder extends Seeder
         $alerts = [
             [$employee, 'document_processed', 'Line inspection report is ready', 'Feeder 3 line inspection, Oct 2026 can now be searched.', false],
             [$employee, 'document_failed', 'Scanned memo could not be read', 'Memo 2026-114 is a scan without text. Upload a clearer copy or a PDF with text.', false],
-            [$employee, 'document_approved', 'Office order approved', 'Office Order No. 47, s. 2026 was approved by the Document Manager.', true],
-            [$manager ?? $admin, 'approval_requested', 'Work order waiting for approval', 'Work Order WO-2026-0312 (pole replacement, Brgy. Poblacion) needs your review.', false],
+            [$employee, 'document_approved', 'Office order approved', 'Office Order No. 47, s. 2026 was approved by an administrator.', true],
+            [$admin, 'approval_requested', 'Work order waiting for approval', 'Work Order WO-2026-0312 (pole replacement, Brgy. Poblacion) needs your review.', false],
             [$admin, 'storage_alert', 'Backup not configured', 'The encrypted local backup folder is missing. Set it up under System health.', false],
         ];
         foreach ($alerts as [$user, $type, $title, $message, $read]) {

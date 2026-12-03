@@ -48,7 +48,7 @@ class HomeController extends Controller
 
         $pendingClassificationReviews = collect();
         $pendingClassificationReviewCount = 0;
-        if ($user->isManager()) {
+        if ($user->isAdmin()) {
             $classificationReviewQuery = Document::visibleTo($user)
                 ->where('processing_status', 'completed')
                 ->where('classification_review_status', 'pending')
@@ -102,7 +102,7 @@ class HomeController extends Controller
             ->get();
         $folders = $categoryDistribution->sortByDesc('total')->values();
 
-        $categories = DocumentCategory::visibleTo($user)->orderBy('name')->get();
+        $categories = DocumentCategory::orderBy('name')->get();
         $recentConversations = Conversation::where('user_id', $user->id)
             ->latest()->limit(5)->get();
 
@@ -181,7 +181,7 @@ class HomeController extends Controller
 
         // ── Needs your attention (audit P3-2): only items with a count, each linking to its list ──
         $failedVisible = Document::visibleTo($user)->where('processing_status', 'failed')->count();
-        $reviewVisible = $user->isManager()
+        $reviewVisible = $user->isAdmin()
             ? Document::visibleTo($user)->where('processing_status', 'completed')
                 ->where('classification_review_status', 'pending')
                 ->whereNotNull('suggested_category_id')

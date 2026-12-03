@@ -14,9 +14,8 @@ class Phase2AuthTest extends TestCase
     public function test_seeded_roles_exist(): void
     {
         $this->seed();
-        $this->assertEquals(3, User::count());
+        $this->assertEquals(2, User::count());
         $this->assertTrue(User::where('email', 'admin@panelco3.local')->first()->isAdmin());
-        $this->assertEquals('document_manager', User::where('email', 'manager@panelco3.local')->first()->role);
         $this->assertEquals('employee', User::where('email', 'employee@panelco3.local')->first()->role);
     }
 

@@ -184,7 +184,7 @@ class Phase9AdminTest extends TestCase
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $user = User::factory()->create([
-            'role' => User::ROLE_MANAGER,
+            'role' => User::ROLE_EMPLOYEE,
             'two_factor_enabled' => true,
         ]);
         $lastSuccessfulSignIn = AuditLog::create([
@@ -207,7 +207,7 @@ class Phase9AdminTest extends TestCase
             ->assertOk()
             ->assertSee('Access review')
             ->assertSee('Active')
-            ->assertSee('Document Manager')
+            ->assertSee('Employee')
             ->assertSee('Enabled')
             ->assertSee($lastSuccessfulSignIn->created_at->format('d M Y, H:i'));
     }
@@ -849,31 +849,27 @@ class Phase9AdminTest extends TestCase
         $this->assertTrue(Hash::check('P@55w0rd', $created->password));
     }
 
-    public function test_document_manager_is_hidden_from_role_dropdowns(): void
+    public function test_role_select_offers_only_admin_and_employee(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
 
-        // New-account forms offer only Employee and System Administrator.
-        foreach (['index', 'create'] as $routeName) {
-            $html = $this->actingAs($admin)->get(route('admin.users.'.$routeName))->getContent();
-            $this->assertStringNotContainsString(
-                'value="document_manager"',
-                $html,
-                "Document Manager is still offered on {$routeName}"
-            );
-        }
-
-        // Editing an employee hides it; an existing manager keeps the option
-        // so the role stays visible and can still be migrated away.
+        $this->assertSame([User::ROLE_ADMIN, User::ROLE_EMPLOYEE], User::ROLES);
         $this->actingAs($admin)
-            ->get(route('admin.users.edit', $employee))
-            ->assertDontSee('value="document_manager"', false);
+            ->get(route('admin.users.create'))
+            ->assertOk()
+            ->assertDontSee('document_manager');
+    }
 
-        $this->actingAs($admin)
-            ->get(route('admin.users.edit', $manager))
-            ->assertSee('value="document_manager"', false);
+    public function test_migration_turns_document_managers_into_employees(): void
+    {
+        $user = User::factory()->create();
+        DB::table('users')->where('id', $user->id)->update(['role' => 'document_manager']);
+
+        // The drops are guarded, so running up() again only converts roles.
+        (require database_path('migrations/2026_12_03_000005_collapse_roles_and_category_access.php'))->up();
+
+        $this->assertSame(User::ROLE_EMPLOYEE, $user->fresh()->role);
+        $this->actingAs($user->fresh())->get(route('home'))->assertOk();
     }
 
     public function test_another_administrator_can_delete_system_administrator_after_admin_handoff(): void
