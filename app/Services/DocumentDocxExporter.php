@@ -11,6 +11,7 @@ use PhpOffice\PhpWord\Element\AbstractContainer;
 use PhpOffice\PhpWord\Element\TextRun;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\Shared\Text as SharedText;
 use PhpOffice\PhpWord\Style\ListItem as ListItemStyle;
 
@@ -44,6 +45,8 @@ class DocumentDocxExporter
 
     public function export(Document $document): string
     {
+        // PhpWord writes text raw by default, so a "&" in the content would produce a corrupt DOCX.
+        Settings::setOutputEscapingEnabled(true);
         $phpWord = new PhpWord();
         $section = $phpWord->addSection(PageLayout::sectionStyle(
             $document->page_paper ?? PageLayout::DEFAULTS['paper'],

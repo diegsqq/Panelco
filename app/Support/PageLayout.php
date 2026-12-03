@@ -81,7 +81,7 @@ final class PageLayout
 
     public static function twips(float $mm): int
     {
-        return (int) round($mm * 566.929133858);
+        return (int) round($mm * 1440 / 25.4);
     }
 
     /**
