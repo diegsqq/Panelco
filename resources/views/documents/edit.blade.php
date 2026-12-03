@@ -39,19 +39,6 @@
                     </select>
                     @error('category_id')<div id="categoryError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
-                @if (auth()->user()->isManager())
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold" for="department_id">Department</label>
-                    <select id="department_id" name="department_id" class="form-select @error('department_id') is-invalid @enderror" @error('department_id') aria-describedby="departmentError" aria-invalid="true" @enderror>
-                        <option value="">— None —</option>
-                        @foreach ($departments as $d)
-                            <option value="{{ $d->id }}" @selected((string) old('department_id', $document->department_id) === (string) $d->id)>{{ $d->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('department_id')<div id="departmentError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    <div class="form-text">Controls which departments can find this document.</div>
-                </div>
-                @endif
                 <div class="col-md-6">
                     <label class="form-label fw-semibold" for="document_date">Document date</label>
                     <input id="document_date" name="document_date" type="date" class="form-control @error('document_date') is-invalid @enderror" value="{{ old('document_date', $document->document_date?->format('Y-m-d')) }}" @error('document_date') aria-describedby="documentDateError" aria-invalid="true" @enderror>

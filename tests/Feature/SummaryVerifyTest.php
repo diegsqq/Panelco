@@ -20,7 +20,6 @@ class SummaryVerifyTest extends TestCase
             'storage_path' => 'documents/ratios.docx',
             'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             'file_size' => 100,
-            'department_id' => null,
             'processing_status' => 'completed',
             'summary' => $summary,
             'extracted_text' => $text,

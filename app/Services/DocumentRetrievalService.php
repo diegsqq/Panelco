@@ -49,10 +49,12 @@ class DocumentRetrievalService
                 return ['status' => self::STATUS_NO_MATCH, 'chunks' => []];
             }
 
-            $candidates = DocumentChunk::with(['document.category:id,name', 'document.department:id,name'])
+            $candidates = DocumentChunk::with(['document.category:id,name'])
                 ->whereHas('document', function ($q) use ($user, $documentId) {
-                    $this->applyVisibility($q, $user, $documentId);
-                    $q->where('processing_status', 'completed');
+                    $q->visibleTo($user)->where('processing_status', 'completed');
+                    if ($documentId !== null) {
+                        $q->whereKey($documentId);
+                    }
                 })
                 ->get();
 
@@ -166,49 +168,12 @@ class DocumentRetrievalService
 
     private function visibleDocuments(User $user, ?int $documentId = null)
     {
-        $query = Document::query();
+        $query = Document::visibleTo($user);
         if ($documentId !== null) {
             $query->whereKey($documentId);
         }
 
-        if ($user->role === User::ROLE_EMPLOYEE) {
-            $query->where('uploaded_by', $user->id);
-        } elseif (! $user->isAdmin()) {
-            $allowedDeptIds = $user->departments()->pluck('departments.id')
-                ->push($user->department_id)->filter()->unique()->values();
-            $query->where(function ($q) use ($user, $allowedDeptIds) {
-                $q->where('uploaded_by', $user->id)
-                    ->orWhereIn('department_id', $allowedDeptIds)
-                    ->orWhereNull('department_id')
-                    ->orWhereIn('id', $user->authorizedDocuments()->pluck('documents.id'));
-            });
-        }
-
         return $query;
-    }
-
-    private function applyVisibility($query, User $user, ?int $documentId = null): void
-    {
-        if ($documentId !== null) {
-            $query->where('documents.id', $documentId);
-        }
-
-        if ($user->isAdmin()) {
-            return;
-        }
-        if ($user->role === User::ROLE_EMPLOYEE) {
-            $query->where('documents.uploaded_by', $user->id);
-
-            return;
-        }
-        $allowedDeptIds = $user->departments()->pluck('departments.id')
-            ->push($user->department_id)->filter()->unique()->values();
-        $query->where(function ($q) use ($user, $allowedDeptIds) {
-            $q->where('uploaded_by', $user->id)
-                ->orWhereIn('department_id', $allowedDeptIds)
-                ->orWhereNull('department_id')
-                ->orWhereIn('documents.id', $user->authorizedDocuments()->pluck('documents.id'));
-        });
     }
 
     /** @return list<string> */
@@ -286,7 +251,6 @@ class DocumentRetrievalService
             $chunk->document->summary ?? '',
             is_array($chunk->document->keywords) ? implode(' ', $chunk->document->keywords) : ($chunk->document->keywords ?? ''),
             $chunk->document->category?->name ?? '',
-            $chunk->document->department?->name ?? '',
         ])));
         if ($meta !== '') {
             foreach ($terms as $term) {

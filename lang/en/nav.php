@@ -21,6 +21,5 @@ return array (
   'preferences' => 'Preferences',
   'users' => 'Users',
   'categories' => 'Categories',
-  'departments' => 'Departments',
   'logout' => 'Logout',
 );

@@ -100,11 +100,7 @@ class BenchmarkDocumentQueries extends Command
             'users' => function (Blueprint $t) {
                 $t->id(); $t->string('name'); $t->string('email')->unique();
                 $t->string('role')->default('employee'); $t->boolean('is_active')->default(true);
-                $t->foreignId('department_id')->nullable()->constrained('departments');
                 $t->timestamps();
-            },
-            'departments' => function (Blueprint $t) {
-                $t->id(); $t->string('name'); $t->timestamps();
             },
             'document_categories' => function (Blueprint $t) {
                 $t->id(); $t->string('name'); $t->timestamps();
@@ -112,10 +108,8 @@ class BenchmarkDocumentQueries extends Command
             'documents' => function (Blueprint $t) {
                 $t->id();
                 $t->foreignId('uploaded_by')->constrained('users');
-                $t->foreignId('department_id')->nullable()->constrained('departments');
                 $t->foreignId('category_id')->nullable()->constrained('document_categories');
                 $t->foreignId('suggested_category_id')->nullable()->constrained('document_categories');
-                $t->foreignId('suggested_department_id')->nullable()->constrained('departments');
                 $t->string('title'); $t->string('original_filename');
                 $t->string('storage_path'); $t->string('mime_type');
                 $t->integer('file_size'); $t->date('document_date')->nullable();
@@ -164,9 +158,6 @@ class BenchmarkDocumentQueries extends Command
             'name' => 'Bench Employee', 'email' => 'bench.employee@example.com',
             'role' => 'employee', 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
         ]);
-        $deptId = $db->table('departments')->insertGetId([
-            'name' => 'Bench Department', 'created_at' => now(), 'updated_at' => now(),
-        ]);
         $catId = $db->table('document_categories')->insertGetId([
             'name' => 'Bench Category', 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -175,7 +166,7 @@ class BenchmarkDocumentQueries extends Command
         $batch = 500;
         $chunkTextPool = [];
         foreach ($words as $w) {
-            $chunkTextPool[] = "The {$w} document covers operational details for the bench department.";
+            $chunkTextPool[] = "The {$w} document covers operational details for the bench library.";
         }
 
         for ($start = 0; $start < $documents; $start += $batch) {
@@ -193,10 +184,8 @@ class BenchmarkDocumentQueries extends Command
                 $rows[] = [
                     'id' => $documentId,
                     'uploaded_by' => $i % 2 === 0 ? $adminId : $employeeId,
-                    'department_id' => $deptId,
                     'category_id' => $catId,
                     'suggested_category_id' => null,
-                    'suggested_department_id' => null,
                     'title' => $title,
                     'original_filename' => Str::slug($title).'.txt',
                     'storage_path' => 'documents/'.Str::slug($title).'.txt',

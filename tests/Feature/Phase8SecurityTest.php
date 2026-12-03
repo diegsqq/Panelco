@@ -8,6 +8,7 @@ use App\Models\MessageSource;
 use App\Models\User;
 use App\Services\DocumentRetrievalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Phase8SecurityTest extends TestCase
@@ -23,7 +24,6 @@ class Phase8SecurityTest extends TestCase
             'storage_path' => 'documents/x.txt',
             'mime_type' => 'text/plain',
             'file_size' => strlen($text),
-            'department_id' => $uploader->department_id,
             'processing_status' => 'completed',
             'extracted_text' => $text,
         ]);
@@ -62,15 +62,41 @@ class Phase8SecurityTest extends TestCase
         $this->assertEquals(DocumentRetrievalService::STATUS_NO_DOCUMENTS, $result['status']);
     }
 
-    public function test_employee_cannot_access_department_shared_document(): void
+    private function privateDocOfMemberA(): array
     {
-        $this->seed();
-        $emp = User::where('email', 'employee@panelco3.local')->first();
-        $admin = User::where('email', 'admin@panelco3.local')->first();
-        $doc = $this->completedDoc($admin, 'IT Plans', 'giraffe network upgrade schedule');
-        $doc->update(['department_id' => $emp->department_id]);
+        Storage::fake('private');
+        $a = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $b = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $doc = $this->completedDoc($a, 'Pelican Budget Memo', 'pelican quarterly budget figures');
+        $doc->update(['access_level' => 'private', 'storage_path' => 'documents/pelican.pdf', 'mime_type' => 'application/pdf']);
+        Storage::disk('private')->put('documents/pelican.pdf', '%PDF-1.4 test');
 
-        $result = app(DocumentRetrievalService::class)->retrieve($emp, 'giraffe network');
+        return [$doc, $b];
+    }
+
+    public function test_document_shared_to_a_member_is_visible_everywhere(): void
+    {
+        [$doc, $b] = $this->privateDocOfMemberA();
+        $doc->authorizedUsers()->attach($b->id);
+
+        $this->actingAs($b)->get(route('documents.library'))->assertOk()->assertSee('Pelican Budget Memo');
+        $this->actingAs($b)->get(route('documents.preview', $doc))->assertOk();
+        $this->actingAs($b)->get(route('documents.download', $doc))->assertOk();
+
+        $result = app(DocumentRetrievalService::class)->retrieve($b, 'pelican budget');
+        $this->assertSame(DocumentRetrievalService::STATUS_OK, $result['status']);
+        $this->assertContains($doc->id, collect($result['chunks'])->pluck('document.id')->all());
+    }
+
+    public function test_private_document_of_another_member_is_hidden_everywhere(): void
+    {
+        [$doc, $b] = $this->privateDocOfMemberA();
+
+        $this->actingAs($b)->get(route('documents.library'))->assertOk()->assertDontSee('Pelican Budget Memo');
+        $this->actingAs($b)->get(route('documents.preview', $doc))->assertForbidden();
+        $this->actingAs($b)->get(route('documents.download', $doc))->assertForbidden();
+
+        $result = app(DocumentRetrievalService::class)->retrieve($b, 'pelican budget');
         $this->assertNotEquals(DocumentRetrievalService::STATUS_OK, $result['status']);
         $this->assertEmpty($result['chunks']);
     }

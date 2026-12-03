@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Jobs\ProcessDocument;
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\User;
@@ -250,7 +249,7 @@ class Phase3UploadTest extends TestCase
         $this->seed();
         Storage::fake('private');
         $admin = User::where('email', 'admin@panelco3.local')->first();
-        $other = User::factory()->create(['role' => 'employee', 'department_id' => null]);
+        $other = User::factory()->create(['role' => 'employee']);
 
         $path = 'documents/test.pdf';
         Storage::disk('private')->put($path, 'content');
@@ -260,7 +259,6 @@ class Phase3UploadTest extends TestCase
             'storage_path' => $path,
             'mime_type' => 'application/pdf',
             'file_size' => 7,
-            'department_id' => $admin->department_id,
             'processing_status' => 'completed',
         ]);
 
@@ -408,14 +406,13 @@ class Phase3UploadTest extends TestCase
             ->assertDontSeeText('Unrelated Memo');
     }
 
-    public function test_library_filters_category_department_uploader_and_document_date(): void
+    public function test_library_filters_category_uploader_and_document_date(): void
     {
         $this->seed();
         $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $otherEmployee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
         $category = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
-        $department = Department::where('name', 'ISD')->firstOrFail();
 
         $matching = Document::create([
             'uploaded_by' => $employee->id,
@@ -425,7 +422,6 @@ class Phase3UploadTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 100,
             'category_id' => $category->id,
-            'department_id' => $department->id,
             'document_date' => '2025-03-15',
             'processing_status' => 'completed',
         ]);
@@ -437,7 +433,6 @@ class Phase3UploadTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 100,
             'category_id' => $category->id,
-            'department_id' => $department->id,
             'document_date' => '2024-03-15',
             'processing_status' => 'completed',
         ]);
@@ -449,7 +444,6 @@ class Phase3UploadTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 100,
             'category_id' => $category->id,
-            'department_id' => $department->id,
             'document_date' => '2025-03-15',
             'processing_status' => 'completed',
         ]);
@@ -457,8 +451,6 @@ class Phase3UploadTest extends TestCase
         $library = $this->actingAs($admin);
         $categoryResponse = $library->get(route('documents.library', ['category_id' => $category->id]));
         $categoryResponse->assertOk()->assertSeeText('Maintenance Inspection');
-        $library->get(route('documents.library', ['department_id' => $department->id]))
-            ->assertOk()->assertSeeText('Maintenance Inspection');
         $library->get(route('documents.library', ['uploader_id' => $employee->id]))
             ->assertOk()->assertSeeText('Maintenance Inspection');
         $library->get(route('documents.library', [
@@ -468,7 +460,6 @@ class Phase3UploadTest extends TestCase
 
         $library->get(route('documents.library', [
             'category_id' => $category->id,
-            'department_id' => $department->id,
             'uploader_id' => $employee->id,
             'date_from' => '2025-03-01',
             'date_to' => '2025-03-31',
@@ -514,10 +505,7 @@ class Phase3UploadTest extends TestCase
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->first();
-        $otherEmployee = User::factory()->create([
-            'role' => User::ROLE_EMPLOYEE,
-            'department_id' => $employee->department_id,
-        ]);
+        $otherEmployee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
         $own = Document::create([
             'uploaded_by' => $employee->id,
             'title' => 'My private report',
@@ -525,24 +513,22 @@ class Phase3UploadTest extends TestCase
             'storage_path' => 'documents/mine.txt',
             'mime_type' => 'text/plain',
             'file_size' => 10,
-            'department_id' => $employee->department_id,
             'processing_status' => 'completed',
         ]);
         $shared = Document::create([
             'uploaded_by' => $otherEmployee->id,
-            'title' => 'Department shared report',
+            'title' => 'Colleague private report',
             'original_filename' => 'shared.txt',
             'storage_path' => 'documents/shared.txt',
             'mime_type' => 'text/plain',
             'file_size' => 10,
-            'department_id' => $employee->department_id,
             'processing_status' => 'completed',
         ]);
 
         $this->actingAs($employee)->get(route('documents.library'))
             ->assertOk()
             ->assertSeeText('My private report')
-            ->assertDontSeeText('Department shared report');
+            ->assertDontSeeText('Colleague private report');
         $this->get(route('documents.preview', $own))->assertOk();
         $this->get(route('documents.preview', $shared))->assertForbidden();
     }

@@ -164,13 +164,13 @@ small, .small { font-size: var(--fs-meta); }
     box-shadow: none !important;
 }
 /* Page-level icon tiles: keep the icon, drop the tinted square or circle behind it. */
-:is(.cfg-row-ico, .s-row-ico, .lg-brand-ico, .up-info-ico, .up-file-ico, .lib-stat-ico, .lib-dept-ico, .lib-detail-ico,
+:is(.cfg-row-ico, .s-row-ico, .lg-brand-ico, .up-info-ico, .up-file-ico, .lib-stat-ico, .lib-detail-ico,
     .wd-folder-ico, .wd-recent-ico, .wd-name-ico, .hp-card-ico, .hp-hero-ico, .hp-cta-ico, .nf-hero-ico, .nf-empty-ico, .nf-icon) {
     background: transparent !important;
     box-shadow: none !important;
     border: 0 !important;
 }
-:is(.cfg-row-ico, .s-row-ico, .lib-stat-ico, .lib-dept-ico, .lib-detail-ico, .hp-card-ico, .hp-cta-ico, .nf-empty-ico) { color: var(--ink-3) !important; }
+:is(.cfg-row-ico, .s-row-ico, .lib-stat-ico, .lib-detail-ico, .hp-card-ico, .hp-cta-ico, .nf-empty-ico) { color: var(--ink-3) !important; }
 /* Settings forms: a person or ID-card icon in front of every field is decoration. */
 #settingsShell .input-group > .input-group-text:first-child:has(> i.bi:only-child) { display: none; }
 #settingsShell .input-group > .input-group-text:first-child:has(> i.bi:only-child) + .form-control {

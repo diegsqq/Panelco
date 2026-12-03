@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ProcessDocument;
 use App\Models\AuditLog;
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentAccessLog;
 use App\Models\DocumentCategory;
@@ -50,7 +49,7 @@ class DocumentController extends Controller
 
     private function visibleToUser(Request $request)
     {
-        return Document::with(['category', 'department', 'uploader'])
+        return Document::with(['category', 'uploader'])
             ->visibleTo($request->user())
             ->latest();
     }
@@ -81,25 +80,10 @@ class DocumentController extends Controller
             })
             ->selectRaw('COALESCE(category_id, suggested_category_id) as category_id')
             ->distinct()->pluck('category_id');
-        $departmentIds = Document::query()->whereIn('id', $visibleIds)
-            ->where(function ($q) {
-                $q->whereNotNull('department_id')->orWhereNotNull('suggested_department_id');
-            })
-            ->selectRaw('COALESCE(department_id, suggested_department_id) as department_id')
-            ->distinct()->pluck('department_id');
         $uploaderIds = Document::query()->whereIn('id', $visibleIds)
             ->whereNotNull('uploaded_by')->distinct()->pluck('uploaded_by');
         $categories = DocumentCategory::whereIn('id', $categoryIds)->orderBy('name')->get();
         $folders = DocumentCategory::visibleTo($request->user())->orderBy('name')->get();
-        $departments = Department::whereIn('id', $departmentIds)->orderBy('name')->get();
-
-        // Accurate document count per department across ALL visible documents
-        // (not just the current paginated page).
-        $deptDocCounts = Document::query()
-            ->whereIn('id', $visibleIds)
-            ->selectRaw('COALESCE(department_id, suggested_department_id) as dept_id, COUNT(*) as cnt')
-            ->groupBy('dept_id')
-            ->pluck('cnt', 'dept_id');
 
         // Accurate document count per category across ALL visible documents.
         $catDocCounts = Document::query()
@@ -115,8 +99,8 @@ class DocumentController extends Controller
         $documents = $query->paginate(15)->appends($request->except(['page']));
 
         return view('documents.index', compact(
-            'documents', 'search', 'categories', 'folders', 'departments', 'uploaders', 'users', 'validated', 'sort',
-            'deptDocCounts', 'catDocCounts'
+            'documents', 'search', 'categories', 'folders', 'uploaders', 'users', 'validated', 'sort',
+            'catDocCounts'
         ));
     }
 
@@ -135,7 +119,6 @@ class DocumentController extends Controller
             fputcsv($output, [
                 'Title',
                 'Original filename',
-                'Department',
                 'Category',
                 'Processing status',
                 'Document date',
@@ -148,7 +131,6 @@ class DocumentController extends Controller
                     fputcsv($output, array_map($this->spreadsheetSafeValue(...), [
                         $document->title ?: $document->original_filename,
                         $document->original_filename,
-                        $document->department?->name ?? $document->suggestedDepartment?->name,
                         $document->category?->name ?? $document->suggestedCategory?->name,
                         $document->processing_status,
                         $document->document_date?->format('Y-m-d'),
@@ -174,7 +156,6 @@ class DocumentController extends Controller
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['pending', 'processing', 'completed', 'failed'])],
             'category_id' => ['nullable', 'integer', 'exists:document_categories,id'],
-            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'uploader_id' => ['nullable', 'integer', 'exists:users,id'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
@@ -191,7 +172,7 @@ class DocumentController extends Controller
      */
     private function filteredLibraryQuery(Request $request, array $validated): Builder
     {
-        $query = $this->visibleToUser($request)->with(['suggestedCategory', 'suggestedDepartment']);
+        $query = $this->visibleToUser($request)->with(['suggestedCategory']);
         $search = trim((string) ($validated['q'] ?? ''));
         if ($search !== '') {
             $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
@@ -208,12 +189,6 @@ class DocumentController extends Controller
         if (! empty($validated['category_id'])) {
             $query->whereRaw('COALESCE(documents.category_id, documents.suggested_category_id) = ?', [
                 (int) $validated['category_id'],
-            ]);
-        }
-
-        if (! empty($validated['department_id'])) {
-            $query->whereRaw('COALESCE(documents.department_id, documents.suggested_department_id) = ?', [
-                (int) $validated['department_id'],
             ]);
         }
 
@@ -286,11 +261,10 @@ class DocumentController extends Controller
     {
         $this->authorize('update', $document);
 
-        $document->load(['category', 'department']);
+        $document->load('category');
         $categories = DocumentCategory::visibleTo(auth()->user())->orderBy('name')->get();
-        $departments = Department::orderBy('name')->get();
 
-        return view('documents.edit', compact('document', 'categories', 'departments'));
+        return view('documents.edit', compact('document', 'categories'));
     }
 
     public function update(Request $request, Document $document): RedirectResponse
@@ -301,7 +275,6 @@ class DocumentController extends Controller
             'file' => ['sometimes', 'required', 'file', 'mimes:' . implode(',', config('smartdocs.upload.allowed_extensions')), 'max:' . config('smartdocs.upload.max_kb', self::MAX_KB)],
             'title' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'exists:document_categories,id'],
-            'department_id' => ['nullable', 'exists:departments,id'],
             'document_date' => ['nullable', 'date'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'sender' => ['nullable', 'string', 'max:255'],
@@ -313,8 +286,6 @@ class DocumentController extends Controller
             abort_unless($category->isVisibleTo($request->user()), 403);
         }
 
-        // Department drives who can see the document — only managers/admins
-        // may move it to another department.
         $payload = [
             'title' => trim((string) ($data['title'] ?? '')) !== '' ? $data['title'] : null,
             'category_id' => $data['category_id'] ?? null,
@@ -323,10 +294,6 @@ class DocumentController extends Controller
             'sender' => $data['sender'] ?? null,
             'recipient' => $data['recipient'] ?? null,
         ];
-        if ($request->user()->isManager()) {
-            $payload['department_id'] = $data['department_id'] ?? null;
-        }
-
         $file = $request->file('file');
         if ($file !== null) {
             $duplicateDetector = app(DuplicateDocumentDetector::class);
@@ -384,9 +351,6 @@ class DocumentController extends Controller
                         'classification_confidence' => null,
                         'suggested_category_id' => null,
                         'suggested_category_reason' => null,
-                        'suggested_department_id' => null,
-                        'suggested_department_reason' => null,
-                        'department_classification_confidence' => null,
                         'classification_review_status' => 'pending',
                         'classification_reviewed_at' => null,
                         'classification_reviewed_by' => null,
@@ -525,7 +489,6 @@ class DocumentController extends Controller
                 'current_version_uploaded_by' => $request->user()->id,
                 'mime_type' => $file->getMimeType(),
                 'file_size' => $file->getSize(),
-                'department_id' => $request->user()->department_id,
                 'category_id' => $categoryId,
                 'document_date' => $documentDate
                     ?? ($single ? app(UploadSuggester::class)->creationDate($file, $fileLastModified) : null),
@@ -833,32 +796,18 @@ class DocumentController extends Controller
         $this->authorize('approve', $document);
 
         $data = $request->validate([
-            'category_id' => ['nullable', 'required_without:department_id', 'exists:document_categories,id'],
-            'department_id' => ['nullable', 'required_without:category_id', 'exists:departments,id'],
+            'category_id' => ['required', 'exists:document_categories,id'],
             'review_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if (! $request->user()->isAdmin() && ! empty($data['department_id'])
-            && ! $request->user()->canAccessDepartment((int) $data['department_id'])) {
-            return back()->withErrors([
-                'department_id' => 'You cannot assign this document to a department you cannot access.',
-            ])->withInput();
-        }
-
         $reviewedAt = now();
-        $updates = [
+        $document->update([
             'classification_review_status' => 'approved',
             'classification_reviewed_at' => $reviewedAt,
             'classification_reviewed_by' => $request->user()->id,
             'classification_review_note' => $data['review_note'] ?? null,
-        ];
-        if (array_key_exists('category_id', $data)) {
-            $updates['category_id'] = $data['category_id'];
-        }
-        if (array_key_exists('department_id', $data)) {
-            $updates['department_id'] = $data['department_id'];
-        }
-        $document->update($updates);
+            'category_id' => $data['category_id'],
+        ]);
 
         AuditLog::create([
             'user_id' => $request->user()->id,
@@ -867,13 +816,9 @@ class DocumentController extends Controller
             'entity_id' => $document->id,
             'metadata' => [
                 'suggested_category_id' => $document->suggested_category_id,
-                'suggested_department_id' => $document->suggested_department_id,
                 'suggested_category_reason' => $document->suggested_category_reason,
-                'suggested_department_reason' => $document->suggested_department_reason,
                 'category_confidence' => $document->classification_confidence,
-                'department_confidence' => $document->department_classification_confidence,
                 'category_id' => $document->category_id,
-                'department_id' => $document->department_id,
                 'review_note' => $data['review_note'] ?? null,
             ],
         ]);
@@ -885,7 +830,7 @@ class DocumentController extends Controller
     {
         $this->authorize('approve', $document);
 
-        if ($document->suggested_category_id === null && $document->suggested_department_id === null) {
+        if ($document->suggested_category_id === null) {
             return back()->withErrors(['classification' => 'There are no suggestions to reject.']);
         }
 
@@ -908,11 +853,8 @@ class DocumentController extends Controller
             'entity_id' => $document->id,
             'metadata' => [
                 'suggested_category_id' => $document->suggested_category_id,
-                'suggested_department_id' => $document->suggested_department_id,
                 'category_confidence' => $document->classification_confidence,
-                'department_confidence' => $document->department_classification_confidence,
                 'suggested_category_reason' => $document->suggested_category_reason,
-                'suggested_department_reason' => $document->suggested_department_reason,
                 'review_note' => $data['review_note'] ?? null,
             ],
         ]);
@@ -1011,22 +953,11 @@ class DocumentController extends Controller
     {
         abort_unless($request->user()->isManager(), 403);
 
-        $query = Document::onlyTrashed()
-            ->with(['department', 'uploader'])
-            ->latest('deleted_at');
-        $user = $request->user();
-        if (! $user->isAdmin()) {
-            $allowedDeptIds = $user->departments()->pluck('departments.id')
-                ->push($user->department_id)->filter()->unique()->values();
-            $query->where(function ($q) use ($user, $allowedDeptIds) {
-                $q->where('uploaded_by', $user->id)
-                    ->orWhereIn('department_id', $allowedDeptIds)
-                    ->orWhereNull('department_id')
-                    ->orWhereIn('id', $user->authorizedDocuments()->withTrashed()->pluck('documents.id'));
-            });
-        }
-
-        $documents = $query->paginate(20);
+        $documents = Document::onlyTrashed()
+            ->visibleTo($request->user())
+            ->with('uploader')
+            ->latest('deleted_at')
+            ->paginate(20);
 
         return view('documents.trash', compact('documents'));
     }
@@ -1121,11 +1052,8 @@ class DocumentController extends Controller
         $documents = $this->visibleToUser($request)
             ->where('processing_status', 'completed')
             ->where('classification_review_status', 'pending')
-            ->where(function ($query) {
-                $query->whereNotNull('suggested_category_id')
-                    ->orWhereNotNull('suggested_department_id');
-            })
-            ->with(['uploader', 'department', 'suggestedCategory', 'suggestedDepartment'])
+            ->whereNotNull('suggested_category_id')
+            ->with(['uploader', 'suggestedCategory'])
             ->orderBy('created_at')
             ->paginate(15);
 
@@ -1275,12 +1203,16 @@ class DocumentController extends Controller
     {
         abort_unless($request->user()->isAdmin() || $request->user()->isManager(), 403);
 
-        $usage = \App\Models\Department::query()
-            ->leftJoin('documents', 'documents.department_id', '=', 'departments.id')
-            ->selectRaw('departments.id, departments.name, COUNT(documents.id) as document_count, COALESCE(SUM(documents.file_size),0) as total_bytes')
-            ->groupBy('departments.id', 'departments.name')
-            ->orderBy('departments.name')
-            ->get();
+        $usage = Document::query()
+            ->selectRaw('mime_type, COUNT(*) as document_count, COALESCE(SUM(file_size),0) as total_bytes')
+            ->groupBy('mime_type')
+            ->orderBy('mime_type')
+            ->get()
+            ->each(fn ($row) => $row->name = match ($row->mime_type) {
+                'application/pdf' => 'PDF',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'DOCX',
+                default => 'Other',
+            });
 
         $total = (int) Document::sum('file_size');
 

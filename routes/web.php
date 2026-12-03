@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\SystemHealthController;
-use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DocumentCategoryController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Auth;
@@ -111,7 +110,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('password-reset-requests/{passwordResetRequest}/approve', [App\Http\Controllers\PasswordResetRequestController::class, 'approve'])->name('password-reset-requests.approve');
     Route::post('password-reset-requests/{passwordResetRequest}/decline', [App\Http\Controllers\PasswordResetRequestController::class, 'decline'])->name('password-reset-requests.decline');
     Route::resource('users', UserController::class)->except(['show']);
-    Route::resource('departments', DepartmentController::class)->except(['show']);
     Route::resource('categories', DocumentCategoryController::class)->except(['show']);
     Route::post('categories/ai-keywords', [DocumentCategoryController::class, 'aiKeywords'])->name('categories.ai-keywords');
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');

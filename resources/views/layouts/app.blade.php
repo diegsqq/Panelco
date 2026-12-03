@@ -220,7 +220,6 @@
                     <div class="smn-section">Administration</div>
                     <a class="smn-item text-decoration-none" href="{{ route('admin.users.index') }}" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-people"></i> Users</a>
                     <a class="smn-item text-decoration-none" href="{{ route('admin.categories.index') }}" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-tags"></i> Categories</a>
-                    <a class="smn-item text-decoration-none" href="{{ route('admin.departments.index') }}" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-diagram-3"></i> Departments</a>
                     <a class="smn-item text-decoration-none" href="{{ route('admin.system-health.index') }}" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-heart-pulse"></i> System health</a>
                     <a class="smn-item text-decoration-none" href="{{ route('admin.audit-logs.index') }}" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-journal-text"></i> Audit logs</a>
                     @endcan
@@ -276,10 +275,6 @@
                                 <a href="{{ route('settings.index') }}" class="s-row-action" aria-label="Change phone in Settings" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal')).hide()"><i class="bi bi-chevron-right"></i></a>
                             </div>
                             @endif
-                            <div class="s-row">
-                                <div class="s-row-ico green"><i class="bi bi-building"></i></div>
-                                <div class="s-row-body"><div class="s-row-label">Department</div><div class="s-row-sub">{{ auth()->user()->department?->name ?? 'Not assigned' }}</div></div>
-                            </div>
                         </div>
                     </div>
 

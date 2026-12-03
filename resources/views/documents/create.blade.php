@@ -10,7 +10,6 @@
     $selectedUsers  = array_map('intval', (array) old('user_ids', []));
     $accessOptions  = [
         'private'       => ['label' => 'Only you',                    'hint' => 'Private; only you can access this document.'],
-        'department'    => ['label' => 'Your department',              'hint' => 'Accessible to people in your department.'],
         'all_employees' => ['label' => 'Everyone in the organization', 'hint' => 'Accessible to all internal users.'],
     ];
 @endphp

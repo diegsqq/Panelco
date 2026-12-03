@@ -55,7 +55,6 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
-        'department_id',
         'avatar_path',
         'job_title',
         'organization',
@@ -107,16 +106,6 @@ class User extends Authenticatable
         $letters = array_filter(array_map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)), $parts));
 
         return mb_substr(implode('', $letters), 0, 2) ?: 'U';
-    }
-
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class);
-    }
-
-    public function departments(): BelongsToMany
-    {
-        return $this->belongsToMany(Department::class)->withTimestamps();
     }
 
     public function uploadedDocuments(): HasMany
@@ -193,20 +182,5 @@ class User extends Authenticatable
     public function isManager(): bool
     {
         return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_MANAGER], true);
-    }
-
-    public function canAccessDepartment(?int $departmentId): bool
-    {
-        if ($this->isAdmin()) {
-            return true;
-        }
-        if ($departmentId === null) {
-            return true;
-        }
-        if ((int) $this->department_id === $departmentId) {
-            return true;
-        }
-
-        return $this->departments()->where('departments.id', $departmentId)->exists();
     }
 }

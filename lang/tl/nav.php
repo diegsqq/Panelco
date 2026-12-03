@@ -21,6 +21,5 @@ return array (
   'preferences' => 'Mga Kagustuhan',
   'users' => 'Mga Gumagamit',
   'categories' => 'Mga Kategorya',
-  'departments' => 'Mga Departamento',
   'logout' => 'Mag-log out',
 );

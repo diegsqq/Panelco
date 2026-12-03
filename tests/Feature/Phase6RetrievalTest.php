@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\User;
 use App\Services\DocumentRetrievalService;
@@ -13,7 +12,7 @@ class Phase6RetrievalTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function completedDoc(User $uploader, string $title, string $text, ?int $dept = null): Document
+    private function completedDoc(User $uploader, string $title, string $text): Document
     {
         $doc = Document::create([
             'uploaded_by' => $uploader->id,
@@ -22,7 +21,6 @@ class Phase6RetrievalTest extends TestCase
             'storage_path' => 'documents/x.txt',
             'mime_type' => 'text/plain',
             'file_size' => strlen($text),
-            'department_id' => $dept,
             'processing_status' => 'completed',
             'extracted_text' => $text,
         ]);
@@ -35,7 +33,7 @@ class Phase6RetrievalTest extends TestCase
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
-        $this->completedDoc($emp, 'Transformer Report', 'The damaged transformer was replaced by crew', $emp->department_id);
+        $this->completedDoc($emp, 'Transformer Report', 'The damaged transformer was replaced by crew');
 
         $result = app(DocumentRetrievalService::class)->retrieve($emp, 'damaged transformer');
 
@@ -47,13 +45,12 @@ class Phase6RetrievalTest extends TestCase
         $this->assertEquals('Transformer Report', $hit['document']->title);
     }
 
-    public function test_excludes_restricted_department_document(): void
+    public function test_excludes_private_document_of_another_user(): void
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
         $admin = User::where('email', 'admin@panelco3.local')->first();
-        $otherDept = Department::create(['name' => 'Secret Ops']);
-        $this->completedDoc($admin, 'Secret Plans', 'classified transformer vault codes', $otherDept->id);
+        $this->completedDoc($admin, 'Secret Plans', 'classified transformer vault codes');
 
         $result = app(DocumentRetrievalService::class)->retrieve($emp, 'transformer vault');
 
@@ -101,7 +98,7 @@ class Phase6RetrievalTest extends TestCase
     {
         $this->seed();
         $emp = User::where('email', 'employee@panelco3.local')->first();
-        $this->completedDoc($emp, 'General Memo', 'Please be informed about the holiday schedule', $emp->department_id);
+        $this->completedDoc($emp, 'General Memo', 'Please be informed about the holiday schedule');
 
         config(['smartdocs.retrieval.min_score' => 999]);
         $result = app(DocumentRetrievalService::class)->retrieve($emp, 'holiday schedule');

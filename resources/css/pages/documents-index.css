@@ -28,31 +28,6 @@ body:has(#libPage) main { flex: 1 1 auto; min-height: 0; overflow: hidden; displ
 [data-theme="dark"] .lib-stat-val  { color: var(--ink); }
 [data-theme="dark"] .lib-stat-lbl  { color: var(--ink-3); }
 
-/* ── Department cards ── */
-.lib-dept-section { position: relative; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: 1rem 1.25rem 1.1rem; }
-[data-theme="dark"] .lib-dept-section { background: var(--surface); border-color: var(--line); }
-.lib-dept-grid { display: grid; grid-template-rows: auto; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: .75rem; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: 2rem; padding: .1rem 2rem .25rem; scrollbar-width: none; }
-.lib-dept-grid::-webkit-scrollbar { display: none; }
-@media (max-width: 991.98px) { .lib-dept-grid { grid-auto-columns: minmax(170px, 1fr); } }
-@media (max-width: 575.98px)  { .lib-dept-grid { grid-auto-columns: minmax(150px, 1fr); } }
-.lib-dept-slider-btn { position: absolute; top: 64%; transform: translateY(-50%); z-index: 5; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--brand-line); background: var(--surface); color: var(--brand-ink); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-table); cursor: pointer; box-shadow: var(--shadow-2); transition: all .15s ease; }
-.lib-dept-slider-btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
-.lib-dept-slider-btn:disabled { opacity: .35; cursor: not-allowed; }
-[data-theme="dark"] .lib-dept-slider-btn { background: var(--surface-2); border-color: var(--brand-ink); color: var(--brand-ink); box-shadow: none; }
-.lib-dept-card { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); padding: .4rem .6rem; display: flex; flex-direction: row; align-items: center; gap: .6rem; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; text-decoration: none; }
-.lib-dept-card:hover { border-color: var(--brand-line); box-shadow: var(--shadow-2); }
-.lib-dept-card.active { border-color: var(--brand); background: var(--brand-soft); }
-[data-theme="dark"] .lib-dept-card { background: var(--surface-2); border-color: var(--line); }
-[data-theme="dark"] .lib-dept-card:hover { border-color: var(--brand-line); box-shadow: none; }
-[data-theme="dark"] .lib-dept-card.active { background: var(--brand-soft); border-color: var(--brand); }
-.lib-dept-ico  { width: 26px; height: 26px; border-radius: var(--radius); background: var(--canvas); display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: var(--fs-table); }
-[data-theme="dark"] .lib-dept-ico { background: var(--surface-2); color: var(--ink-3); }
-.lib-dept-card.active .lib-dept-ico { background: var(--brand-soft); color: var(--brand); }
-.lib-dept-name { font-weight: 700; font-size: var(--fs-meta); color: var(--ink); margin-top: .05rem; }
-.lib-dept-meta { font-size: var(--fs-meta); color: var(--ink-3); }
-[data-theme="dark"] .lib-dept-name { color: var(--ink); }
-[data-theme="dark"] .lib-dept-meta { color: var(--ink-3); }
-
 /* ── Main content area (table + optional detail panel) ── */
 .lib-content-row { display: flex; gap: .85rem; flex: 1 1 auto; min-height: 0; }
 .lib-table-col   { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--brand-line); border-radius: var(--radius-lg); overflow: hidden; }

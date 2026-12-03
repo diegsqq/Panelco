@@ -450,19 +450,7 @@ class ChatController extends Controller
             return false;
         }
 
-        $query = Document::whereIn('processing_status', ['pending', 'processing']);
-        if ($user->role === User::ROLE_EMPLOYEE) {
-            $query->where('uploaded_by', $user->id);
-        } elseif (! $user->isAdmin()) {
-            $allowedDeptIds = $user->departments()->pluck('departments.id')
-                ->push($user->department_id)->filter()->unique()->values();
-            $query->where(function ($q) use ($user, $allowedDeptIds) {
-                $q->where('uploaded_by', $user->id)
-                    ->orWhereIn('department_id', $allowedDeptIds)
-                    ->orWhereNull('department_id')
-                    ->orWhereIn('id', $user->authorizedDocuments()->pluck('documents.id'));
-            });
-        }
+        $query = Document::visibleTo($user)->whereIn('processing_status', ['pending', 'processing']);
 
         foreach ($terms as $term) {
             if ((clone $query)->where(function ($w) use ($term) {

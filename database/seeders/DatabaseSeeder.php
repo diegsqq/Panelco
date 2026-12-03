@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Department;
 use App\Models\DocumentCategory;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -12,25 +11,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $it = Department::firstOrCreate(
-            ['name' => 'ISD'],
-            ['description' => 'Information technology and network operations.']
-        );
-        $admin = Department::firstOrCreate(
-            ['name' => 'Administration'],
-            ['description' => 'Administrative records and approvals.']
-        );
-
-        foreach ([
-            'OGM',
-            'FSD',
-            'CSD',
-            'ASD',
-            'TSD',
-        ] as $departmentName) {
-            Department::firstOrCreate(['name' => $departmentName]);
-        }
-
         // ── PANELCO III DOCUMENTS folder structure ────────────────────────
         // Parent categories with their subfolders (parent_id supports hierarchy).
         $folderStructure = [
@@ -123,27 +103,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $admin = Department::firstOrCreate(
-            ['name' => 'Administration'],
-            ['description' => 'Administrative records and approvals.']
-        );
-
-        $it = Department::firstOrCreate(
-            ['name' => 'ISD'],
-            ['description' => 'Information technology and network operations.']
-        );
-
-        foreach ([
-            'OGM',
-            'FSD',
-            'CSD',
-            'ASD',
-            'TSD',
-        ] as $departmentName) {
-            Department::firstOrCreate(['name' => $departmentName]);
-        }
-
-        $adminUser = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@panelco3.local'],
             [
                 'employee_id' => '00001',
@@ -151,12 +111,10 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('P@55w0rd'),
                 'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
                 'role' => User::ROLE_ADMIN,
-                'department_id' => $admin->id,
             ]
         );
-        $adminUser->departments()->syncWithoutDetaching([$it->id, $admin->id]);
 
-        $manager = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'manager@panelco3.local'],
             [
                 'employee_id' => '00002',
@@ -164,10 +122,8 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('P@55w0rd'),
                 'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
                 'role' => User::ROLE_MANAGER,
-                'department_id' => $it->id,
             ]
         );
-        $manager->departments()->syncWithoutDetaching([$it->id]);
 
         User::firstOrCreate(
             ['email' => 'employee@panelco3.local'],
@@ -177,7 +133,6 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('P@55w0rd'),
                 'must_change_password' => ! app()->runningUnitTests(), // real installs must replace the shared default
                 'role' => User::ROLE_EMPLOYEE,
-                'department_id' => $it->id,
             ]
         );
     }

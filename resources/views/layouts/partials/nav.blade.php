@@ -5,7 +5,7 @@
         ? \App\Models\Document::visibleTo($me)
             ->where('processing_status', 'completed')
             ->where('classification_review_status', 'pending')
-            ->where(fn ($q) => $q->whereNotNull('suggested_category_id')->orWhereNotNull('suggested_department_id'))
+            ->whereNotNull('suggested_category_id')
             ->count()
         : 0;
     $failedCount = \App\Models\Document::visibleTo($me)->where('processing_status', 'failed')->count();
@@ -26,7 +26,6 @@
     if ($me->isAdmin()) {
         $sections[__('nav.admin')] = [
             ['route' => 'admin.users.index', 'active' => ['admin.users.*', 'admin.password-reset-requests.*'], 'icon' => 'people', 'label' => __('nav.users')],
-            ['route' => 'admin.departments.index', 'active' => ['admin.departments.*'], 'icon' => 'diagram-3', 'label' => __('nav.departments')],
             ['route' => 'admin.categories.index', 'active' => ['admin.categories.*'], 'icon' => 'tags', 'label' => __('nav.categories')],
             ['route' => 'admin.audit-logs.index', 'active' => ['admin.audit-logs.*'], 'icon' => 'journal-text', 'label' => __('nav.audit_log')],
             ['route' => 'admin.system-health.index', 'active' => ['admin.system-health.*'], 'icon' => 'heart-pulse', 'label' => __('nav.system_health')],

@@ -49,31 +49,14 @@ class HomeController extends Controller
         $pendingClassificationReviews = collect();
         $pendingClassificationReviewCount = 0;
         if ($user->isManager()) {
-            $classificationReviewQuery = Document::query()
+            $classificationReviewQuery = Document::visibleTo($user)
                 ->where('processing_status', 'completed')
                 ->where('classification_review_status', 'pending')
-                ->where(function ($query) {
-                    $query->whereNotNull('suggested_category_id')
-                        ->orWhereNotNull('suggested_department_id');
-                });
-
-            if (! $user->isAdmin()) {
-                $allowedDeptIds = $user->departments()->pluck('departments.id')
-                    ->push($user->department_id)->filter()->unique()->values();
-                $applyVisibility = function ($query) use ($user, $allowedDeptIds) {
-                    $query->where(function ($visible) use ($user, $allowedDeptIds) {
-                        $visible->where('uploaded_by', $user->id)
-                            ->orWhereIn('department_id', $allowedDeptIds)
-                            ->orWhereNull('department_id')
-                            ->orWhereIn('id', $user->authorizedDocuments()->pluck('documents.id'));
-                    });
-                };
-                $applyVisibility($classificationReviewQuery);
-            }
+                ->whereNotNull('suggested_category_id');
 
             $pendingClassificationReviewCount = (clone $classificationReviewQuery)->count();
             $pendingClassificationReviews = $classificationReviewQuery
-                ->with('uploader:id,name', 'suggestedCategory:id,name', 'suggestedDepartment:id,name')
+                ->with('uploader:id,name', 'suggestedCategory:id,name')
                 ->orderBy('created_at')
                 ->limit(5)
                 ->get([
@@ -82,12 +65,11 @@ class HomeController extends Controller
                     'original_filename',
                     'uploaded_by',
                     'suggested_category_id',
-                    'suggested_department_id',
                     'created_at',
                 ]);
         }
 
-        $recent = (clone $documentQuery)->with(['category', 'suggestedCategory', 'department'])
+        $recent = (clone $documentQuery)->with(['category', 'suggestedCategory'])
             ->latest()->limit(9)->get();
         $recentFiles = (clone $documentQuery)->with(['category', 'uploader:id,name'])
             ->latest()->limit(5)->get();
@@ -120,30 +102,7 @@ class HomeController extends Controller
             ->get();
         $folders = $categoryDistribution->sortByDesc('total')->values();
 
-        // Department distribution shows every department for all roles, so
-        // employees can see organization-wide totals, not only their uploads.
-        // Documents with neither a department nor a suggested one are left
-        // out, so no "Unassigned" row appears.
         $categories = DocumentCategory::visibleTo($user)->orderBy('name')->get();
-        $departmentDistribution = Document::query()
-            ->where(function ($q) {
-                $q->whereNotNull('department_id')->orWhereNotNull('suggested_department_id');
-            })
-            ->leftJoin('departments as resolved_department', function ($join) {
-                $join->on(
-                    'resolved_department.id',
-                    '=',
-                    DB::raw('COALESCE(documents.department_id, documents.suggested_department_id)')
-                );
-            })
-            ->selectRaw("COALESCE(resolved_department.name, 'Unassigned') as department_name, COUNT(documents.id) as total")
-            ->groupBy('resolved_department.name')
-            ->orderByDesc('total')
-            ->orderBy('department_name')
-            ->get()
-            ->reject(fn ($row) => $row->department_name === 'Unassigned')
-            ->values();
-
         $recentConversations = Conversation::where('user_id', $user->id)
             ->latest()->limit(5)->get();
 
@@ -225,7 +184,7 @@ class HomeController extends Controller
         $reviewVisible = $user->isManager()
             ? Document::visibleTo($user)->where('processing_status', 'completed')
                 ->where('classification_review_status', 'pending')
-                ->where(fn ($q) => $q->whereNotNull('suggested_category_id')->orWhereNotNull('suggested_department_id'))
+                ->whereNotNull('suggested_category_id')
                 ->count()
             : 0;
         $resetRequests = $user->isAdmin()
@@ -265,7 +224,6 @@ class HomeController extends Controller
             'categoryDistribution',
             'folders',
             'categories',
-            'departmentDistribution',
             'recentConversations',
             'monthlyUploads',
             'maxMonthlyUploads',

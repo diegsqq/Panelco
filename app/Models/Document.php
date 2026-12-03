@@ -16,14 +16,13 @@ class Document extends Model
     protected $fillable = [
         'uploaded_by', 'title', 'original_filename', 'storage_path', 'file_hash',
         'version_number', 'current_version_uploaded_by',
-        'mime_type', 'file_size', 'document_type', 'department_id',
-        'category_id', 'suggested_category_id', 'suggested_department_id',
-        'department_classification_confidence',
+        'mime_type', 'file_size', 'document_type',
+        'category_id', 'suggested_category_id',
         'document_date', 'summary', 'keywords', 'extracted_text',
         'processing_status', 'processing_error', 'classification_confidence',
         'classification_review_status',
         'classification_reviewed_at', 'classification_reviewed_by', 'classification_review_note',
-        'suggested_category_reason', 'suggested_department_reason',
+        'suggested_category_reason',
         'reference_number', 'sender', 'recipient',
         'tags', 'last_opened_at', 'view_count', 'access_level',
     ];
@@ -36,7 +35,6 @@ class Document extends Model
             'last_opened_at' => 'datetime',
             'classification_reviewed_at' => 'datetime',
             'classification_confidence' => 'decimal:4',
-            'department_classification_confidence' => 'decimal:4',
         ];
     }
 
@@ -76,11 +74,6 @@ class Document extends Model
         return $this->belongsTo(DocumentCategory::class, 'suggested_category_id');
     }
 
-    public function suggestedDepartment(): BelongsTo
-    {
-        return $this->belongsTo(Department::class, 'suggested_department_id');
-    }
-
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
@@ -109,11 +102,6 @@ class Document extends Model
     public function classificationReviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'classification_reviewed_by');
-    }
-
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class);
     }
 
     public function category(): BelongsTo

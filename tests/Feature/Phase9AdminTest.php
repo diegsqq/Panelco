@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Mail\SecurityAlert;
 use App\Models\AuditLog;
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\User;
@@ -68,53 +67,6 @@ class Phase9AdminTest extends TestCase
         $this->assertStringContainsString('meter', $cat->fresh()->keywords);
         $this->assertTrue(AuditLog::where('action', 'category.created')->exists());
         $this->assertTrue(AuditLog::where('action', 'category.updated')->exists());
-    }
-
-    public function test_admin_can_crud_department(): void
-    {
-        $this->seed();
-        $admin = User::where('email', 'admin@panelco3.local')->first();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-
-        foreach ([
-            'OGM',
-            'FSD',
-            'CSD',
-            'ISD',
-            'ASD',
-            'TSD',
-        ] as $officialDepartment) {
-            $this->assertDatabaseHas('departments', ['name' => $officialDepartment]);
-        }
-
-        $this->actingAs($employee)->post(route('admin.departments.store'), [
-            'name' => 'Unauthorized Department',
-        ])->assertForbidden();
-        $this->assertDatabaseMissing('departments', ['name' => 'Unauthorized Department']);
-
-        $this->actingAs($admin)->post(route('admin.departments.store'), [
-            'name' => 'Line Maintenance',
-            'description' => 'Poles and wires',
-            'keywords' => 'line patrol, pole replacement',
-        ])->assertRedirect(route('admin.departments.index'));
-        $dept = Department::where('name', 'Line Maintenance')->first();
-        $this->assertNotNull($dept);
-        $this->assertSame('line patrol, pole replacement', $dept->keywords);
-
-        $this->actingAs($admin)->delete(route('admin.departments.destroy', $dept))->assertRedirect();
-        $this->assertNull(Department::where('name', 'Line Maintenance')->first());
-        $this->assertTrue(AuditLog::where('action', 'department.deleted')->exists());
-    }
-
-    public function test_department_in_use_cannot_be_deleted(): void
-    {
-        $this->seed();
-        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
-        $department = Department::where('name', 'ISD')->firstOrFail();
-
-        $this->actingAs($admin)->delete(route('admin.departments.destroy', $department))
-            ->assertSessionHasErrors('department');
-        $this->assertDatabaseHas('departments', ['id' => $department->id]);
     }
 
     public function test_audit_log_viewer_admin_only(): void
@@ -231,14 +183,10 @@ class Phase9AdminTest extends TestCase
     public function test_admin_user_edit_summarizes_account_access_for_review(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $primary = Department::create(['name' => 'Review Primary Department']);
-        $additional = Department::create(['name' => 'Review Additional Department']);
         $user = User::factory()->create([
             'role' => User::ROLE_MANAGER,
-            'department_id' => $primary->id,
             'two_factor_enabled' => true,
         ]);
-        $user->departments()->sync([$additional->id]);
         $lastSuccessfulSignIn = AuditLog::create([
             'user_id' => $user->id,
             'action' => 'auth.login_succeeded',
@@ -260,8 +208,6 @@ class Phase9AdminTest extends TestCase
             ->assertSee('Access review')
             ->assertSee('Active')
             ->assertSee('Document Manager')
-            ->assertSee('Review Primary Department')
-            ->assertSee('Review Additional Department')
             ->assertSee('Enabled')
             ->assertSee($lastSuccessfulSignIn->created_at->format('d M Y, H:i'));
     }
@@ -273,7 +219,7 @@ class Phase9AdminTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.users.access-reviews.store', $user), [
-                'review_note' => 'Confirmed department access with the department head.',
+                'review_note' => 'Confirmed access with the team lead.',
             ])
             ->assertRedirect();
 
@@ -284,13 +230,13 @@ class Phase9AdminTest extends TestCase
             'entity_id' => $user->id,
         ]);
         $review = AuditLog::where('action', 'user.access_reviewed')->firstOrFail();
-        $this->assertSame('Confirmed department access with the department head.', $review->metadata['note']);
+        $this->assertSame('Confirmed access with the team lead.', $review->metadata['note']);
         $this->assertTrue($user->fresh()->is_active);
 
         $this->get(route('admin.users.edit', $user))
             ->assertOk()
             ->assertSee('Access review notes')
-            ->assertSee('Confirmed department access with the department head.');
+            ->assertSee('Confirmed access with the team lead.');
     }
 
     public function test_access_review_notes_require_text_and_are_admin_only(): void
@@ -695,92 +641,6 @@ class Phase9AdminTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $created->id]);
     }
 
-    public function test_saving_a_user_preserves_additional_departments(): void
-    {
-        $this->seed();
-        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $primary = Department::where('name', 'ISD')->firstOrFail();
-        $additional = Department::create(['name' => 'Additional Department']);
-        $employee->departments()->sync([$additional->id]);
-
-        $payload = [
-            'name' => $employee->name,
-            'email' => $employee->email,
-            'role' => User::ROLE_EMPLOYEE,
-            'department_id' => $primary->id,
-        ];
-
-        $payload['employee_id'] = $employee->employee_id;
-        $this->actingAs($admin)
-            ->put(route('admin.users.update', $employee), $payload)
-            ->assertRedirect(route('admin.users.index'));
-
-        $this->assertDatabaseHas('department_user', [
-            'user_id' => $employee->id,
-            'department_id' => $additional->id,
-        ]);
-    }
-
-    public function test_additional_department_access_can_be_removed_from_user_edit_form(): void
-    {
-        $this->seed();
-        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $first = Department::create(['name' => 'First Additional Department']);
-        $second = Department::create(['name' => 'Second Additional Department']);
-        $employee->departments()->sync([$first->id, $second->id]);
-
-        $this->actingAs($admin)
-            ->get(route('admin.users.index'))
-            ->assertOk()
-            ->assertDontSee('Additional Departments')
-            ->assertDontSee('name="departments[]"', false);
-
-        $this->actingAs($admin)
-            ->get(route('admin.users.create'))
-            ->assertOk()
-            ->assertDontSee('Additional Departments')
-            ->assertDontSee('name="departments[]"', false);
-
-        $this->actingAs($admin)
-            ->get(route('admin.users.edit', $employee))
-            ->assertOk()
-            ->assertSee('Additional Departments')
-            ->assertSee('name="departments[]"', false)
-            ->assertSee('value="'.$first->id.'" checked', false)
-            ->assertSee('value="'.$second->id.'" checked', false);
-
-        $this->put(route('admin.users.update', $employee), [
-            'name' => $employee->name,
-            'employee_id' => $employee->employee_id,
-            'role' => User::ROLE_EMPLOYEE,
-            'manage_departments' => '1',
-            'departments' => [$second->id],
-        ])->assertRedirect(route('admin.users.index'));
-
-        $this->assertDatabaseMissing('department_user', [
-            'user_id' => $employee->id,
-            'department_id' => $first->id,
-        ]);
-        $this->assertDatabaseHas('department_user', [
-            'user_id' => $employee->id,
-            'department_id' => $second->id,
-        ]);
-
-        $this->put(route('admin.users.update', $employee), [
-            'name' => $employee->name,
-            'employee_id' => $employee->employee_id,
-            'role' => User::ROLE_EMPLOYEE,
-            'manage_departments' => '1',
-        ])->assertRedirect(route('admin.users.index'));
-
-        $this->assertDatabaseMissing('department_user', [
-            'user_id' => $employee->id,
-            'department_id' => $second->id,
-        ]);
-    }
-
     public function test_admin_can_deactivate_and_reactivate_employee_accounts(): void
     {
         $this->seed();
@@ -1029,22 +889,18 @@ class Phase9AdminTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $systemAdministrator->id]);
     }
 
-    public function test_system_administrator_edit_hides_delete_access_and_additional_departments(): void
+    public function test_system_administrator_edit_hides_delete_access(): void
     {
         $this->seed();
         $systemAdministrator = User::where('email', 'admin@panelco3.local')->firstOrFail();
         $otherAdmin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $department = Department::create(['name' => 'Locked Department']);
-        $systemAdministrator->departments()->sync([$department->id]);
 
         $this->actingAs($otherAdmin)
             ->get(route('admin.users.edit', $systemAdministrator))
             ->assertOk()
             ->assertDontSee('Danger Zone')
-            ->assertDontSee('Account access')
-            ->assertDontSee('Additional Departments');
+            ->assertDontSee('Account access');
 
-        // Saving must not wipe departments hidden behind the removed field.
         $this->actingAs($otherAdmin)
             ->put(route('admin.users.update', $systemAdministrator), [
                 'name' => $systemAdministrator->name,
@@ -1052,11 +908,6 @@ class Phase9AdminTest extends TestCase
                 'role' => User::ROLE_ADMIN,
             ])
             ->assertRedirect(route('admin.users.index'));
-
-        $this->assertDatabaseHas('department_user', [
-            'user_id' => $systemAdministrator->id,
-            'department_id' => $department->id,
-        ]);
 
         // Account access is gone: deactivating a System Administrator is refused.
         $this->patch(route('admin.users.status', $systemAdministrator), ['is_active' => false])

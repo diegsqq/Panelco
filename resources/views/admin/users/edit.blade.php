@@ -39,29 +39,6 @@
 <label class="form-label">Role</label>
 <select name="role" class="form-select" required>@foreach (array_filter(\App\Models\User::ROLES, fn ($r) => $r !== \App\Models\User::ROLE_MANAGER || $user->role === \App\Models\User::ROLE_MANAGER) as $r)<option value="{{ $r }}" {{ old('role', $user->role) === $r ? 'selected' : '' }}>{{ \App\Models\User::roleLabel($r) }}</option>@endforeach</select>
 </div>
-<div class="col-md-4">
-<label class="form-label">Primary department</label>
-<select name="department_id" class="form-select"><option value="">— None —</option>@foreach ($departments as $d)<option value="{{ $d->id }}" {{ (string) old('department_id', $user->department_id) === (string) $d->id ? 'selected' : '' }}>{{ $d->name }}</option>@endforeach</select>
-</div>
-@unless ($user->isAdmin())
-<div class="col-12">
-<fieldset>
-<legend class="form-label">Additional Departments</legend>
-<input type="hidden" name="manage_departments" value="1">
-<small class="form-text text-muted d-block mb-2">Select the departments this user can access in addition to their primary department. Uncheck a department to remove access.</small>
-<div class="row g-2">
-@foreach ($departments as $d)
-<div class="col-md-6 col-lg-4">
-<div class="form-check">
-<input class="form-check-input" type="checkbox" name="departments[]" id="department-{{ $d->id }}" value="{{ $d->id }}" {{ in_array($d->id, $selectedDepartmentIds) ? 'checked' : '' }}>
-<label class="form-check-label" for="department-{{ $d->id }}">{{ $d->name }}</label>
-</div>
-</div>
-@endforeach
-</div>
-</fieldset>
-</div>
-@endunless
 </div>
 <div class="d-flex gap-2 mt-4">
 <button class="btn btn-outline-success px-4"><i class="bi bi-check-lg me-1"></i>Save changes</button>
@@ -77,15 +54,6 @@
 <dd class="col-sm-8"><span class="badge {{ $user->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $user->is_active ? 'Active' : 'Inactive' }}</span></dd>
 <dt class="col-sm-4 text-muted">Role</dt>
 <dd class="col-sm-8">{{ \App\Models\User::roleLabel($user->role) }}</dd>
-<dt class="col-sm-4 text-muted">Department access</dt>
-<dd class="col-sm-8">
-@if ($user->isAdmin())
-All departments (administrator access)
-@else
-<div>Primary: {{ $user->department?->name ?? 'None' }}</div>
-<div>Additional: {{ $user->departments->isNotEmpty() ? $user->departments->pluck('name')->join(', ') : 'None' }}</div>
-@endif
-</dd>
 <dt class="col-sm-4 text-muted">Two-factor authentication</dt>
 <dd class="col-sm-8">{{ $user->two_factor_enabled ? 'Enabled' : 'Not enabled' }}</dd>
 <dt class="col-sm-4 text-muted">Last successful sign-in</dt>

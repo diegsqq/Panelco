@@ -6,7 +6,7 @@
 <div class="lib-page" id="libPage">
 
     {{-- ── Header (audit P3-5): plain title, no slogan or stat strip ── --}}
-    <x-page-header title="Library" :description="number_format($documents->total()) . ' ' . \Illuminate\Support\Str::plural('document', $documents->total()) . (request()->hasAny(['q', 'category_id', 'department_id']) || isset($category) ? ' match this view.' : ' you can open.')" class="mb-0">
+    <x-page-header title="Library" :description="number_format($documents->total()) . ' ' . \Illuminate\Support\Str::plural('document', $documents->total()) . (request()->hasAny(['q', 'category_id']) || isset($category) ? ' match this view.' : ' you can open.')" class="mb-0">
         <x-slot:actions>
             <a href="{{ route('documents.upload') }}" class="btn btn-success"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Upload</a>
         </x-slot:actions>
@@ -64,12 +64,6 @@
                             <span class="input-group-text" style="background:var(--surface);border:0"><i class="bi bi-search" style="color:var(--brand)"></i></span>
                             <input type="search" name="q" value="{{ $search }}" class="form-control border-0" placeholder="Search by name, topic or keyword..." aria-label="Search documents" style="background:var(--surface)">
                         </div>
-                        <select name="department_id" class="form-select form-select-sm" aria-label="Filter by department" style="width:auto;border-color:var(--brand-line);color:var(--brand-ink);font-weight:600" onchange="this.form.submit()">
-                            <option value="">Department</option>
-                            @foreach($departments as $department)
-                                <option value="{{ $department->id }}" @selected((string)request('department_id') === (string)$department->id)>{{ $department->name }}</option>
-                            @endforeach
-                        </select>
                         <select name="category_id" class="form-select form-select-sm" aria-label="Filter by category" style="width:auto;border-color:var(--brand-line);color:var(--brand-ink);font-weight:600" onchange="this.form.submit()">
                             <option value="">Category</option>
                             @foreach($categories as $category)
@@ -128,11 +122,10 @@
                         @endphp
                         <tr class="lib-doc-row" data-id="{{ $doc->id }}"
                             data-title="{{ $doc->display_title }}"
-                            data-sub="{{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }} / {{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}"
+                            data-sub="{{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }}"
                             data-modified="{{ $doc->updated_at?->format('d M Y') ?? '—' }}"
                             data-status="{{ ucfirst($doc->processing_status ?? 'pending') }}"
                             data-version="v{{ $doc->version_number ?? '1' }}"
-                            data-dept="{{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}"
                             data-cat="{{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }}"
                             data-uploader="{{ $doc->uploader?->name ?? 'Unknown' }}"
                             data-filetype="{{ $fileType[0] }}"
@@ -152,7 +145,7 @@
                                             {{ $doc->display_title }}
                                         </a>
                                         <div style="font-size:var(--fs-meta);color:var(--ink-3)">
-                                            {{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }} / {{ $doc->department?->name ?? $doc->suggestedDepartment?->name ?? '—' }}
+                                            {{ $doc->category?->name ?? $doc->suggestedCategory?->name ?? 'Uncategorized' }}
                                         </div>
                                     </div>
                                 </div>
@@ -259,7 +252,6 @@
                 </a>
                 <hr class="lib-detail-divider">
                 <div class="lib-detail-meta">
-                    <div class="lib-detail-row"><span class="lib-detail-key">Department</span><span class="lib-detail-val" id="libDetailDept">—</span></div>
                     <div class="lib-detail-row"><span class="lib-detail-key">Category</span><span class="lib-detail-val" id="libDetailCat">—</span></div>
                     <div class="lib-detail-row"><span class="lib-detail-key">Owner</span><span class="lib-detail-val" id="libDetailOwner">—</span></div>
                     <div class="lib-detail-row"><span class="lib-detail-key">Updated</span><span class="lib-detail-val" id="libDetailUpdated">—</span></div>
@@ -366,7 +358,6 @@
         var d = row.dataset;
         document.getElementById('libDetailDocTitle').textContent  = d.title    || '—';
         document.getElementById('libDetailDocSub').textContent    = d.sub      || '—';
-        document.getElementById('libDetailDept').textContent      = d.dept     || '—';
         document.getElementById('libDetailCat').textContent       = d.cat      || '—';
         document.getElementById('libDetailOwner').textContent     = d.uploader || '—';
         document.getElementById('libDetailUpdated').textContent   = d.modified || '—';

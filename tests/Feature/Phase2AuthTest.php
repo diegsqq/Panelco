@@ -53,10 +53,8 @@ class Phase2AuthTest extends TestCase
         $this->assertTrue($emp->can('view', $doc));
         $this->assertTrue($admin->can('view', $doc));
         $this->assertFalse($other->can('view', $doc));
-        $doc->update(['department_id' => $emp->department_id]);
-        $other->update(['department_id' => null]);
-        $other->departments()->detach();
-        $this->assertFalse($other->can('view', $doc->fresh()));
+        $doc->authorizedUsers()->attach($other->id);
+        $this->assertTrue($other->can('view', $doc->fresh()));
     }
 
     public function test_register_disabled(): void

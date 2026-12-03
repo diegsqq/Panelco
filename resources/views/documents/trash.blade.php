@@ -23,7 +23,6 @@
                 <tr>
                     <th scope="col" style="width:2.5rem"><input type="checkbox" class="form-check-input" id="restoreAll" aria-label="Select all documents"></th>
                     <th scope="col">Document</th>
-                    <th scope="col">Department</th>
                     <th scope="col">Deleted</th>
                     <th scope="col">Uploaded by</th>
                     <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
@@ -37,7 +36,6 @@
                             <div class="fw-semibold p3-truncate" title="{{ $document->display_title }}">{{ $document->display_title }}</div>
                             <div class="p3-meta p3-truncate" title="{{ $document->original_filename }}">{{ $document->original_filename }}</div>
                         </td>
-                        <td>{{ $document->department?->name ?? '—' }}</td>
                         <td class="text-nowrap tabular">{{ $document->deleted_at->format('d M Y, H:i') }}</td>
                         <td>{{ $document->uploader?->name ?? 'Former user' }}</td>
                         <td class="text-end">

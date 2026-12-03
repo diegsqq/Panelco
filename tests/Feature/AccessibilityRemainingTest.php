@@ -92,8 +92,6 @@ class AccessibilityRemainingTest extends TestCase
             ->assertSee('data-pw-target="newUserPw"', false)
             ->assertSee('data-pw-target="newUserPwConfirm"', false)
             ->assertSee('aria-label="Show password"', false)
-            ->assertSee('for="newUserDepartment"', false)
-            ->assertSee('id="newUserDepartment"', false)
             ->assertSee('<th scope="col">Name</th>', false)
             ->assertSee('<span class="visually-hidden">Actions</span>', false);
     }
@@ -114,9 +112,7 @@ class AccessibilityRemainingTest extends TestCase
             ->assertSee('data-pw-target="standalonePw"', false)
             ->assertSee('data-pw-target="standalonePwConfirm"', false)
             ->assertSee('for="userRole"', false)
-            ->assertSee('id="userRole"', false)
-            ->assertSee('for="userDepartment"', false)
-            ->assertSee('id="userDepartment"', false);
+            ->assertSee('id="userRole"', false);
     }
 
     public function test_documents_trash_uses_column_scopes(): void

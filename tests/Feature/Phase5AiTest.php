@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Jobs\ProcessDocument;
 use App\Models\Document;
 use App\Models\DocumentCategory;
-use App\Models\Department;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Ai\AiProvider;
@@ -57,6 +56,7 @@ class Phase5AiTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
         $manager = User::where('email', 'manager@panelco3.local')->first();
         $doc = $this->makeTxt($emp, 'Some plain content');
+        $doc->update(['access_level' => 'all_employees']);
         $cat = DocumentCategory::where('name', 'Memorandum')->first();
 
         $this->actingAs($emp)->post(route('documents.approve', $doc), ['category_id' => $cat->id])->assertForbidden();
@@ -68,64 +68,37 @@ class Phase5AiTest extends TestCase
         $this->assertEquals($manager->id, $doc->classification_reviewed_by);
     }
 
-    public function test_manager_can_correct_and_approve_category_and_department_suggestions(): void
+    public function test_manager_can_correct_and_approve_category_suggestion(): void
     {
         $this->seed();
         $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
         $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
         $suggestedCategory = DocumentCategory::where('name', 'Maintenance Reports')->firstOrFail();
         $correctedCategory = DocumentCategory::where('name', 'Memorandum')->firstOrFail();
-        $suggestedDepartment = Department::where('name', 'Administration')->firstOrFail();
-        $targetDepartment = Department::where('name', 'ISD')->firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update([
+            'access_level' => 'all_employees',
             'suggested_category_id' => $suggestedCategory->id,
-            'suggested_department_id' => $suggestedDepartment->id,
             'classification_confidence' => 0.82,
-            'department_classification_confidence' => 0.75,
             'suggested_category_reason' => 'AI model recommendation based on extracted document text.',
-            'suggested_department_reason' => 'Matched department keywords in extracted text: records',
         ]);
 
         $this->actingAs($manager)->post(route('documents.approve', $document), [
             'category_id' => $correctedCategory->id,
-            'department_id' => $targetDepartment->id,
             'review_note' => 'Verified against the document contents.',
         ])->assertRedirect();
 
         $document->refresh();
         $this->assertSame($correctedCategory->id, $document->category_id);
-        $this->assertSame($targetDepartment->id, $document->department_id);
         $this->assertSame('approved', $document->classification_review_status);
         $this->assertSame($manager->id, $document->classification_reviewed_by);
         $this->assertSame('Verified against the document contents.', $document->classification_review_note);
         $this->assertNotEmpty($document->suggested_category_reason);
-        $this->assertNotEmpty($document->suggested_department_reason);
         $this->assertSame(
             $suggestedCategory->id,
             AuditLog::where('action', 'document.classification_approved')
                 ->where('entity_id', $document->id)->firstOrFail()->metadata['suggested_category_id']
         );
-    }
-
-    public function test_manager_cannot_assign_a_document_to_an_inaccessible_department(): void
-    {
-        $this->seed();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
-        $category = DocumentCategory::firstOrFail();
-        $outsideDepartment = Department::create(['name' => 'Restricted Department']);
-        $document = $this->makeTxt($employee, 'Classification review test');
-        $document->update(['department_id' => $employee->department_id]);
-        $document->update(['suggested_category_id' => $category->id]);
-
-        $this->actingAs($manager)->post(route('documents.approve', $document), [
-            'category_id' => $category->id,
-            'department_id' => $outsideDepartment->id,
-        ])->assertSessionHasErrors('department_id');
-
-        $this->assertSame('pending', $document->fresh()->classification_review_status);
-        $this->assertSame($employee->department_id, $document->fresh()->department_id);
     }
 
     public function test_manager_can_reject_suggestions_and_rejection_is_audited(): void
@@ -136,6 +109,7 @@ class Phase5AiTest extends TestCase
         $category = DocumentCategory::firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update([
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'classification_confidence' => 0.61,
         ]);
@@ -166,6 +140,7 @@ class Phase5AiTest extends TestCase
         $category = DocumentCategory::firstOrFail();
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update(['suggested_category_id' => $category->id]);
+        $document->authorizedUsers()->attach($manager->id);
 
         $this->actingAs($manager)->get(route('documents.preview', $document))->assertOk();
         $this->actingAs($employee)->get(route('documents.preview', $document))->assertOk();
@@ -216,12 +191,6 @@ class Phase5AiTest extends TestCase
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
-        $visibleDepartmentSuggestion = $this->createReviewDocument($employee, [
-            'title' => 'Visible department suggestion',
-            'access_level' => 'all_employees',
-            'suggested_department_id' => $employee->department_id,
-            'classification_review_status' => 'pending',
-        ]);
         $this->createReviewDocument($employee, [
             'title' => 'No suggestion to review',
             'access_level' => 'all_employees',
@@ -241,10 +210,8 @@ class Phase5AiTest extends TestCase
             'classification_review_status' => 'pending',
         ]);
         $restrictedUploader = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $restrictedDepartment = Department::create(['name' => 'Private Classification Review']);
         $this->createReviewDocument($restrictedUploader, [
             'title' => 'Restricted classification suggestion',
-            'department_id' => $restrictedDepartment->id,
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
@@ -257,13 +224,12 @@ class Phase5AiTest extends TestCase
             ->assertOk()
             ->assertSee('Review queue')
             ->assertSee('Visible classification suggestion')
-            ->assertSee('Visible department suggestion')
             ->assertDontSee('No suggestion to review')
             ->assertDontSee('Already reviewed classification')
             ->assertDontSee('Unprocessed classification')
             ->assertDontSee('Restricted classification suggestion');
         $this->assertSame(
-            [$visible->id, $visibleDepartmentSuggestion->id],
+            [$visible->id],
             $response->viewData('documents')->pluck('id')->all()
         );
     }

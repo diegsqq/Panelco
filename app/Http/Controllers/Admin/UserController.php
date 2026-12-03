@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\SecurityAlert;
 use App\Models\AuditLog;
-use App\Models\Department;
 use App\Models\User;
 use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +34,7 @@ class UserController extends Controller
             ->where('action', 'auth.login_succeeded')
             ->latest()
             ->limit(1);
-        $query = User::with(['department', 'departments'])
+        $query = User::query()
             ->select('users.*')
             ->selectSub($lastSuccessfulSignIn, 'last_successful_sign_in_at')
             ->latest('users.created_at');
@@ -55,16 +54,12 @@ class UserController extends Controller
         }
 
         $users = $query->paginate(15)->withQueryString();
-        $departments = Department::orderBy('name')->get();
-
-        return view('admin.users.index', compact('users', 'departments', 'filters'));
+        return view('admin.users.index', compact('users', 'filters'));
     }
 
     public function create(): View
     {
-        $departments = Department::orderBy('name')->get();
-
-        return view('admin.users.create', compact('departments'));
+        return view('admin.users.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -75,7 +70,6 @@ class UserController extends Controller
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'password' => [...PasswordRules::newPassword(minLength: 8), 'confirmed'],
             'role' => ['sometimes', 'required', Rule::in(User::ROLES)],
-            'department_id' => ['nullable', 'exists:departments,id'],
         ]);
 
         $user = User::create([
@@ -85,7 +79,6 @@ class UserController extends Controller
             'password' => Hash::make($data['password']),
             'must_change_password' => true,
             'role' => $data['role'] ?? User::ROLE_EMPLOYEE,
-            'department_id' => $data['department_id'] ?? null,
         ]);
 
         AuditLog::create([
@@ -101,12 +94,6 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        $departments = Department::orderBy('name')->get();
-        $user->load(['department', 'departments']);
-        $selectedDepartmentIds = old('departments', $user->departments()->pluck('departments.id')->all());
-        $selectedDepartmentIds = is_array($selectedDepartmentIds)
-            ? array_map('intval', $selectedDepartmentIds)
-            : [];
         $authenticationActions = [
             'auth.login_succeeded',
             'auth.login_failed',
@@ -140,8 +127,6 @@ class UserController extends Controller
 
         return view('admin.users.edit', compact(
             'user',
-            'departments',
-            'selectedDepartmentIds',
             'loginHistory',
             'lastSuccessfulSignIn',
             'latestAccessReview'
@@ -156,10 +141,6 @@ class UserController extends Controller
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => [...PasswordRules::newPassword(false), 'confirmed'],
             'role' => ['required', Rule::in(User::ROLES)],
-            'department_id' => ['nullable', 'exists:departments,id'],
-            'manage_departments' => ['sometimes', 'boolean'],
-            'departments' => ['sometimes', 'array'],
-            'departments.*' => ['integer', 'distinct', 'exists:departments,id'],
         ]);
 
         if ($user->is_active && $user->isAdmin()
@@ -174,7 +155,6 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'] ?? $data['employee_id'],
             'role' => $data['role'],
-            'department_id' => $data['department_id'] ?? null,
         ]);
         $passwordWasReset = ! empty($data['password']);
         if ($passwordWasReset) {
@@ -182,10 +162,6 @@ class UserController extends Controller
             $user->must_change_password = true;
         }
         $user->save();
-
-        if (! $user->isAdmin() && ($data['manage_departments'] ?? false)) {
-            $user->departments()->sync($data['departments'] ?? []);
-        }
 
         AuditLog::create([
             'user_id' => auth()->id(),
@@ -316,7 +292,6 @@ class UserController extends Controller
         }
 
         $userId = $user->id;
-        $user->departments()->detach();
         $user->authorizedDocuments()->detach();
         $user->delete();
 

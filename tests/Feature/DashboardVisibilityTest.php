@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\Conversation;
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\User;
@@ -35,8 +34,7 @@ class DashboardVisibilityTest extends TestCase
         $this->createDocument($employee, 'Suggested record', [
             'suggested_category_id' => $suggestedCategory->id,
         ]);
-        $this->createDocument($admin, 'Shared department record', [
-            'department_id' => $employee->department_id,
+        $this->createDocument($admin, 'Admin record', [
             'category_id' => $adminCategory->id,
         ]);
         $this->createDocument($anotherEmployee, 'Other employee record');
@@ -55,49 +53,6 @@ class DashboardVisibilityTest extends TestCase
             ->assertSee('Employee Records')
             ->assertSee('Suggested Records')
             ->assertSee('Admin Records');
-    }
-
-    public function test_department_distribution_shows_all_departments_for_every_role(): void
-    {
-        $this->seed();
-        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
-        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
-        $otherEmployee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $it = $employee->department;
-        $administration = $admin->department;
-
-        $this->createDocument($employee, 'Assigned employee document', [
-            'department_id' => $it->id,
-        ]);
-        $this->createDocument($employee, 'Suggested employee document', [
-            'suggested_department_id' => $administration->id,
-        ]);
-        $this->createDocument($otherEmployee, 'Other employee document', [
-            'department_id' => $administration->id,
-        ]);
-        $this->createDocument($otherEmployee, 'No department document');
-
-        $expected = [
-            $administration->name => 2,
-            $it->name => 1,
-        ];
-
-        // Employees see organization-wide department totals, same as admins,
-        // and documents without a department never show an "Unassigned" row.
-        $response = $this->actingAs($employee)->get(route('dashboard'));
-        $response
-            ->assertOk()
-            ->assertDontSee('Unassigned')
-            ->assertViewHas('departmentDistribution', function ($distribution) use ($expected) {
-                return $distribution->pluck('total', 'department_name')->all() === $expected;
-            });
-
-        $this->actingAs($admin)->get(route('dashboard'))
-            ->assertOk()
-            ->assertDontSee('Unassigned')
-            ->assertViewHas('departmentDistribution', function ($distribution) use ($expected) {
-                return $distribution->pluck('total', 'department_name')->all() === $expected;
-            });
     }
 
     public function test_upload_trend_and_document_activity_follow_dashboard_document_visibility(): void
@@ -225,40 +180,29 @@ class DashboardVisibilityTest extends TestCase
     public function test_pending_classification_review_preview_is_manager_scoped_and_excludes_empty_suggestions(): void
     {
         $this->seed();
-        $operations = $this->createDepartment('Classification Operations');
-        $finance = $this->createDepartment('Classification Finance');
         $category = DocumentCategory::create(['name' => 'Suggested Category']);
-        $manager = User::factory()->create([
-            'role' => User::ROLE_MANAGER,
-            'department_id' => $operations->id,
-        ]);
-        $uploader = User::factory()->create(['department_id' => $operations->id]);
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $uploader = User::factory()->create();
         $visible = $this->createDocument($uploader, 'Review visible suggestion', [
-            'department_id' => $operations->id,
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
-        $unassigned = $this->createDocument($uploader, 'Review unassigned suggestion', [
-            'department_id' => null,
-            'suggested_department_id' => $operations->id,
-            'classification_review_status' => 'pending',
-        ]);
-        $this->createDocument($uploader, 'Private finance suggestion', [
-            'department_id' => $finance->id,
+        $this->createDocument($uploader, 'Private uploader suggestion', [
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($uploader, 'No classification suggestion', [
-            'department_id' => $operations->id,
+            'access_level' => 'all_employees',
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($uploader, 'Already reviewed suggestion', [
-            'department_id' => $operations->id,
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'approved',
         ]);
         $this->createDocument($uploader, 'Unprocessed suggestion', [
-            'department_id' => $operations->id,
+            'access_level' => 'all_employees',
             'suggested_category_id' => $category->id,
             'processing_status' => 'processing',
             'classification_review_status' => 'pending',
@@ -267,13 +211,11 @@ class DashboardVisibilityTest extends TestCase
         $response = $this->actingAs($manager)->get(route('dashboard'));
         $response
             ->assertOk()
-            ->assertDontSee('Private finance suggestion')
-            ->assertDontSee('No classification suggestion')
-            ->assertDontSee('Already reviewed suggestion')
-            ->assertDontSee('Unprocessed suggestion');
-        $this->assertSame(2, $response->viewData('pendingClassificationReviewCount'));
+            ->assertDontSee('Private uploader suggestion');
+        // The other shared documents appear in "Shared with me", so the review list is checked through view data.
+        $this->assertSame(1, $response->viewData('pendingClassificationReviewCount'));
         $this->assertSame(
-            [$visible->id, $unassigned->id],
+            [$visible->id],
             $response->viewData('pendingClassificationReviews')->pluck('id')->all()
         );
 
@@ -281,11 +223,6 @@ class DashboardVisibilityTest extends TestCase
         $employeeResponse = $this->actingAs($employee)->get(route('dashboard'));
         $employeeResponse->assertOk()->assertDontSee('Classification suggestions to review');
         $this->assertSame(0, $employeeResponse->viewData('pendingClassificationReviewCount'));
-    }
-
-    private function createDepartment(string $name): Department
-    {
-        return Department::create(['name' => $name]);
     }
 
     private function createDocument(User $uploader, string $title, array $attributes = []): Document

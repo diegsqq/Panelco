@@ -17,28 +17,12 @@ class DocumentPolicy
             return true;
         }
 
-        // Access level: anyone signed in can view shared documents
-        if ($document->access_level === 'all_employees' || $document->access_level === 'link') {
+        // Same rule as Document::visibleTo, plus link documents opened directly.
+        if (in_array($document->access_level, ['all_employees', 'link'], true)) {
             return true;
         }
 
-        if ($user->role === User::ROLE_EMPLOYEE) {
-            return false;
-        }
-
-        if ($document->authorizedUsers()->where('users.id', $user->id)->exists()) {
-            return true;
-        }
-
-        if ($document->department_id !== null && $user->canAccessDepartment((int) $document->department_id)) {
-            return true;
-        }
-
-        if ($document->department_id === null) {
-            return true;
-        }
-
-        return false;
+        return $document->authorizedUsers()->where('users.id', $user->id)->exists();
     }
 
     public function view(User $user, Document $document): bool

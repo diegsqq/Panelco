@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
-use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentVersion;
 use App\Models\User;
@@ -18,14 +17,9 @@ class DocumentRecoveryTest extends TestCase
     public function test_manager_can_restore_accessible_soft_deleted_document_and_its_files(): void
     {
         Storage::fake('private');
-        $department = Department::create(['name' => 'Operations']);
-        $otherDepartment = Department::create(['name' => 'Finance']);
-        $manager = User::factory()->create([
-            'role' => User::ROLE_MANAGER,
-            'department_id' => $department->id,
-        ]);
-        $uploader = User::factory()->create(['department_id' => $department->id]);
-        $document = $this->createDocument($uploader, 'Recoverable report.txt', $department->id);
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $uploader = User::factory()->create();
+        $document = $this->createDocument($uploader, 'Recoverable report.txt', 'all_employees');
         $version = DocumentVersion::create([
             'document_id' => $document->id,
             'version_number' => 1,
@@ -35,8 +29,8 @@ class DocumentRecoveryTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 8,
         ]);
-        $hiddenDocument = $this->createDocument($uploader, 'Private finance report.txt', $otherDepartment->id);
-        $sharedDocument = $this->createDocument($uploader, 'Shared finance report.txt', $otherDepartment->id);
+        $hiddenDocument = $this->createDocument($uploader, 'Private finance report.txt');
+        $sharedDocument = $this->createDocument($uploader, 'Shared finance report.txt');
         $manager->authorizedDocuments()->attach($sharedDocument->id);
 
         Storage::disk('private')->put($document->storage_path, 'current');
@@ -73,7 +67,7 @@ class DocumentRecoveryTest extends TestCase
     public function test_employees_cannot_open_recycle_bin_or_restore_documents(): void
     {
         $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $document = $this->createDocument($employee, 'Deleted employee report.txt', null);
+        $document = $this->createDocument($employee, 'Deleted employee report.txt');
         $document->delete();
 
         $this->actingAs($employee)
@@ -91,7 +85,7 @@ class DocumentRecoveryTest extends TestCase
     {
         Storage::fake('private');
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $document = $this->createDocument($admin, 'Missing file.txt', null);
+        $document = $this->createDocument($admin, 'Missing file.txt');
         $document->delete();
 
         $this->actingAs($admin)
@@ -102,7 +96,7 @@ class DocumentRecoveryTest extends TestCase
         $this->assertFalse(AuditLog::where('action', 'document.restored')->exists());
     }
 
-    private function createDocument(User $uploader, string $filename, ?int $departmentId): Document
+    private function createDocument(User $uploader, string $filename, string $accessLevel = 'private'): Document
     {
         return Document::create([
             'uploaded_by' => $uploader->id,
@@ -111,7 +105,7 @@ class DocumentRecoveryTest extends TestCase
             'storage_path' => 'documents/'.str_replace(' ', '-', strtolower($filename)),
             'mime_type' => 'text/plain',
             'file_size' => 10,
-            'department_id' => $departmentId,
+            'access_level' => $accessLevel,
             'processing_status' => 'completed',
         ]);
     }

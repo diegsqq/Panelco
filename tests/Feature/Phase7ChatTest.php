@@ -54,7 +54,6 @@ class Phase7ChatTest extends TestCase
             'storage_path' => 'documents/x.txt',
             'mime_type' => 'text/plain',
             'file_size' => strlen($text),
-            'department_id' => $uploader->department_id,
             'processing_status' => 'completed',
             'extracted_text' => $text,
         ]);
@@ -287,7 +286,6 @@ class Phase7ChatTest extends TestCase
             'storage_path' => 'documents/t.txt',
             'mime_type' => 'text/plain',
             'file_size' => 5,
-            'department_id' => $emp->department_id,
             'processing_status' => 'pending',
         ]);
 
@@ -303,7 +301,6 @@ class Phase7ChatTest extends TestCase
         $employee = User::where('email', 'employee@panelco3.local')->first();
         $otherEmployee = User::factory()->create([
             'role' => User::ROLE_EMPLOYEE,
-            'department_id' => $employee->department_id,
         ]);
         $this->completedDoc($employee, 'Ordinary memo', 'General office schedule was shared with staff.');
         Document::create([
@@ -313,7 +310,6 @@ class Phase7ChatTest extends TestCase
             'storage_path' => 'documents/confidential.txt',
             'mime_type' => 'text/plain',
             'file_size' => 10,
-            'department_id' => $employee->department_id,
             'processing_status' => 'pending',
         ]);
 
@@ -394,7 +390,6 @@ class Phase7ChatTest extends TestCase
             'storage_path' => 'documents/x.txt',
             'mime_type' => 'text/plain',
             'file_size' => 10,
-            'department_id' => $emp->department_id,
             'processing_status' => 'completed',
             'extracted_text' => 'The damaged transformer was replaced by the crew',
         ]);
