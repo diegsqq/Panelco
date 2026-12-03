@@ -15,6 +15,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use App\Listeners\PasswordResetNotificationListener;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The UI is Bootstrap, not Tailwind: the default pagination view renders giant arrows.
+        Paginator::useBootstrapFive();
+
         $settings = \App\Models\Setting::allSettings();
 
         if (! empty($settings['app_name'])) {
