@@ -449,4 +449,38 @@ class Phase7ChatTest extends TestCase
             ->assertSee('Extract action items and deadlines')
             ->assertSee('Translate report to Filipino');
     }
+
+    public function test_document_chat_reads_every_indexed_chunk(): void
+    {
+        $this->seed();
+        $this->app->bind(AiProvider::class, fn () => new class extends FakeChatAiProvider
+        {
+            public function answer(string $question, array $passages, array $history = []): ?string
+            {
+                return implode("
+", array_column($passages, 'excerpt'));
+            }
+        });
+        $emp = User::where('email', 'employee@panelco3.local')->first();
+        $doc = Document::create([
+            'uploaded_by' => $emp->id,
+            'title' => 'Daily Time Record',
+            'original_filename' => 'Daily Time Record.docx',
+            'storage_path' => 'documents/daily-time-record.docx',
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'file_size' => 12,
+            'processing_status' => 'completed',
+        ]);
+        foreach (range(1, 8) as $index) {
+            $doc->chunks()->create([
+                'chunk_index' => $index,
+                'content' => $index === 7 ? 'CHUNK_SEVEN_MARKER ' . str_repeat('delta ', 100) : str_repeat('filler ', 100),
+                'page_number' => $index,
+            ]);
+        }
+
+        $this->actingAs($emp)->postJson(route('documents.ask', $doc), ['question' => 'What is in this document'])
+            ->assertOk()
+            ->assertSee('CHUNK_SEVEN_MARKER', false);
+    }
 }

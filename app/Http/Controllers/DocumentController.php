@@ -697,7 +697,16 @@ class DocumentController extends Controller
             abort(404, 'File not found in private storage.');
         }
 
-        return response($this->docxToHtml(Storage::disk('private')->get($document->storage_path)), 200, [
+        try {
+            $html = $this->docxToHtml(Storage::disk('private')->get($document->storage_path));
+        } catch (\Throwable $e) {
+            // A corrupt DOCX, or one PhpWord cannot parse, must not break the preview page.
+            report($e);
+            $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head>'
+                . '<body style="font-family:sans-serif;padding:2rem"><p>Preview unavailable — download the file to view it.</p></body></html>';
+        }
+
+        return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Content-Security-Policy' => "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'",
             'X-Frame-Options' => 'SAMEORIGIN',

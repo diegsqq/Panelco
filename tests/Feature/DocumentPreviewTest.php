@@ -73,6 +73,22 @@ class DocumentPreviewTest extends TestCase
         $this->assertStringContainsString('sandbox', (string) $response->headers->get('Content-Security-Policy'));
     }
 
+    public function test_unreadable_docx_preview_shows_a_download_message(): void
+    {
+        Storage::fake('private');
+        $user = User::factory()->create();
+        $document = $this->document($user, [
+            'original_filename' => 'broken.docx',
+            'storage_path' => 'documents/broken.docx',
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ]);
+        Storage::disk('private')->put($document->storage_path, 'not a zip archive');
+
+        $response = $this->actingAs($user)->get(route('documents.preview-html', $document));
+        $response->assertOk()->assertSee('Preview unavailable — download the file', false);
+        $this->assertStringContainsString('sandbox', (string) $response->headers->get('Content-Security-Policy'));
+    }
+
     public function test_preview_hides_edit_button_for_users_without_update_permission(): void
     {
         Storage::fake('private');
