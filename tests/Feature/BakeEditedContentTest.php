@@ -119,4 +119,20 @@ class BakeEditedContentTest extends TestCase
         $this->assertSame(0, DocumentVersion::count());
         Queue::assertNothingPushed();
     }
+
+    public function test_bake_includes_documents_in_the_trash(): void
+    {
+        Storage::fake('private');
+        Queue::fake();
+        $user = User::factory()->create();
+        $trashed = $this->makeDocument($user, ['content' => '<p>Trashed edit</p>']);
+        $trashed->delete();
+
+        $this->artisan('smartdocs:bake-edited-content')->assertSuccessful();
+
+        $trashed = Document::withTrashed()->findOrFail($trashed->id);
+        $this->assertNull($trashed->content);
+        $this->assertSame(2, (int) $trashed->version_number);
+        $this->assertSoftDeleted('documents', ['id' => $trashed->id]);
+    }
 }

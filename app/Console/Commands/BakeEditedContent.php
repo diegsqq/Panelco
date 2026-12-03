@@ -20,7 +20,8 @@ class BakeEditedContent extends Command
 
     public function handle(DocumentDocxExporter $exporter, DocumentContentSanitizer $sanitizer): int
     {
-        $documents = Document::query()
+        // Trashed documents can be restored, so their edits are baked too.
+        $documents = Document::withTrashed()
             ->where(function ($query) {
                 foreach (['content', 'content_header', 'content_footer'] as $column) {
                     $query->orWhere(fn ($q) => $q->whereNotNull($column)->where($column, '!=', ''));
