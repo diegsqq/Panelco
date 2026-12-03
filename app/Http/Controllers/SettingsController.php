@@ -471,7 +471,6 @@ class SettingsController extends Controller
         $user->update([
             'notify_doc_done' => $request->boolean('notify_doc_done'),
             'notify_doc_failed' => $request->boolean('notify_doc_failed'),
-            'notify_doc_approval' => $request->boolean('notify_doc_approval'),
             'notify_login_alert' => $request->boolean('notify_login_alert'),
         ]);
 

@@ -46,14 +46,6 @@ Route::get('/library/{document}/pdf', [App\Http\Controllers\DocumentController::
     Route::post('/library/{document}/reject-classification', [App\Http\Controllers\DocumentController::class, 'rejectClassification'])->name('documents.reject-classification');
     
     Route::get('/classification-reviews', [App\Http\Controllers\DocumentController::class, 'classificationReviews'])->name('documents.classification-reviews');
-    Route::post('/library/{document}/approve-document', [App\Http\Controllers\DocumentController::class, 'approveDocument'])->name('documents.approve-document');
-    Route::post('/library/{document}/reject-document', [App\Http\Controllers\DocumentController::class, 'rejectDocument'])->name('documents.reject-document');
-Route::post('/library/{document}/workflow/submit', [App\Http\Controllers\DocumentController::class, 'submitDocument'])->name('documents.workflow-submit');
-Route::post('/library/{document}/workflow/review', [App\Http\Controllers\DocumentController::class, 'startDocumentReview'])->name('documents.workflow-review');
-Route::post('/library/{document}/workflow/approve', [App\Http\Controllers\DocumentController::class, 'approveWorkflow'])->name('documents.workflow-approve');
-Route::post('/library/{document}/workflow/reject', [App\Http\Controllers\DocumentController::class, 'rejectWorkflow'])->name('documents.workflow-reject');
-Route::post('/library/{document}/workflow/archive', [App\Http\Controllers\DocumentController::class, 'archiveDocument'])->name('documents.workflow-archive');
-Route::post('/library/{document}/workflow/assign', [App\Http\Controllers\DocumentController::class, 'assignDocument'])->name('documents.workflow-assign');
 Route::post('/library/{document}/workflow/comments', [App\Http\Controllers\DocumentController::class, 'addDocumentComment'])->name('documents.workflow-comment');
     Route::get('/library/{document}/clone', [App\Http\Controllers\DocumentController::class, 'clone'])->name('documents.clone');
     Route::delete('/library/{document}', [App\Http\Controllers\DocumentController::class, 'destroy'])->name('documents.destroy');

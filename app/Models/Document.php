@@ -24,11 +24,8 @@ class Document extends Model
         'processing_status', 'processing_error', 'classification_confidence',
         'approved_at', 'approved_by', 'classification_review_status',
         'classification_reviewed_at', 'classification_reviewed_by', 'classification_review_note',
-        'approval_status', 'approval_reviewed_at', 'approval_reviewed_by', 'approval_review_note',
         'suggested_category_reason', 'suggested_department_reason',
         'reference_number', 'sender', 'recipient',
-        'workflow_status', 'assigned_to', 'submitted_at', 'reviewed_at',
-        'reviewed_by', 'review_decision_note',
         'tags', 'last_opened_at', 'view_count', 'access_level',
     ];
 
@@ -37,13 +34,10 @@ class Document extends Model
         return [
             'document_date' => 'date',
             'expiration_date' => 'date',
-            'submitted_at' => 'datetime',
-            'reviewed_at' => 'datetime',
             'tags' => 'array',
             'last_opened_at' => 'datetime',
             'approved_at' => 'datetime',
             'classification_reviewed_at' => 'datetime',
-            'approval_reviewed_at' => 'datetime',
             'classification_confidence' => 'decimal:4',
             'department_classification_confidence' => 'decimal:4',
         ];
@@ -103,21 +97,6 @@ class Document extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
-    }
-
-    public function approvalReviewer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'approval_reviewed_by');
-    }
-
-    public function assignedTo(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assigned_to');
-    }
-
-    public function reviewedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function comments(): HasMany

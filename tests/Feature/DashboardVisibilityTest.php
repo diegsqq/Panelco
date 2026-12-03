@@ -9,6 +9,7 @@ use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class DashboardVisibilityTest extends TestCase
@@ -202,54 +203,23 @@ class DashboardVisibilityTest extends TestCase
         );
     }
 
-    public function test_pending_approvals_dashboard_preview_is_manager_scoped(): void
+    public function test_dashboard_has_no_pending_approvals_section(): void
     {
         $this->seed();
-        $operations = $this->createDepartment('Operations');
-        $finance = $this->createDepartment('Finance');
-        $manager = User::factory()->create([
-            'role' => User::ROLE_MANAGER,
-            'department_id' => $operations->id,
-        ]);
-        $uploader = User::factory()->create(['department_id' => $operations->id]);
-        $visible = $this->createDocument($uploader, 'Operations approval', [
-            'department_id' => $operations->id,
-            'approval_status' => 'pending',
-        ]);
-        $unassigned = $this->createDocument($uploader, 'Unassigned approval', [
-            'department_id' => null,
-            'approval_status' => 'pending',
-        ]);
-        $restricted = $this->createDocument($uploader, 'Finance approval', [
-            'department_id' => $finance->id,
-            'approval_status' => 'pending',
-        ]);
-        $this->createDocument($uploader, 'Already approved', [
-            'department_id' => $operations->id,
-            'approval_status' => 'approved',
-        ]);
-        $this->createDocument($uploader, 'Still processing', [
-            'department_id' => $operations->id,
-            'processing_status' => 'processing',
-            'approval_status' => 'pending',
-        ]);
+        $admin = User::where('email', 'admin@panelco3.local')->firstOrFail();
 
-        $response = $this->actingAs($manager)->get(route('dashboard'));
-        $response
+        $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Finance approval')
-            ->assertDontSee('Already approved')
-            ->assertDontSee('Still processing');
-        $this->assertSame(2, $response->viewData('pendingApprovalCount'));
-        $this->assertSame(
-            [$visible->id, $unassigned->id],
-            $response->viewData('pendingApprovals')->pluck('id')->all()
-        );
+            ->assertDontSee('Pending approval')
+            ->assertViewMissing('pendingApprovals')
+            ->assertViewMissing('pendingApprovalCount');
+    }
 
-        $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $employeeResponse = $this->actingAs($employee)->get(route('dashboard'));
-        $employeeResponse->assertOk()->assertDontSee('Pending approvals');
-        $this->assertSame(0, $employeeResponse->viewData('pendingApprovalCount'));
+    public function test_workflow_routes_are_gone(): void
+    {
+        $this->assertFalse(Route::has('documents.workflow-approve'));
+        $this->assertFalse(Route::has('documents.approve-document'));
+        $this->assertTrue(Route::has('documents.workflow-comment'));
     }
 
     public function test_pending_classification_review_preview_is_manager_scoped_and_excludes_empty_suggestions(): void
@@ -265,36 +235,30 @@ class DashboardVisibilityTest extends TestCase
         $uploader = User::factory()->create(['department_id' => $operations->id]);
         $visible = $this->createDocument($uploader, 'Review visible suggestion', [
             'department_id' => $operations->id,
-            'approval_status' => 'approved',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
         $unassigned = $this->createDocument($uploader, 'Review unassigned suggestion', [
             'department_id' => null,
-            'approval_status' => 'approved',
             'suggested_department_id' => $operations->id,
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($uploader, 'Private finance suggestion', [
             'department_id' => $finance->id,
-            'approval_status' => 'approved',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($uploader, 'No classification suggestion', [
             'department_id' => $operations->id,
-            'approval_status' => 'approved',
             'classification_review_status' => 'pending',
         ]);
         $this->createDocument($uploader, 'Already reviewed suggestion', [
             'department_id' => $operations->id,
-            'approval_status' => 'approved',
             'suggested_category_id' => $category->id,
             'classification_review_status' => 'approved',
         ]);
         $this->createDocument($uploader, 'Unprocessed suggestion', [
             'department_id' => $operations->id,
-            'approval_status' => 'approved',
             'suggested_category_id' => $category->id,
             'processing_status' => 'processing',
             'classification_review_status' => 'pending',

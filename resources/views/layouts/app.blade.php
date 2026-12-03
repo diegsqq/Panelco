@@ -400,24 +400,6 @@
                                     </div>
                                 </div>
 
-                                {{-- Approval decisions --}}
-                                <div class="card border-0 mb-3" style="border-left:3px solid var(--warn);">
-                                    <div class="card-body p-3">
-                                        <div class="d-flex align-items-start gap-3">
-                                            <div class="s-row-ico green w-8 h-8">
-                                                <i class="bi bi-clipboard-check"></i>
-                                            </div>
-                                            <div class="flex-grow-1">
-                                                <h6 class="mb-1 fw-normal small">Approval decisions</h6>
-                                                <p class="mb-0 text-caption text-secondary small">Email when your document is approved or rejected</p>
-                                            </div>
-                                        </div>
-                                        <div class="form-check form-switch ms-auto">
-                                            <input type="checkbox" class="form-check-input s-notif-toggle" role="switch" name="notify_doc_approval" value="1" {{ auth()->user()->notify_doc_approval ? 'checked' : '' }}>
-                                        </div>
-                                    </div>
-                                </div>
-
                                 {{-- Sign-in alerts --}}
                                 <div class="card border-0 mb-3" style="border-left:3px solid var(--ink-3);">
                                     <div class="card-body p-3">

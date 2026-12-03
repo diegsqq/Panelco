@@ -46,15 +46,9 @@ class HomeController extends Controller
             'failed' => (clone $documentQuery)->where('processing_status', 'failed')->count(),
         ];
 
-        $pendingApprovals = collect();
-        $pendingApprovalCount = 0;
         $pendingClassificationReviews = collect();
         $pendingClassificationReviewCount = 0;
         if ($user->isManager()) {
-            $approvalQuery = Document::query()
-                ->where('processing_status', 'completed')
-                ->where('approval_status', 'pending');
-
             $classificationReviewQuery = Document::query()
                 ->where('processing_status', 'completed')
                 ->where('classification_review_status', 'pending')
@@ -74,16 +68,9 @@ class HomeController extends Controller
                             ->orWhereIn('id', $user->authorizedDocuments()->pluck('documents.id'));
                     });
                 };
-                $applyVisibility($approvalQuery);
                 $applyVisibility($classificationReviewQuery);
             }
 
-            $pendingApprovalCount = (clone $approvalQuery)->count();
-            $pendingApprovals = $approvalQuery
-                ->with('uploader:id,name')
-                ->orderBy('created_at')
-                ->limit(5)
-                ->get(['id', 'title', 'original_filename', 'uploaded_by', 'created_at']);
             $pendingClassificationReviewCount = (clone $classificationReviewQuery)->count();
             $pendingClassificationReviews = $classificationReviewQuery
                 ->with('uploader:id,name', 'suggestedCategory:id,name', 'suggestedDepartment:id,name')
@@ -278,8 +265,6 @@ class HomeController extends Controller
             'recentMine',
             'recentShared',
             'stats',
-            'pendingApprovals',
-            'pendingApprovalCount',
             'pendingClassificationReviews',
             'pendingClassificationReviewCount',
             'recent',

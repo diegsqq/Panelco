@@ -67,7 +67,6 @@ class Phase5AiTest extends TestCase
         $this->assertSame('approved', $doc->classification_review_status);
         $this->assertEquals($manager->id, $doc->classification_reviewed_by);
         $this->assertNull($doc->approved_at);
-        $this->assertSame('pending', $doc->approval_status);
     }
 
     public function test_manager_can_correct_and_approve_category_and_department_suggestions(): void
@@ -204,5 +203,81 @@ class Phase5AiTest extends TestCase
         // The folder taxonomy (c5e1009) has no catch-all "Other Documents" folder; unmatched text gets no suggestion.
         $this->assertNull($doc->suggested_category_id);
         $this->assertNull($doc->category_id);
+    }
+
+    public function test_classification_review_queue_is_manager_only_and_scoped_to_actionable_suggestions(): void
+    {
+        $this->seed();
+        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
+        $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
+        $category = DocumentCategory::firstOrFail();
+        $visible = $this->createReviewDocument($employee, [
+            'title' => 'Visible classification suggestion',
+            'access_level' => 'all_employees',
+            'suggested_category_id' => $category->id,
+            'classification_review_status' => 'pending',
+        ]);
+        $visibleDepartmentSuggestion = $this->createReviewDocument($employee, [
+            'title' => 'Visible department suggestion',
+            'access_level' => 'all_employees',
+            'suggested_department_id' => $employee->department_id,
+            'classification_review_status' => 'pending',
+        ]);
+        $this->createReviewDocument($employee, [
+            'title' => 'No suggestion to review',
+            'access_level' => 'all_employees',
+            'classification_review_status' => 'pending',
+        ]);
+        $this->createReviewDocument($employee, [
+            'title' => 'Already reviewed classification',
+            'access_level' => 'all_employees',
+            'suggested_category_id' => $category->id,
+            'classification_review_status' => 'approved',
+        ]);
+        $this->createReviewDocument($employee, [
+            'title' => 'Unprocessed classification',
+            'access_level' => 'all_employees',
+            'suggested_category_id' => $category->id,
+            'processing_status' => 'processing',
+            'classification_review_status' => 'pending',
+        ]);
+        $restrictedUploader = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $restrictedDepartment = Department::create(['name' => 'Private Classification Review']);
+        $this->createReviewDocument($restrictedUploader, [
+            'title' => 'Restricted classification suggestion',
+            'department_id' => $restrictedDepartment->id,
+            'suggested_category_id' => $category->id,
+            'classification_review_status' => 'pending',
+        ]);
+
+        $this->actingAs($employee)->get(route('documents.classification-reviews'))
+            ->assertForbidden();
+
+        $response = $this->actingAs($manager)->get(route('documents.classification-reviews'));
+        $response
+            ->assertOk()
+            ->assertSee('Review queue')
+            ->assertSee('Visible classification suggestion')
+            ->assertSee('Visible department suggestion')
+            ->assertDontSee('No suggestion to review')
+            ->assertDontSee('Already reviewed classification')
+            ->assertDontSee('Unprocessed classification')
+            ->assertDontSee('Restricted classification suggestion');
+        $this->assertSame(
+            [$visible->id, $visibleDepartmentSuggestion->id],
+            $response->viewData('documents')->pluck('id')->all()
+        );
+    }
+
+    private function createReviewDocument(User $uploader, array $attributes = []): Document
+    {
+        return Document::create(array_merge([
+            'uploaded_by' => $uploader->id,
+            'original_filename' => 'review-document.pdf',
+            'storage_path' => 'documents/review-document.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 64,
+            'processing_status' => 'completed',
+        ], $attributes));
     }
 }

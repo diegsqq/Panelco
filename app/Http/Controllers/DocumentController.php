@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\ProcessDocument;
-use App\Mail\DocumentApprovalNotification;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Document;
@@ -397,10 +396,6 @@ class DocumentController extends Controller
                         'classification_review_note' => null,
                         'approved_at' => null,
                         'approved_by' => null,
-                        'approval_status' => 'pending',
-                        'approval_reviewed_at' => null,
-                        'approval_reviewed_by' => null,
-                        'approval_review_note' => null,
                     ]));
                 });
             } catch (\Throwable $exception) {
@@ -1124,20 +1119,6 @@ class DocumentController extends Controller
         return view('queue.index', compact('stats', 'items', 'status'));
     }
 
-    public function approvals(Request $request): View
-    {
-        abort_unless($request->user()->isAdmin(), 403);
-
-        $documents = $this->visibleToUser($request)
-            ->where('processing_status', 'completed')
-            ->where('approval_status', 'pending')
-            ->with(['uploader', 'department'])
-            ->orderBy('created_at')
-            ->paginate(15);
-
-        return view('documents.approvals', compact('documents'));
-    }
-
     public function classificationReviews(Request $request): View
     {
         abort_unless($request->user()->isManager(), 403);
@@ -1154,212 +1135,6 @@ class DocumentController extends Controller
             ->paginate(15);
 
         return view('documents.classification-reviews', compact('documents'));
-    }
-
-    public function approveDocument(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        if ($document->processing_status !== 'completed') {
-            return back()->withErrors(['approval' => 'Only processed documents can be approved.']);
-        }
-
-        $data = $request->validate([
-            'review_note' => ['nullable', 'string', 'max:1000'],
-        ]);
-        $reviewedAt = now();
-        $document->update([
-            'approval_status' => 'approved',
-            'approved_at' => $reviewedAt,
-            'approved_by' => $request->user()->id,
-            'approval_reviewed_at' => $reviewedAt,
-            'approval_reviewed_by' => $request->user()->id,
-            'approval_review_note' => $data['review_note'] ?? null,
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.approved',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['review_note' => $data['review_note'] ?? null],
-        ]);
-        $this->notifyUploaderOfApproval($document, $request, true, $data['review_note'] ?? null);
-
-        return back()->with('status', 'Document approved.');
-    }
-
-    public function rejectDocument(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        if ($document->processing_status !== 'completed') {
-            return back()->withErrors(['approval' => 'Only processed documents can be rejected.']);
-        }
-
-        $data = $request->validate([
-            'review_note' => ['required', 'string', 'max:1000'],
-        ]);
-        $reviewedAt = now();
-        $document->update([
-            'approval_status' => 'rejected',
-            'approved_at' => null,
-            'approved_by' => null,
-            'approval_reviewed_at' => $reviewedAt,
-            'approval_reviewed_by' => $request->user()->id,
-            'approval_review_note' => $data['review_note'],
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.rejected',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['review_note' => $data['review_note']],
-        ]);
-        $this->notifyUploaderOfApproval($document, $request, false, $data['review_note']);
-
-        return back()->with('status', 'Document rejected.');
-    }
-
-    public function submitDocument(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('update', $document);
-
-        $document->update([
-            'workflow_status' => 'submitted',
-            'submitted_at' => now(),
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.submitted',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'submitted');
-
-        return back()->with('status', 'Document submitted for review.');
-    }
-
-    public function startDocumentReview(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        $document->update([
-            'workflow_status' => 'under_review',
-            'reviewed_at' => null,
-            'reviewed_by' => null,
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.review_started',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'under_review');
-
-        return back()->with('status', 'Document marked as under review.');
-    }
-
-    public function approveWorkflow(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        $data = $request->validate([
-            'review_note' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $document->update([
-            'workflow_status' => 'approved',
-            'reviewed_at' => now(),
-            'reviewed_by' => $request->user()->id,
-            'review_decision_note' => $data['review_note'] ?? null,
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.workflow_approved',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['review_note' => $data['review_note'] ?? null],
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'approved');
-
-        return back()->with('status', 'Document approved.');
-    }
-
-    public function rejectWorkflow(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        $data = $request->validate([
-            'review_note' => ['required', 'string', 'max:1000'],
-        ]);
-
-        $document->update([
-            'workflow_status' => 'rejected',
-            'reviewed_at' => now(),
-            'reviewed_by' => $request->user()->id,
-            'review_decision_note' => $data['review_note'],
-        ]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.workflow_rejected',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['review_note' => $data['review_note']],
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'rejected');
-
-        return back()->with('status', 'Document rejected.');
-    }
-
-    public function archiveDocument(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        $document->update(['workflow_status' => 'archived']);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.archived',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'archived');
-
-        return back()->with('status', 'Document archived.');
-    }
-
-    public function assignDocument(Request $request, Document $document): RedirectResponse
-    {
-        $this->authorize('approve', $document);
-
-        $data = $request->validate([
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
-        ]);
-
-        $document->update(['assigned_to' => $data['assigned_to'] ?? null]);
-
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'document.assigned',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['assigned_to' => $data['assigned_to'] ?? null],
-        ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'assigned');
-
-        return back()->with('status', 'Assignment updated.');
     }
 
     public function addDocumentComment(Request $request, Document $document): RedirectResponse
@@ -1384,8 +1159,6 @@ class DocumentController extends Controller
             'entity_type' => Document::class,
             'entity_id' => $document->id,
         ]);
-
-        $this->notifyWorkflowParticipants($document, $request->user(), 'commented');
 
         return back()->with('status', 'Comment added.');
     }
@@ -1517,49 +1290,5 @@ class DocumentController extends Controller
         $total = (int) Document::sum('file_size');
 
         return view('documents.storage-usage', compact('usage', 'total'));
-    }
-
-    private function notifyWorkflowParticipants(Document $document, $actor, string $event): void
-    {
-        $recipients = collect([$document->uploader, $document->assignedTo])
-            ->filter()
-            ->unique('id')
-            ->reject(fn ($user) => $user->id === $actor->id);
-
-        foreach ($recipients as $recipient) {
-            if (! ($recipient->notify_doc_approval ?? true)) {
-                continue;
-            }
-            try {
-                Mail::raw(
-                    "Document \"{$document->title}\" status changed to {$event} by {$actor->name}.",
-                    function ($message) use ($recipient, $document, $event) {
-                        $message->to($recipient->email)
-                            ->subject("P-ARCHIVE: {$document->title} — {$event}");
-                    }
-                );
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
-    }
-
-    private function notifyUploaderOfApproval(Document $document, Request $request, bool $approved, ?string $reviewNote): void
-    {
-        $uploader = $document->uploader;
-        if (! $uploader || ! $uploader->notify_doc_approval) {
-            return;
-        }
-
-        try {
-            Mail::to($uploader->email)->send(new DocumentApprovalNotification(
-                $document,
-                $request->user()->name,
-                $approved,
-                $reviewNote
-            ));
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 }
