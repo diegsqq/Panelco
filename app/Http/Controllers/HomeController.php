@@ -106,12 +106,6 @@ class HomeController extends Controller
             $allFilesQuery->orderBy($sortCol, $dir);
         }
         $allFiles = $allFilesQuery->select('documents.*')->limit(10)->get();
-        $expiringDocuments = (clone $documentQuery)
-            ->whereNotNull('expiration_date')
-            ->whereDate('expiration_date', '<=', now()->addDays(30)->toDateString())
-            ->orderBy('expiration_date')
-            ->limit(6)
-            ->get(['id', 'title', 'original_filename', 'expiration_date']);
 
         $categoryDistribution = (clone $documentQuery)
             ->leftJoin('document_categories as resolved_category', function ($join) {
@@ -234,8 +228,6 @@ class HomeController extends Controller
                 ->where(fn ($q) => $q->whereNotNull('suggested_category_id')->orWhereNotNull('suggested_department_id'))
                 ->count()
             : 0;
-        $expiringCount = (clone $documentQuery)->whereNotNull('expiration_date')
-            ->whereDate('expiration_date', '<=', now()->addDays(30)->toDateString())->count();
         $resetRequests = $user->isAdmin()
             ? \App\Models\PasswordResetRequest::where('status', 'pending')->count()
             : 0;
@@ -244,7 +236,6 @@ class HomeController extends Controller
                 ? ['label' => 'Turn on two-factor sign-in for your admin account', 'count' => null, 'url' => route('settings.security')] : null,
             $reviewVisible ? ['label' => \Illuminate\Support\Str::plural('document', $reviewVisible).' to review', 'count' => $reviewVisible, 'url' => route('documents.classification-reviews')] : null,
             $failedVisible ? ['label' => \Illuminate\Support\Str::plural('file', $failedVisible).' failed to process', 'count' => $failedVisible, 'url' => route('queue.index', ['status' => 'failed'])] : null,
-            $expiringCount ? ['label' => \Illuminate\Support\Str::plural('document', $expiringCount).' expiring within 30 days', 'count' => $expiringCount, 'url' => $user->isAdmin() ? route('admin.documents.retention-review') : route('documents.library')] : null,
             $resetRequests ? ['label' => 'password reset '.\Illuminate\Support\Str::plural('request', $resetRequests), 'count' => $resetRequests, 'url' => route('notifications.index')] : null,
         ]));
 
@@ -271,7 +262,6 @@ class HomeController extends Controller
             'recentFiles',
             'sharedFiles',
             'allFiles',
-            'expiringDocuments',
             'categoryDistribution',
             'folders',
             'categories',

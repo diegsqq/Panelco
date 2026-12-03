@@ -11,7 +11,6 @@ return array (
   'failed' => 'Failed to process',
   'recycle_bin' => 'Recycle bin',
   'admin' => 'Admin',
-  'retention' => 'Retention',
   'audit_log' => 'Audit log',
   'system_health' => 'System health',
   'storage' => 'Storage',

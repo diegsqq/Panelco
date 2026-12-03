@@ -68,7 +68,6 @@
                 </div>
             @endif
             <a href="{{ route('queue.index') }}" class="small mt-3">Open processing queue</a>
-            <a href="{{ route('admin.documents.retention-review') }}" class="small mt-2">Review document expirations</a>
         </div>
     </div>
     <div class="col-md-6">

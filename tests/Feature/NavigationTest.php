@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class NavigationTest extends TestCase
@@ -21,8 +22,12 @@ class NavigationTest extends TestCase
             ->assertSee('href="'.route('documents.trash').'"', false)
             ->assertSee('href="'.route('admin.users.index').'"', false)
             ->assertSee('href="'.route('admin.audit-logs.index').'"', false)
-            ->assertSee('href="'.route('admin.documents.retention-review').'"', false)
             ->assertSee('href="'.route('documents.storage-usage').'"', false);
+    }
+
+    public function test_retention_review_route_is_gone(): void
+    {
+        $this->assertFalse(Route::has('admin.documents.retention-review'));
     }
 
     public function test_employee_sees_only_what_they_may_open(): void

@@ -512,34 +512,6 @@ class Phase9AdminTest extends TestCase
             ->assertSee('Backups older than 36 hours are flagged.');
     }
 
-    public function test_admin_can_review_expired_and_upcoming_document_expirations(): void
-    {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $employee = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $this->createRetentionReviewDocument($employee, 'Expired record', now()->subDay()->toDateString());
-        $this->createRetentionReviewDocument($employee, 'Expires today', today()->toDateString());
-        $this->createRetentionReviewDocument($employee, 'Upcoming record', now()->addDays(30)->toDateString());
-        $this->createRetentionReviewDocument($employee, 'Outside review window', now()->addDays(31)->toDateString());
-        $this->createRetentionReviewDocument($employee, 'No expiration date', null);
-
-        $this->actingAs($admin)
-            ->get(route('admin.documents.retention-review'))
-            ->assertOk()
-            ->assertSee('Document expiration review')
-            ->assertSee('Expired record')
-            ->assertSee('Expires today')
-            ->assertSee('Upcoming record')
-            ->assertDontSee('Outside review window')
-            ->assertDontSee('No expiration date')
-            ->assertSee('Expired')
-            ->assertSee('Expires soon')
-            ->assertSee('Nothing here is archived or deleted.');
-
-        $this->actingAs($employee)
-            ->get(route('admin.documents.retention-review'))
-            ->assertForbidden();
-    }
-
     public function test_admin_can_filter_dormant_accounts_without_automatically_deactivating_them(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'name' => 'Admin User']);
@@ -575,20 +547,6 @@ class Phase9AdminTest extends TestCase
         $this->assertTrue($dormant->fresh()->is_active);
         $this->get(route('admin.users.index', ['access_review' => 'invalid']))
             ->assertSessionHasErrors('access_review');
-    }
-
-    private function createRetentionReviewDocument(User $uploader, string $title, ?string $expirationDate): Document
-    {
-        return Document::create([
-            'uploaded_by' => $uploader->id,
-            'title' => $title,
-            'original_filename' => Str::slug($title).'.txt',
-            'storage_path' => 'documents/'.Str::slug($title).'.txt',
-            'mime_type' => 'text/plain',
-            'file_size' => 10,
-            'processing_status' => 'completed',
-            'expiration_date' => $expirationDate,
-        ]);
     }
 
     public function test_admin_can_reset_another_users_two_factor_with_audit_and_email(): void

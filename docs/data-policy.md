@@ -2,34 +2,10 @@
 
 ## 1. Document expiration
 
-**Decision: retention-review (prompt) only; no automatic archive or delete.**
-
-Current behavior: documents with an `expiration_date` are surfaced to
-administrators at Admin → Document expiration review (`/admin/documents/retention-review`),
-grouped as "Expired" (past due), "Expires soon" (within 30 days), or current.
-Expiration prompts review only — it does not archive or delete documents
-automatically, and no document is modified or removed by the scheduler or any
-scheduled command.
-
-Rationale:
-- Documents may be subject to retention, legal-hold, or audit requirements that
-  the application does not yet know about. Automatic deletion risks data loss
-  without organizational sign-off.
-- The review screen gives administrators a documented opportunity to decide per
-  document: extend, archive (download and remove from the library), or leave in
-  place.
-- Changing to automatic archive/delete requires a signed-off retention/deletion
-  policy (see DEPLOYMENT.md §7) and an explicit administrator action, not a
-  silent background job.
-
-If the organization later adopts automatic handling, the implementation should:
-- add a `retention_action`/`archived_at`/`deleted_at` transition driven by an
-  administrator-approved policy, not by the expiration date alone;
-- keep audit-log entries for every archived or deleted document;
-- preserve the ability to restore within a defined window.
-
-No code change is required for this decision; `app/Http/Controllers/Admin/DocumentRetentionController.php`
-already implements review-only behavior.
+Document expiration dates and the administrator retention review screen were
+removed on 2026-12-03. Documents have no expiration date, and nothing is
+archived or deleted automatically: a document leaves the library only when a
+user deletes it.
 
 ## 2. Data migration tools
 

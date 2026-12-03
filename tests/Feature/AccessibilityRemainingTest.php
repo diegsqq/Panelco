@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Document;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -129,14 +130,29 @@ class AccessibilityRemainingTest extends TestCase
             ->assertSee('<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>', false);
     }
 
-    public function test_admin_documents_retention_review_uses_column_scopes(): void
+    public function test_document_edit_validation_errors_are_programmatically_associated_with_fields(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->seed();
+        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
+        $document = Document::create([
+            'uploaded_by' => $employee->id,
+            'title' => 'Edit validation document',
+            'original_filename' => 'edit-validation.pdf',
+            'storage_path' => 'documents/edit-validation.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 64,
+            'processing_status' => 'completed',
+        ]);
 
-        $this->actingAs($admin)
-            ->get(route('admin.documents.retention-review'))
+        $this->actingAs($employee)
+            ->from(route('documents.edit', $document))
+            ->put(route('documents.update', $document), ['title' => str_repeat('x', 256)])
+            ->assertSessionHasErrors('title');
+
+        $this->get(route('documents.edit', $document))
             ->assertOk()
-            ->assertSee('<th scope="col">Document</th>', false)
-            ->assertSee('<th scope="col">Status</th>', false);
+            ->assertSee('aria-describedby="titleHelp titleError"', false)
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('id="titleError" class="invalid-feedback d-block"', false);
     }
 }

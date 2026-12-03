@@ -58,12 +58,6 @@
                     @error('document_date')<div id="documentDateError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold" for="expiration_date">Expiration date <span class="text-muted fw-normal">(optional)</span></label>
-                    <input id="expiration_date" name="expiration_date" type="date" class="form-control @error('expiration_date') is-invalid @enderror" value="{{ old('expiration_date', $document->expiration_date?->format('Y-m-d')) }}" @error('expiration_date') aria-describedby="expirationDateError" aria-invalid="true" @enderror>
-                    @error('expiration_date')<div id="expirationDateError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    <div class="form-text">Set a reminder date; P-ARCHIVE will not automatically archive or delete the document.</div>
-                </div>
-                <div class="col-md-6">
                     <label class="form-label fw-semibold" for="reference_number">Reference number</label>
                     <input id="reference_number" name="reference_number" class="form-control @error('reference_number') is-invalid @enderror" value="{{ old('reference_number', $document->reference_number) }}" maxlength="255" @error('reference_number') aria-describedby="referenceNumberError" aria-invalid="true" @enderror>
                     @error('reference_number')<div id="referenceNumberError" class="invalid-feedback d-block">{{ $message }}</div>@enderror

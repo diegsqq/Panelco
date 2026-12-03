@@ -17,7 +17,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -304,7 +303,6 @@ class DocumentController extends Controller
             'category_id' => ['nullable', 'exists:document_categories,id'],
             'department_id' => ['nullable', 'exists:departments,id'],
             'document_date' => ['nullable', 'date'],
-            'expiration_date' => ['nullable', 'date'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'sender' => ['nullable', 'string', 'max:255'],
             'recipient' => ['nullable', 'string', 'max:255'],
@@ -321,7 +319,6 @@ class DocumentController extends Controller
             'title' => trim((string) ($data['title'] ?? '')) !== '' ? $data['title'] : null,
             'category_id' => $data['category_id'] ?? null,
             'document_date' => $data['document_date'] ?? null,
-            'expiration_date' => $data['expiration_date'] ?? null,
             'reference_number' => $data['reference_number'] ?? null,
             'sender' => $data['sender'] ?? null,
             'recipient' => $data['recipient'] ?? null,
@@ -394,8 +391,6 @@ class DocumentController extends Controller
                         'classification_reviewed_at' => null,
                         'classification_reviewed_by' => null,
                         'classification_review_note' => null,
-                        'approved_at' => null,
-                        'approved_by' => null,
                     ]));
                 });
             } catch (\Throwable $exception) {

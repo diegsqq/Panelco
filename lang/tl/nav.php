@@ -11,7 +11,6 @@ return array (
   'failed' => 'Hindi naproseso',
   'recycle_bin' => 'Basurahan',
   'admin' => 'Admin',
-  'retention' => 'Retention',
   'audit_log' => 'Audit log',
   'system_health' => 'Kalagayan ng sistema',
   'storage' => 'Storage',

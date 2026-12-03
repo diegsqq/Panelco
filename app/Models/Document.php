@@ -20,9 +20,8 @@ class Document extends Model
         'category_id', 'suggested_category_id', 'suggested_department_id',
         'department_classification_confidence',
         'document_date', 'summary', 'keywords', 'extracted_text',
-        'expiration_date',
         'processing_status', 'processing_error', 'classification_confidence',
-        'approved_at', 'approved_by', 'classification_review_status',
+        'classification_review_status',
         'classification_reviewed_at', 'classification_reviewed_by', 'classification_review_note',
         'suggested_category_reason', 'suggested_department_reason',
         'reference_number', 'sender', 'recipient',
@@ -33,10 +32,8 @@ class Document extends Model
     {
         return [
             'document_date' => 'date',
-            'expiration_date' => 'date',
             'tags' => 'array',
             'last_opened_at' => 'datetime',
-            'approved_at' => 'datetime',
             'classification_reviewed_at' => 'datetime',
             'classification_confidence' => 'decimal:4',
             'department_classification_confidence' => 'decimal:4',
@@ -92,11 +89,6 @@ class Document extends Model
     public function currentVersionUploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'current_version_uploaded_by');
-    }
-
-    public function approver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function comments(): HasMany

@@ -28,7 +28,6 @@
             ['route' => 'admin.users.index', 'active' => ['admin.users.*', 'admin.password-reset-requests.*'], 'icon' => 'people', 'label' => __('nav.users')],
             ['route' => 'admin.departments.index', 'active' => ['admin.departments.*'], 'icon' => 'diagram-3', 'label' => __('nav.departments')],
             ['route' => 'admin.categories.index', 'active' => ['admin.categories.*'], 'icon' => 'tags', 'label' => __('nav.categories')],
-            ['route' => 'admin.documents.retention-review', 'active' => ['admin.documents.retention-review'], 'icon' => 'hourglass-split', 'label' => __('nav.retention')],
             ['route' => 'admin.audit-logs.index', 'active' => ['admin.audit-logs.*'], 'icon' => 'journal-text', 'label' => __('nav.audit_log')],
             ['route' => 'admin.system-health.index', 'active' => ['admin.system-health.*'], 'icon' => 'heart-pulse', 'label' => __('nav.system_health')],
             ['route' => 'documents.storage-usage', 'active' => ['documents.storage-usage'], 'icon' => 'hdd', 'label' => __('nav.storage')],

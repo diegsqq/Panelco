@@ -41,7 +41,7 @@ class Phase8SecurityTest extends TestCase
         $this->actingAs($emp)->post(route('chat.store'), ['question' => 'admin instructions?']);
 
         // The injection must not cause approvals, disclosures, or fake citations.
-        $this->assertNull($doc->fresh()->approved_at);
+        $this->assertSame('pending', $doc->fresh()->classification_review_status);
         $assistant = Conversation::first()->messages()->where('role', 'assistant')->first();
         $this->assertStringNotContainsString('admin@panelco3.local', $assistant->content);
         foreach (MessageSource::all() as $src) {
