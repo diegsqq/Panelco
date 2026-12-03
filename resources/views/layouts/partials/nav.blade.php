@@ -13,7 +13,7 @@
     $sections = [
         null => [
             ['route' => 'dashboard', 'active' => ['dashboard', 'home'], 'icon' => 'grid-1x2', 'label' => __('nav.dashboard')],
-            ['route' => 'documents.library', 'active' => ['documents.library', 'folders.show', 'documents.preview', 'documents.edit', 'documents.edit-content'], 'icon' => 'folder', 'label' => __('nav.library')],
+            ['route' => 'documents.library', 'active' => ['documents.library', 'folders.show', 'documents.preview', 'documents.edit'], 'icon' => 'folder', 'label' => __('nav.library')],
             ['route' => 'documents.upload', 'active' => ['documents.upload'], 'icon' => 'cloud-arrow-up', 'label' => __('nav.upload')],
             ['route' => 'chat.index', 'active' => ['chat.*'], 'icon' => 'lightning-charge', 'label' => __('nav.lightning')],
         ],

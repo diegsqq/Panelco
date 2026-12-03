@@ -27,7 +27,7 @@ class SimilarDocumentDetectionTest extends TestCase
         $this->createDocument($employee, 'Unrelated meeting notes', 'The cafeteria menu changes every Friday with seasonal meals and employee announcements.');
         $this->createDocument($otherEmployee, 'Private matching report', $commonText.' another employee confidential document');
 
-        $this->actingAs($employee)->get(route('documents.edit-content', $current))->assertOk();
+        $this->actingAs($employee)->get(route('documents.preview', $current))->assertOk();
 
         $this->assertNotSame($current->id, $match->id);
     }
@@ -39,7 +39,7 @@ class SimilarDocumentDetectionTest extends TestCase
         $short = $this->createDocument($employee, 'Short document', 'A few words only.');
         $this->createDocument($employee, 'Short match', 'A few words only.');
 
-        $this->actingAs($employee)->get(route('documents.edit-content', $short))->assertOk();
+        $this->actingAs($employee)->get(route('documents.preview', $short))->assertOk();
     }
 
     private function createDocument(User $uploader, string $title, string $text): Document

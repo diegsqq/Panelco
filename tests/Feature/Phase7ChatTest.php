@@ -39,11 +39,6 @@ class FakeChatAiProvider implements AiProvider
     {
         return 'Generated answer from '.count($passages).' passages.';
     }
-
-    public function planEdit(string $instruction, string $documentText): ?array
-    {
-        return null;
-    }
 }
 
 class Phase7ChatTest extends TestCase
@@ -418,14 +413,7 @@ class Phase7ChatTest extends TestCase
     {
         $this->seed();
         Storage::fake('private');
-        // A provider that offers an edit plan, the shape the removed edit service consumed.
-        app()->instance(AiProvider::class, new class extends FakeChatAiProvider
-        {
-            public function planEdit(string $instruction, string $documentText): ?array
-            {
-                return ['search' => 'budget', 'replace' => 'allocation'];
-            }
-        });
+        app()->instance(AiProvider::class, new FakeChatAiProvider);
         $emp = User::where('email', 'employee@panelco3.local')->first();
         $text = 'The annual budget covers the substation budget.';
         $doc = $this->completedDoc($emp, 'Budget Memo', $text);

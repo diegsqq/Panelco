@@ -12,7 +12,7 @@ use Tests\TestCase;
 class DesignGuardTest extends TestCase
 {
     /** Views that may keep their own styling: print output, the public welcome page, emails, standalone error pages. */
-    private const EXEMPT = ['emails/', 'errors/', 'documents/print.blade.php', 'welcome.blade.php'];
+    private const EXEMPT = ['emails/', 'errors/', 'welcome.blade.php'];
 
     /** Literal colours that are allowed: white/black text, Word file-type blue, the editor's default highlight. */
     private const ALLOWED_HEX = ['fff', 'ffffff', '000', '000000', '2b579a', 'ffff00'];

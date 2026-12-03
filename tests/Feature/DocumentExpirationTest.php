@@ -23,13 +23,13 @@ class DocumentExpirationTest extends TestCase
 
         $this->put(route('documents.update', $document), [
             'expiration_date' => now()->addDays(10)->toDateString(),
-        ])->assertRedirect(route('documents.edit-content', $document));
+        ])->assertRedirect(route('documents.preview', $document));
 
         $this->assertSame(now()->addDays(10)->toDateString(), $document->fresh()->expiration_date->toDateString());
-        $this->get(route('documents.edit-content', $document))->assertOk();
+        $this->get(route('documents.preview', $document))->assertOk();
 
         $this->put(route('documents.update', $document), ['expiration_date' => ''])
-            ->assertRedirect(route('documents.edit-content', $document));
+            ->assertRedirect(route('documents.preview', $document));
         $this->assertNull($document->fresh()->expiration_date);
     }
 

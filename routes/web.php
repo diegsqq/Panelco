@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DocumentCategoryController;
 use App\Http\Controllers\Admin\DocumentRetentionController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\OnlyOfficeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -30,15 +29,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/library/{document}/edit', [App\Http\Controllers\DocumentController::class, 'edit'])->name('documents.edit');
     Route::get('/library/{document}/preview', [App\Http\Controllers\DocumentController::class, 'preview'])->name('documents.preview');
     Route::get('/library/{document}/preview-html', [App\Http\Controllers\DocumentController::class, 'previewHtml'])->name('documents.preview-html');
-    Route::get('/library/{document}/content/edit', [App\Http\Controllers\DocumentController::class, 'editContent'])->name('documents.edit-content');
-    Route::get('/library/{document}/content/onlyoffice', [OnlyOfficeController::class, 'edit'])->name('documents.onlyoffice');
-    Route::put('/library/{document}/content', [App\Http\Controllers\DocumentController::class, 'updateContent'])->name('documents.update-content');
-    Route::post('/library/{document}/content/images', [App\Http\Controllers\DocumentController::class, 'storeContentImage'])->name('documents.content-images');
-    Route::get('/library/{document}/content/images/{filename}', [App\Http\Controllers\DocumentController::class, 'contentImage'])->where('filename', '[A-Za-z0-9._-]+')->name('documents.content-image');
-Route::get('/library/{document}/content/docx', [App\Http\Controllers\DocumentController::class, 'exportContentDocx'])->name('documents.content-docx');
-Route::get('/library/{document}/content/pdf', [App\Http\Controllers\DocumentController::class, 'exportContentPdf'])->name('documents.content-pdf');
-Route::post('/library/{document}/content/pdf/selection', [App\Http\Controllers\DocumentController::class, 'exportContentSelectionPdf'])->name('documents.content-pdf-selection');
-Route::get('/library/{document}/print', [App\Http\Controllers\DocumentController::class, 'printPage'])->name('documents.print');
     Route::put('/library/{document}', [App\Http\Controllers\DocumentController::class, 'update'])->name('documents.update');
     Route::get('/library/{document}/versions/{version}/download', [App\Http\Controllers\DocumentController::class, 'downloadVersion'])->name('documents.versions.download');
 Route::post('/library/{document}/versions/{version}/restore', [App\Http\Controllers\DocumentController::class, 'restoreVersion'])->name('documents.versions.restore');
@@ -137,16 +127,3 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('system-health', [SystemHealthController::class, 'index'])->name('system-health.index');
 });
-
-// OnlyOffice Document Server talks to these without a browser session.
-// Access is protected by short-lived signed tokens / JWT payloads.
-Route::get('/onlyoffice/file/{document}', [OnlyOfficeController::class, 'file'])->name('onlyoffice.file');
-Route::options('/onlyoffice/ask/{document}', function () {
-    return response('', 204)
-        ->header('Access-Control-Allow-Origin', (string) config('onlyoffice.url'))
-        ->header('Access-Control-Allow-Methods', 'POST, OPTIONS')
-        ->header('Access-Control-Allow-Headers', 'Content-Type')
-        ->header('Vary', 'Origin');
-});
-Route::post('/onlyoffice/ask/{document}', [OnlyOfficeController::class, 'ask'])->name('onlyoffice.ask');
-Route::post('/onlyoffice/callback/{document}', [OnlyOfficeController::class, 'callback'])->name('onlyoffice.callback');

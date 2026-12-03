@@ -17,7 +17,7 @@
                         @if($document->suggestedDepartment){{ $document->suggestedDepartment->name }}@endif
                     </div>
                     <div class="p3-meta p3-truncate" title="{{ $document->display_title }}">
-                        <a href="{{ route('documents.edit-content', $document) }}" class="text-reset">{{ $document->display_title }}</a>
+                        <a href="{{ route('documents.preview', $document) }}" class="text-reset">{{ $document->display_title }}</a>
                         · {{ $document->uploader?->name ?? 'Unknown uploader' }} · {{ $document->created_at->format('d M Y') }}
                     </div>
                 </div>

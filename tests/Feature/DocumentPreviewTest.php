@@ -39,8 +39,8 @@ class DocumentPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('PDF preview of', false)
             ->assertSee(route('documents.view', $document), false)
-            ->assertSee('Edit document', false)
-            ->assertSee(route('documents.edit-content', $document), false);
+            ->assertSee('Upload new version', false)
+            ->assertSee(route('documents.edit', $document), false);
 
         $response = $this->actingAs($user)->get(route('documents.view', $document));
         $response->assertOk()
@@ -48,44 +48,29 @@ class DocumentPreviewTest extends TestCase
         $this->assertStringContainsString('%PDF-1.4 preview contents', $response->streamedContent());
     }
 
-    public function test_word_preview_uses_read_only_onlyoffice_when_enabled(): void
+    public function test_docx_preview_renders_original_file_as_sandboxed_html(): void
     {
-        config()->set('onlyoffice.enabled', true);
-        \Illuminate\Support\Facades\Http::fake(['*/healthcheck' => \Illuminate\Support\Facades\Http::response('true')]);
         Storage::fake('private');
         $user = User::factory()->create();
         $document = $this->document($user, [
-            'title' => 'Word preview test',
-            'original_filename' => 'report.docx',
-            'storage_path' => 'documents/report.docx',
+            'original_filename' => 'inventory.docx',
+            'storage_path' => 'documents/inventory.docx',
             'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ]);
-        Storage::disk('private')->put($document->storage_path, 'docx contents');
+        $phpWord = new \PhpOffice\PhpWord\PhpWord();
+        $phpWord->addSection()->addText('Network inventory');
+        $tmp = tempnam(sys_get_temp_dir(), 'docx');
+        \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007')->save($tmp);
+        Storage::disk('private')->put($document->storage_path, file_get_contents($tmp));
+        @unlink($tmp);
 
         $this->actingAs($user)->get(route('documents.preview', $document))
             ->assertOk()
-            ->assertSee('Document preview of', false)
-            ->assertSee(route('documents.edit-content', $document) . '?view=1', false);
-    }
+            ->assertSee(route('documents.preview-html', $document), false);
 
-    public function test_word_preview_falls_back_when_onlyoffice_is_offline(): void
-    {
-        config()->set('onlyoffice.enabled', true);
-        \Illuminate\Support\Facades\Http::fake(['*/healthcheck' => \Illuminate\Support\Facades\Http::response('', 503)]);
-        Storage::fake('private');
-        $user = User::factory()->create();
-        $document = $this->document($user, [
-            'original_filename' => 'report.docx',
-            'storage_path' => 'documents/report.docx',
-            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'extracted_text' => 'Quarterly line maintenance summary',
-        ]);
-        Storage::disk('private')->put($document->storage_path, 'docx contents');
-
-        $this->actingAs($user)->get(route('documents.preview', $document))
-            ->assertOk()
-            ->assertSee('Quarterly line maintenance summary')
-            ->assertDontSee(route('documents.edit-content', $document) . '?view=1', false);
+        $response = $this->actingAs($user)->get(route('documents.preview-html', $document));
+        $response->assertOk()->assertSee('Network inventory');
+        $this->assertStringContainsString('sandbox', (string) $response->headers->get('Content-Security-Policy'));
     }
 
     public function test_preview_hides_edit_button_for_users_without_update_permission(): void
@@ -98,7 +83,7 @@ class DocumentPreviewTest extends TestCase
 
         $this->actingAs($viewer)->get(route('documents.preview', $document))
             ->assertOk()
-            ->assertDontSee('Edit document', false);
+            ->assertDontSee('Upload new version', false);
     }
 
     public function test_text_preview_shows_extracted_or_original_text(): void

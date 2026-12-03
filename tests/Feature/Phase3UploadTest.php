@@ -543,8 +543,8 @@ class Phase3UploadTest extends TestCase
             ->assertOk()
             ->assertSeeText('My private report')
             ->assertDontSeeText('Department shared report');
-        $this->get(route('documents.edit-content', $own))->assertOk();
-        $this->get(route('documents.edit-content', $shared))->assertForbidden();
+        $this->get(route('documents.preview', $own))->assertOk();
+        $this->get(route('documents.preview', $shared))->assertForbidden();
     }
 
     public function test_folder_upload_skips_unsupported_files_and_keeps_valid_ones(): void

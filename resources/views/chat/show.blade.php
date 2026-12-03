@@ -68,7 +68,7 @@
                     <span>Scoped to <strong style="color:var(--ink)">{{ $conversation->document->display_title }}</strong>
                     @if($conversation->comparisonDocument) vs <strong style="color:var(--ink)">{{ $conversation->comparisonDocument->display_title }}</strong>@endif
                     </span>
-                    <a href="{{ route('documents.edit-content', $conversation->document) }}" class="ms-auto">View</a>
+                    <a href="{{ route('documents.preview', $conversation->document) }}" class="ms-auto">View</a>
                 </div>
                 @endif
 
@@ -109,7 +109,7 @@
                                     @endif
                                     <li id="src-{{ $msg->id }}-{{ $i + 1 }}">
                                         @can('view', $src->document)
-                                            <a href="{{ route('documents.edit-content', $src->document) }}?excerpt={{ urlencode(mb_substr($src->supporting_excerpt ?? '', 0, 120)) }}" class="lg-src-link" title="{{ $src->supporting_excerpt }}">
+                                            <a href="{{ route('documents.preview', $src->document) }}" class="lg-src-link" title="{{ $src->supporting_excerpt }}">
                                                 <span class="p3-truncate">{{ $src->document->display_title }}@if($src->page_number), p.{{ $src->page_number }}@endif</span>
                                             </a>
                                             @if($src->supporting_excerpt)<div class="p3-meta p3-truncate">“{{ $src->supporting_excerpt }}”</div>@endif

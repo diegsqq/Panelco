@@ -12,12 +12,7 @@ use App\Models\DocumentCategory;
 use App\Models\DocumentComment;
 use App\Models\DocumentVersion;
 use App\Models\User;
-use App\Services\DocumentContentSanitizer;
-use App\Services\DocumentDocxExporter;
-use App\Services\DocumentPdfRenderer;
 use App\Services\DuplicateDocumentDetector;
-use App\Support\DocumentTemplates;
-use App\Support\PageLayout;
 use App\Services\UploadSuggester;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -441,263 +436,7 @@ class DocumentController extends Controller
             ]);
         }
 
-        return redirect()->route('documents.edit-content', $document)->with('status', 'Document updated.');
-    }
-
-    /**
-     * In-app rich text editor: lets an authorized user edit the document's
-     * content (body, page header and page footer) directly in SmartDocs.
-     */
-    public function editContent(Request $request, Document $document, OnlyOfficeController $onlyOffice): View
-    {
-        $readOnly = $request->boolean('view');
-
-        if (config('onlyoffice.enabled')) {
-            return $onlyOffice->edit($document, $readOnly);
-        }
-
-        return $this->editWord($document, $readOnly);
-    }
-
-    /**
-     * In-app Word-style editor, kept available when OnlyOffice is disabled.
-     */
-    public function editWord(Document $document, bool $readOnly = false): View
-    {
-        $this->authorize($readOnly ? 'view' : 'update', $document);
-
-        $document->load('contentEditor');
-
-        return view('documents.edit-content', [
-            'document' => $document,
-            'templates' => DocumentTemplates::all(),
-            'readOnly' => $readOnly,
-        ]);
-    }
-
-    /**
-     * Autosave endpoint for the content editor. Sanitizes every fragment
-     * through the allowlist before persisting, and answers with the exact
-     * timestamp so the UI can show when the last save landed.
-     */
-    public function updateContent(Request $request, Document $document, DocumentContentSanitizer $sanitizer): JsonResponse
-    {
-        $this->authorize('update', $document);
-
-        $data = $request->validate([
-            'content' => ['nullable', 'string', 'max:400000'],
-            'header' => ['nullable', 'string', 'max:20000'],
-            'footer' => ['nullable', 'string', 'max:20000'],
-            'page_paper' => ['nullable', 'string', Rule::in(array_keys(PageLayout::PAPERS))],
-            'page_orientation' => ['nullable', 'string', Rule::in(array_keys(PageLayout::ORIENTATIONS))],
-            'page_margins' => ['nullable', 'string', Rule::in(array_keys(PageLayout::MARGINS))],
-        ]);
-
-        $previousUpdate = $document->content_updated_at;
-
-        $document->update([
-            'content' => $sanitizer->sanitize($data['content'] ?? ''),
-            'content_header' => $sanitizer->sanitize($data['header'] ?? ''),
-            'content_footer' => $sanitizer->sanitize($data['footer'] ?? ''),
-            'page_paper' => $data['page_paper'] ?? $document->page_paper,
-            'page_orientation' => $data['page_orientation'] ?? $document->page_orientation,
-            'page_margins' => $data['page_margins'] ?? $document->page_margins,
-            'content_updated_at' => now(),
-            'content_updated_by' => $request->user()->id,
-        ]);
-
-        // Autosave fires every few seconds while someone types, so only the
-        // first save of a burst is written to the audit trail to keep it
-        // readable (and bounded) instead of logging every keystroke batch.
-        if ($previousUpdate === null || $previousUpdate->diffInSeconds(now()) >= 60) {
-            AuditLog::create([
-                'user_id' => $request->user()->id,
-                'action' => 'document.content_updated',
-                'entity_type' => Document::class,
-                'entity_id' => $document->id,
-                'metadata' => [
-                    'content_length' => mb_strlen((string) $document->content),
-                ],
-            ]);
-        }
-
-        return response()->json([
-            'ok' => true,
-            'saved_at' => $document->content_updated_at->format('d M Y, H:i:s'),
-            'content_length' => mb_strlen((string) $document->content),
-        ]);
-    }
-
-    /**
-     * Export the edited document content to a real, editable .docx file.
-     */
-    public function exportContentDocx(
-        Document $document,
-        DocumentDocxExporter $exporter,
-        DocumentContentSanitizer $sanitizer
-    ): \Symfony\Component\HttpFoundation\Response {
-        $this->authorize('download', $document);
-
-        if (trim((string) $document->content) === '' && trim((string) $document->content_header) === '' && trim((string) $document->content_footer) === '') {
-            abort(409, 'There is no edited content to export yet.');
-        }
-
-        $binary = $exporter->export($document);
-
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'document.exported',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['format' => 'docx', 'filename' => $document->title . '.docx'],
-        ]);
-
-        $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $document->title) . '.docx';
-        if ($filename === '.docx') {
-            $filename = 'document.docx';
-        }
-
-        return response($binary, 200, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ]);
-    }
-
-    /**
-     * Export the edited document content to a printable PDF.
-     */
-    public function printPage(Document $document): \Illuminate\Contracts\View\View
-    {
-        $this->authorize('download', $document);
-        $document->load(['category', 'department', 'uploader', 'versions.uploader']);
-        return view('documents.print', compact('document'));
-    }
-
-    /**
-     * Export the edited document content to a printable PDF.
-     */
-    public function exportContentPdf(
-        Document $document,
-        DocumentPdfRenderer $renderer
-    ): \Symfony\Component\HttpFoundation\Response {
-        $this->authorize('download', $document);
-
-        if (trim((string) $document->content) === '' && trim((string) $document->content_header) === '' && trim((string) $document->content_footer) === '') {
-            abort(409, 'There is no edited content to export yet.');
-        }
-
-        $binary = $renderer->render($document);
-
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'document.exported',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['format' => 'pdf', 'filename' => $document->title . '.pdf'],
-        ]);
-
-        $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $document->title) . '.pdf';
-        if ($filename === '.pdf') {
-            $filename = 'document.pdf';
-        }
-
-        return response($binary, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ]);
-    }
-
-    /**
-     * Export a user-selected subset of the edited content to PDF.
-     */
-    public function exportContentSelectionPdf(
-        Request $request,
-        Document $document,
-        DocumentPdfRenderer $renderer
-    ): \Symfony\Component\HttpFoundation\Response {
-        $this->authorize('download', $document);
-
-        $data = $request->validate([
-            'html' => ['required', 'string', 'max:400000'],
-            'header' => ['nullable', 'string', 'max:20000'],
-            'footer' => ['nullable', 'string', 'max:20000'],
-            'page_paper' => ['nullable', 'string', Rule::in(array_keys(PageLayout::PAPERS))],
-            'page_orientation' => ['nullable', 'string', Rule::in(array_keys(PageLayout::ORIENTATIONS))],
-            'page_margins' => ['nullable', 'string', Rule::in(array_keys(PageLayout::MARGINS))],
-        ]);
-
-        $binary = $renderer->render(
-            $document,
-            $data['html'],
-            $data['header'] ?? null,
-            $data['footer'] ?? null,
-            $data['page_paper'] ?? null,
-            $data['page_orientation'] ?? null,
-            $data['page_margins'] ?? null
-        );
-
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'document.exported',
-            'entity_type' => Document::class,
-            'entity_id' => $document->id,
-            'metadata' => ['format' => 'pdf-selection'],
-        ]);
-
-        $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $document->title) . '-selection.pdf';
-        if ($filename === '-selection.pdf') {
-            $filename = 'document-selection.pdf';
-        }
-
-        return response($binary, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ]);
-    }
-
-    /**
-     * AJAX: stores an image chosen in the content editor inside private
-     * storage and returns the URL used to embed it in the document.
-     */
-    public function storeContentImage(Request $request, Document $document): JsonResponse
-    {
-        $this->authorize('update', $document);
-
-        $request->validate([
-            'image' => ['required', 'file', 'mimes:png,jpeg,jpg,gif,webp', 'max:5120'],
-        ]);
-
-        $file = $request->file('image');
-        $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
-        $filename = bin2hex(random_bytes(16)) . '.' . $extension;
-
-        $path = $file->storeAs('content-images/' . $document->id, $filename, 'private');
-        if (! is_string($path)) {
-            return response()->json(['message' => 'The image could not be saved.'], 500);
-        }
-
-        return response()->json([
-            'url' => route('documents.content-image', ['document' => $document, 'filename' => $filename]),
-            'filename' => $file->getClientOriginalName(),
-        ], 201);
-    }
-
-    /**
-     * Serves an embedded content image. Access follows the document's own
-     * view permission, so the private disk never becomes publicly reachable.
-     */
-    public function contentImage(Document $document, string $filename): StreamedResponse
-    {
-        $this->authorize('view', $document);
-
-        abort_unless(preg_match('/^[A-Za-z0-9._-]+\.(?:png|jpe?g|gif|webp)$/', $filename) === 1, 404);
-
-        $path = 'content-images/' . $document->id . '/' . $filename;
-        abort_unless(Storage::disk('private')->exists($path), 404);
-
-        return Storage::disk('private')->response($path, $filename, [
-            'Cache-Control' => 'private, max-age=86400',
-        ]);
+        return redirect()->route('documents.preview', $document)->with('status', 'Document updated.');
     }
 
     /**
@@ -887,8 +626,7 @@ class DocumentController extends Controller
 
     /**
      * In-system preview. Uses the original file from centralized private
-     * storage for PDFs/images, OnlyOffice for Word files, and extracted text
-     * as a readable fallback.
+     * storage: PDFs and images inline, Word files as sandboxed HTML.
      */
     public function preview(Document $document): View
     {
@@ -913,22 +651,8 @@ class DocumentController extends Controller
             $previewType = 'image';
             $previewSource = route('documents.view', $document);
         } elseif (str_contains($mime, 'word') || str_contains($mime, 'wordprocessingml') || str_ends_with($filename, '.docx')) {
-            if (config('onlyoffice.enabled') && $this->onlyOfficeReachable()) {
-                $previewType = 'onlyoffice';
-                $previewSource = route('documents.edit-content', $document) . '?view=1';
-            } elseif (trim((string) $document->content) !== '') {
-                // The document has been edited in-app — render the HTML in a sandboxed frame.
-                $previewType = 'html';
-                $previewSource = route('documents.preview-html', $document);
-            } else {
-                // Fall back to extracted plain text (decode HTML entities, clean OCR noise).
-                $raw = html_entity_decode(trim((string) $document->extracted_text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $previewText = $raw !== '' ? $raw : null;
-                $previewType = $previewText !== null ? 'text' : 'error';
-                if ($previewText === null) {
-                    $previewError = 'No preview is available for this document. Download it to view the original.';
-                }
-            }
+            $previewType = 'html';
+            $previewSource = route('documents.preview-html', $document);
         } elseif (str_contains($mime, 'text/') || str_ends_with($filename, '.txt')) {
             $raw = $disk->get($document->storage_path);
             $previewText = trim($raw !== null ? $raw : (string) $document->extracted_text);
@@ -961,48 +685,39 @@ class DocumentController extends Controller
     }
 
     /**
-     * Serve the in-app HTML content as a self-contained page inside a sandboxed
-     * iframe so the preview looks like a rendered document rather than raw text.
+     * Render the original DOCX as HTML for the sandboxed preview frame.
+     * The CSP blocks scripts, remote loads and same-origin access even if
+     * the frame is opened directly.
      */
-    /**
-     * Whether the ONLYOFFICE Document Server answers. Cached briefly so a
-     * stopped server doesn't add a timeout to every preview.
-     */
-    private function onlyOfficeReachable(): bool
-    {
-        return \Illuminate\Support\Facades\Cache::remember('onlyoffice.reachable', 30, function (): bool {
-            try {
-                return \Illuminate\Support\Facades\Http::timeout(2)
-                    ->get(config('onlyoffice.url') . '/healthcheck')
-                    ->successful();
-            } catch (\Throwable) {
-                return false;
-            }
-        });
-    }
-
     public function previewHtml(Document $document): \Illuminate\Http\Response
     {
         $this->authorize('view', $document);
 
-        $content = (string) $document->content;
+        if (! Storage::disk('private')->exists($document->storage_path)) {
+            abort(404, 'File not found in private storage.');
+        }
 
-        // Minimal but clean document shell with the same font/spacing as the editor.
-        $html = '<!DOCTYPE html><html lang="en"><head>'
-            . '<meta charset="UTF-8">'
-            . '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            . '<style>'
-            . 'body{margin:2rem auto;max-width:860px;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;'
-            . 'font-size:11pt;line-height:1.5;color:#1a1a1a;background:#fff}'
-            . 'table{border-collapse:collapse;width:100%;margin-bottom:1rem}'
-            . 'td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top}'
-            . 'p{margin:0 0 .5em}h1,h2,h3,h4{margin:.8em 0 .3em}'
-            . 'img{max-width:100%}'
-            . '</style></head><body>'
-            . $content
-            . '</body></html>';
+        return response($this->docxToHtml(Storage::disk('private')->get($document->storage_path)), 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Security-Policy' => "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'",
+            'X-Frame-Options' => 'SAMEORIGIN',
+        ]);
+    }
 
-        return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+    /**
+     * Convert DOCX bytes to an HTML page with PhpWord (it loads from a path only).
+     */
+    private function docxToHtml(string $content): string
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($tmp, $content);
+        try {
+            $phpWord = \PhpOffice\PhpWord\IOFactory::load($tmp);
+
+            return \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'HTML')->getContent();
+        } finally {
+            @unlink($tmp);
+        }
     }
 
     public function view(Document $document): StreamedResponse
@@ -1052,19 +767,7 @@ class DocumentController extends Controller
         } elseif ($mime === 'text/plain') {
             $html .= '<pre>' . e($content) . '</pre>';
         } elseif ($mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            $tmp = tempnam(sys_get_temp_dir(), 'docx');
-            file_put_contents($tmp, $content);
-            try {
-                $phpWord = \PhpOffice\PhpWord\IOFactory::load($tmp);
-                $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'HTML');
-                ob_start();
-                $writer->save('php://output');
-                $docHtml = ob_get_clean();
-                // Strip outer html/head/body wrappers if present, keep inner content.
-                $html .= $docHtml;
-            } finally {
-                @unlink($tmp);
-            }
+            $html .= $this->docxToHtml($content);
         } else {
             abort(415, 'Unsupported file type for PDF conversion.');
         }
@@ -1224,7 +927,7 @@ class DocumentController extends Controller
 
         $disk = Storage::disk('private');
         if (! $disk->exists($document->storage_path)) {
-            return redirect()->route('documents.edit-content', $document)
+            return redirect()->route('documents.preview', $document)
                 ->withErrors(['file' => 'Source file is missing; cannot copy.']);
         }
 
@@ -1249,8 +952,8 @@ class DocumentController extends Controller
             'metadata' => ['source_id' => $document->id],
         ]);
 
-        return redirect()->route('documents.edit-content', $clone)
-            ->with('status', 'Document copied. You are editing the copy.');
+        return redirect()->route('documents.preview', $clone)
+            ->with('status', 'Document copied.');
     }
 
     public function destroy(Document $document): RedirectResponse
@@ -1726,6 +1429,8 @@ class DocumentController extends Controller
                 'file_size' => $document->file_size,
             ]);
 
+            // The restored file is re-indexed, so search and chat stop seeing the replaced text.
+            $document->chunks()->delete();
             $document->update([
                 'version_number' => $document->version_number + 1,
                 'current_version_uploaded_by' => $request->user()->id,
@@ -1734,8 +1439,15 @@ class DocumentController extends Controller
                 'file_hash' => $version->file_hash,
                 'mime_type' => $version->mime_type,
                 'file_size' => $version->file_size,
+                'summary' => null,
+                'keywords' => null,
+                'extracted_text' => null,
+                'processing_status' => 'pending',
+                'processing_error' => null,
             ]);
         });
+
+        ProcessDocument::dispatch($document->id, $document->version_number);
 
         AuditLog::create([
             'user_id' => $request->user()->id,

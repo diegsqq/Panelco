@@ -10,7 +10,10 @@ use App\Models\DocumentVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -50,7 +53,7 @@ class DocumentVersionHistoryTest extends TestCase
         $this->actingAs($employee)->put(route('documents.update', $document), [
             'file' => UploadedFile::fake()->createWithContent('report-v2.pdf', $newContents),
             'title' => 'Versioned report',
-        ])->assertRedirect(route('documents.edit-content', $document));
+        ])->assertRedirect(route('documents.preview', $document));
 
         $document->refresh();
         $version = DocumentVersion::where('document_id', $document->id)->firstOrFail();
@@ -74,7 +77,7 @@ class DocumentVersionHistoryTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'document.version_uploaded')
             ->where('entity_id', $document->id)->exists());
 
-        $this->get(route('documents.edit-content', $document))->assertOk();
+        $this->get(route('documents.preview', $document))->assertOk();
     }
 
     public function test_identical_current_file_is_not_added_as_a_new_version(): void
@@ -241,6 +244,7 @@ class DocumentVersionHistoryTest extends TestCase
     {
         $this->seed();
         Storage::fake('private');
+        Queue::fake();
         $owner = User::where('email', 'employee@panelco3.local')->firstOrFail();
         Storage::disk('private')->put('documents/history.txt', 'Previous version contents');
         Storage::disk('private')->put('documents/current.txt', 'Current');
@@ -252,7 +256,10 @@ class DocumentVersionHistoryTest extends TestCase
             'mime_type' => 'text/plain',
             'file_size' => 7,
             'processing_status' => 'completed',
+            'extracted_text' => 'Current extracted text',
+            'summary' => 'Current summary',
         ]);
+        DocumentChunk::create(['document_id' => $document->id, 'chunk_index' => 0, 'content' => 'Current']);
         $version = DocumentVersion::create([
             'document_id' => $document->id,
             'version_number' => 1,
@@ -277,5 +284,63 @@ class DocumentVersionHistoryTest extends TestCase
             ->where('version_number', 2)->where('storage_path', 'documents/current.txt')->exists());
         $this->assertTrue(AuditLog::where('action', 'document.version_restored')
             ->where('entity_id', $document->id)->exists());
+        // The restored file must be re-indexed so search and chat stop seeing the replaced text.
+        $this->assertSame('pending', $document->processing_status);
+        $this->assertNull($document->extracted_text);
+        $this->assertNull($document->summary);
+        $this->assertSame(0, $document->chunks()->count());
+        Queue::assertPushed(ProcessDocument::class);
+    }
+
+    public function test_new_version_of_a_different_type_is_accepted_and_old_version_downloadable(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        Queue::fake();
+        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
+        Storage::disk('private')->put('documents/v1.docx', 'Word version one');
+        $document = Document::create([
+            'uploaded_by' => $employee->id,
+            'original_filename' => 'report.docx',
+            'storage_path' => 'documents/v1.docx',
+            'file_hash' => hash('sha256', 'Word version one'),
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'file_size' => 16,
+            'processing_status' => 'completed',
+        ]);
+
+        $this->actingAs($employee)->put(route('documents.update', $document), [
+            'file' => UploadedFile::fake()->createWithContent('report.pdf', '%PDF-1.4 version two'),
+        ])->assertRedirect(route('documents.preview', $document));
+
+        $document->refresh();
+        $this->assertSame(2, (int) $document->version_number);
+        $this->assertSame('application/pdf', $document->mime_type);
+        $v1 = DocumentVersion::where('document_id', $document->id)->where('version_number', 1)->firstOrFail();
+        $this->get(route('documents.versions.download', [$document, $v1]))->assertOk();
+    }
+
+    public function test_migration_refuses_to_drop_unsaved_edited_content(): void
+    {
+        $this->seed();
+        // RefreshDatabase already ran the migration, so bring one edited-content column back.
+        if (! Schema::hasColumn('documents', 'content')) {
+            Schema::table('documents', fn (Blueprint $table) => $table->longText('content')->nullable());
+        }
+        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
+        $document = Document::create([
+            'uploaded_by' => $employee->id,
+            'original_filename' => 'edited.docx',
+            'storage_path' => 'documents/edited.docx',
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'file_size' => 1,
+        ]);
+        DB::table('documents')->where('id', $document->id)->update(['content' => '<p>x</p>']);
+        $migration = require database_path('migrations/2026_12_03_000001_drop_document_content_editor_columns.php');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Documents still hold in-app edited content. Run smartdocs:bake-edited-content from a build before this migration.');
+
+        $migration->up();
     }
 }

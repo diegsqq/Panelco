@@ -11,10 +11,11 @@
     <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
         <h1 class="p3-page-title p3-truncate" title="{{ $document->display_title }}">{{ $document->display_title }}</h1>
         <div class="d-flex gap-2 flex-shrink-0">
-            <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download</a>
             @can('update', $document)
-                <a href="{{ route('documents.edit', $document) }}" class="btn btn-sm btn-outline-secondary">Edit details</a>
-                <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-sm btn-success"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit document</a>
+                <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download to edit</a>
+                <a href="{{ route('documents.edit', $document) }}" class="btn btn-sm btn-success"><i class="bi bi-upload me-1" aria-hidden="true"></i>Upload new version</a>
+            @else
+                <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download</a>
             @endcan
         </div>
     </div>
@@ -37,8 +38,6 @@
             <div class="h-100 w-100 d-flex align-items-center justify-content-center p-3 overflow-auto">
                 <img src="{{ $previewSource }}" alt="Preview of {{ $document->display_title }}" class="img-fluid" style="max-height:100%">
             </div>
-        @elseif($previewType === 'onlyoffice')
-            <iframe src="{{ $previewSource }}" title="Document preview of {{ $document->display_title }}" class="p3-preview-frame"></iframe>
         @elseif($previewType === 'html')
             <iframe src="{{ $previewSource }}"
                     title="Document preview of {{ $document->display_title }}"

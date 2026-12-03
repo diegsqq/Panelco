@@ -37,7 +37,7 @@ class SummaryVerifyTest extends TestCase
             'Financial Ratios: Current Ratio 7.68. ROE 83.05%. Interpretation follows.'
         );
 
-        $this->actingAs($emp)->get(route('documents.edit-content', $doc))->assertOk();
+        $this->actingAs($emp)->get(route('documents.preview', $doc))->assertOk();
         $this->assertSame(
             'Current ratio of 7.68 and ROE of 83.05% confirm strong liquidity.',
             $doc->fresh()->summary
@@ -54,7 +54,7 @@ class SummaryVerifyTest extends TestCase
             'Financial Ratios: Current Ratio 7.68. Interpretation follows.'
         );
 
-        $this->actingAs($emp)->get(route('documents.edit-content', $doc))->assertOk();
+        $this->actingAs($emp)->get(route('documents.preview', $doc))->assertOk();
         $this->assertSame('Current ratio of 9.99 shows very strong liquidity.', $doc->fresh()->summary);
     }
 
@@ -64,7 +64,7 @@ class SummaryVerifyTest extends TestCase
         $emp = User::where('email', 'employee@panelco3.local')->first();
         $doc = $this->makeDoc($emp, null, 'Some extracted text without any summary yet.');
 
-        $this->actingAs($emp)->get(route('documents.edit-content', $doc))->assertOk();
+        $this->actingAs($emp)->get(route('documents.preview', $doc))->assertOk();
         $this->assertNull($doc->fresh()->summary);
     }
 }

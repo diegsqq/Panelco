@@ -169,8 +169,8 @@ class Phase5AiTest extends TestCase
         $document = $this->makeTxt($employee, 'Classification review test');
         $document->update(['suggested_category_id' => $category->id]);
 
-        $this->actingAs($manager)->get(route('documents.edit-content', $document))->assertOk();
-        $this->actingAs($employee)->get(route('documents.edit-content', $document))->assertOk();
+        $this->actingAs($manager)->get(route('documents.preview', $document))->assertOk();
+        $this->actingAs($employee)->get(route('documents.preview', $document))->assertOk();
     }
 
     public function test_null_provider_reports_unavailable(): void

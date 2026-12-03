@@ -23,7 +23,7 @@
         @forelse ($items as $doc)
             <div class="p3-list-row">
                 <div class="p3-list-main">
-                    <a href="{{ route('documents.edit-content', $doc) }}" class="p3-list-title p3-truncate" title="{{ $doc->display_title }}">{{ $doc->display_title }}</a>
+                    <a href="{{ route('documents.preview', $doc) }}" class="p3-list-title p3-truncate" title="{{ $doc->display_title }}">{{ $doc->display_title }}</a>
                     <div class="p3-meta">
                         Uploaded {{ $doc->created_at->format('d M Y') }}
                         @if($doc->processing_error) · <span class="text-danger">{{ $doc->processing_error }}</span>@endif

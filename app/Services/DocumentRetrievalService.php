@@ -158,38 +158,10 @@ class DocumentRetrievalService
 
     public function fullDocumentText(Document $document): string
     {
-        // Edited content wins: OnlyOffice and the in-app editor both persist
-        // the current document here, while chunks can lag behind a save.
-        $content = trim((string) $document->content);
-        if ($content !== '') {
-            return $this->htmlToText($content);
-        }
-
-        $extracted = trim((string) $document->extracted_text);
-        if ($extracted !== '') {
-            return $extracted;
-        }
-
         return $document->chunks()
             ->orderBy('chunk_index')
             ->pluck('content')
             ->implode("\n\n");
-    }
-
-    private function htmlToText(string $html): string
-    {
-        $withBreaks = preg_replace(
-            '/<\s*br\s*\/?>|<\/\s*(?:p|div|li|tr|h[1-6]|blockquote|pre)\s*>/i',
-            "\n",
-            $html
-        ) ?? $html;
-
-        $text = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/[ \t\x{00A0}]+/u', ' ', $text) ?? $text;
-        $text = preg_replace('/\n[ \t]+/', "\n", $text) ?? $text;
-        $text = preg_replace('/\n{3,}/', "\n\n", $text) ?? $text;
-
-        return trim($text);
     }
 
     private function visibleDocuments(User $user, ?int $documentId = null)

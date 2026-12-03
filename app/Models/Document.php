@@ -27,9 +27,6 @@ class Document extends Model
         'approval_status', 'approval_reviewed_at', 'approval_reviewed_by', 'approval_review_note',
         'suggested_category_reason', 'suggested_department_reason',
         'reference_number', 'sender', 'recipient',
-        'content', 'content_header', 'content_footer',
-        'content_updated_at', 'content_updated_by',
-        'page_paper', 'page_orientation', 'page_margins',
         'workflow_status', 'assigned_to', 'submitted_at', 'reviewed_at',
         'reviewed_by', 'review_decision_note',
         'tags', 'last_opened_at', 'view_count', 'access_level',
@@ -40,7 +37,6 @@ class Document extends Model
         return [
             'document_date' => 'date',
             'expiration_date' => 'date',
-            'content_updated_at' => 'datetime',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'tags' => 'array',
@@ -107,11 +103,6 @@ class Document extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
-    }
-
-    public function contentEditor(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'content_updated_by');
     }
 
     public function approvalReviewer(): BelongsTo

@@ -11,8 +11,8 @@
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-sm btn-outline-success text-nowrap"><i class="bi bi-file-earmark-text me-1"></i>Edit content</a>
-                <a href="{{ route('documents.edit-content', $document) }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left me-1"></i>Back</a>
+                <a href="{{ route('documents.download', $document) }}" class="btn btn-sm btn-outline-success text-nowrap"><i class="bi bi-download me-1" aria-hidden="true"></i>Download to edit</a>
+                <a href="{{ route('documents.preview', $document) }}" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back</a>
             </div>
         </div>
 
@@ -82,9 +82,9 @@
 
             <div class="mt-4">
                 <label class="form-label fw-semibold" for="file">Replace file <span class="text-muted fw-normal">(optional)</span></label>
-                <input id="file" name="file" type="file" class="form-control @error('file') is-invalid @enderror" accept=".{{ implode(',.', config('smartdocs.upload.allowed_extensions')) }}" @error('file') aria-describedby="fileError" aria-invalid="true" @enderror>
+                <input id="file" name="file" type="file" class="form-control @error('file') is-invalid @enderror" accept=".pdf,.docx" @error('file') aria-describedby="fileError" aria-invalid="true" @enderror>
                 @error('file')<div id="fileError" class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                <div class="form-text">The current file will be retained in version history. Replacing it resets extracted results and queues the new version for processing.</div>
+                <div class="form-text">Edit the file in Word, then upload it here to save a new version.</div>
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-4">

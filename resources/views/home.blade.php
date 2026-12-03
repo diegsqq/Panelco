@@ -60,7 +60,7 @@
                 <div class="p3-list" data-recent-panel="{{ $key }}" role="tabpanel" @if($key !== 'mine') hidden @endif>
                     @forelse($list as $file)
                         @php [$ico, $col] = $fileIcon($file); $cat = $file->category?->name ?? $file->suggestedCategory?->name; @endphp
-                        <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $file) }}">
+                        <a class="p3-list-row text-decoration-none" href="{{ route('documents.preview', $file) }}">
                             <i class="bi {{ $ico }}" style="color:{{ $col }};font-size:var(--fs-section)" aria-hidden="true"></i>
                             <span class="p3-list-main">
                                 <span class="p3-list-title d-block p3-truncate" title="{{ $file->display_title }}">{{ $file->display_title }}</span>

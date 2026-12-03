@@ -183,7 +183,7 @@
                                         <li><a class="dropdown-item" href="{{ route('documents.preview', $doc) }}"><i class="bi bi-eye me-2" style="color:var(--brand)"></i>View</a></li>
                                         @can('update', $doc)
                                         @if($isWord)
-                                        <li><a class="dropdown-item" href="{{ route('documents.edit-content', $doc) }}"><i class="bi bi-pencil-square me-2" style="color:var(--brand)"></i>Open in editor</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('documents.preview', $doc) }}"><i class="bi bi-pencil-square me-2" style="color:var(--brand)"></i>Open in editor</a></li>
                                         @endif
                                         <li><a class="dropdown-item" href="{{ route('documents.edit', $doc) }}"><i class="bi bi-pencil me-2" style="color:var(--brand)"></i>Edit details</a></li>
                                         @endcan

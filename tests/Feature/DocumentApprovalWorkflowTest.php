@@ -108,16 +108,16 @@ class DocumentApprovalWorkflowTest extends TestCase
         $manager = User::where('email', 'manager@panelco3.local')->firstOrFail();
         $document = $this->createDocument($employee);
 
-        $this->actingAs($manager)->get(route('documents.edit-content', $document))
+        $this->actingAs($manager)->get(route('documents.preview', $document))
             ->assertOk()
             ->assertDontSee('Approval note (optional)')
             ->assertDontSee('Approve</button>', false)
             ->assertDontSee('Reject</button>', false);
 
-        $this->actingAs($otherEmployee)->get(route('documents.edit-content', $document))
+        $this->actingAs($otherEmployee)->get(route('documents.preview', $document))
             ->assertForbidden();
 
-        $this->actingAs($employee)->get(route('documents.edit-content', $document))
+        $this->actingAs($employee)->get(route('documents.preview', $document))
             ->assertOk()
             ->assertDontSee('Approve document')
             ->assertDontSee('Reject document');
