@@ -38,4 +38,22 @@ class RequirePasswordChangeTest extends TestCase
             ->assertOk()
             ->assertDontSee('P@55w0rd');
     }
+
+    public function test_after_choosing_a_password_you_stay_signed_in_and_reach_the_dashboard(): void
+    {
+        $user = User::factory()->create(['must_change_password' => true, 'password' => 'Old-Passw0rd!x']);
+
+        // First request stores the session's password fingerprint, as a real sign-in would.
+        $this->actingAs($user)->get(route('settings.security'))->assertOk()
+            ->assertSee('Choose your own password to continue.');
+
+        $this->put(route('settings.password'), [
+            'current_password' => 'Old-Passw0rd!x',
+            'password' => 'New-Passw0rd!xy',
+            'password_confirmation' => 'New-Passw0rd!xy',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->get(route('dashboard'))->assertOk();
+        $this->assertAuthenticatedAs($user->fresh());
+    }
 }

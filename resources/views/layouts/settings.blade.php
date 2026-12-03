@@ -5,6 +5,7 @@
 <div class="cfg-shell" id="settingsShell">
 
     {{-- ── Left nav ── --}}
+    @unless(auth()->user()->must_change_password)
     <nav class="cfg-nav" aria-label="Settings navigation">
         <div class="cfg-nav-title">Settings</div>
 
@@ -31,6 +32,7 @@
         @endif
 
     </nav>
+    @endunless
 
     {{-- ── Right content ── --}}
     <div class="cfg-content">

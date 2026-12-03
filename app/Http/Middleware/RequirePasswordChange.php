@@ -23,8 +23,7 @@ class RequirePasswordChange
                 return response()->json(['message' => 'Choose a new password before you continue.'], 423);
             }
 
-            return redirect()->route('settings.security')
-                ->with('warning', 'You signed in with a temporary password. Choose a new one to continue.');
+            return redirect()->route('settings.security');
         }
 
         return $next($request);
