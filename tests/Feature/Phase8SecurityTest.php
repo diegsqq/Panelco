@@ -101,6 +101,57 @@ class Phase8SecurityTest extends TestCase
         $this->assertEmpty($result['chunks']);
     }
 
+    private function linkDocOfMemberA(string $accessLevel): array
+    {
+        $a = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $b = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
+        $doc = $this->completedDoc($a, 'Heron Outage Plan', 'heron feeder outage schedule');
+        $doc->update(['access_level' => $accessLevel]);
+
+        return [$doc, $b];
+    }
+
+    public function test_member_can_chat_about_a_link_document_opened_directly(): void
+    {
+        [$doc, $b] = $this->linkDocOfMemberA('link');
+
+        $this->actingAs($b)->postJson(route('documents.ask', $doc), ['question' => 'heron feeder outage?'])
+            ->assertOk()
+            ->assertJsonPath('sources.0.title', 'Heron Outage Plan');
+
+        $this->actingAs($b)->post(route('chat.store'), ['document_id' => $doc->id, 'question' => 'heron feeder outage?'])
+            ->assertRedirect();
+        // Document-scoped chat cites the whole document through a synthetic chunk, so check by document.
+        $this->assertTrue(MessageSource::where('document_id', $doc->id)->exists());
+
+        $scoped = app(DocumentRetrievalService::class)->retrieve($b, 'heron outage', documentId: $doc->id);
+        $this->assertSame(DocumentRetrievalService::STATUS_OK, $scoped['status']);
+    }
+
+    public function test_library_wide_retrieval_excludes_link_documents_of_others(): void
+    {
+        [$doc, $b] = $this->linkDocOfMemberA('link');
+
+        $result = app(DocumentRetrievalService::class)->retrieve($b, 'heron feeder outage');
+
+        $this->assertNotContains($doc->id, collect($result['chunks'])->pluck('document.id')->all());
+        $this->assertEmpty($result['chunks']);
+    }
+
+    public function test_member_cannot_chat_about_a_private_document_of_another_member(): void
+    {
+        [$doc, $b] = $this->linkDocOfMemberA('private');
+
+        $this->actingAs($b)->postJson(route('documents.ask', $doc), ['question' => 'heron feeder outage?'])
+            ->assertForbidden();
+        $this->actingAs($b)->post(route('chat.store'), ['document_id' => $doc->id, 'question' => 'heron feeder outage?'])
+            ->assertForbidden();
+        $this->assertSame(
+            DocumentRetrievalService::STATUS_NO_DOCUMENTS,
+            app(DocumentRetrievalService::class)->retrieve($b, 'heron outage', documentId: $doc->id)['status']
+        );
+    }
+
     public function test_db_error_message_mapping(): void
     {
         $this->assertEquals(

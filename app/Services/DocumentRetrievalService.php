@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\DocumentChunk;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -51,10 +52,7 @@ class DocumentRetrievalService
 
             $candidates = DocumentChunk::with(['document.category:id,name'])
                 ->whereHas('document', function ($q) use ($user, $documentId) {
-                    $q->visibleTo($user)->where('processing_status', 'completed');
-                    if ($documentId !== null) {
-                        $q->whereKey($documentId);
-                    }
+                    $this->applyVisibility($q, $user, $documentId)->where('processing_status', 'completed');
                 })
                 ->get();
 
@@ -168,9 +166,24 @@ class DocumentRetrievalService
 
     private function visibleDocuments(User $user, ?int $documentId = null)
     {
-        $query = Document::visibleTo($user);
-        if ($documentId !== null) {
-            $query->whereKey($documentId);
+        return $this->applyVisibility(Document::query(), $user, $documentId);
+    }
+
+    /**
+     * Library-wide retrieval uses Document::visibleTo. A single requested
+     * document also allows `link` access, matching DocumentPolicy::view,
+     * which every per-document chat entry point checks first.
+     */
+    private function applyVisibility(Builder $query, User $user, ?int $documentId): Builder
+    {
+        if ($documentId === null) {
+            return $query->visibleTo($user);
+        }
+
+        $query->whereKey($documentId);
+        if (! $user->isAdmin()) {
+            // Grouped so the link branch cannot widen anything outside it.
+            $query->where(fn ($q) => $q->visibleTo($user)->orWhere('access_level', 'link'));
         }
 
         return $query;
