@@ -1,14 +1,5 @@
 @php
     $me = auth()->user();
-    // Counts only where they ask for action; hidden when zero.
-    $reviewCount = $me->isManager()
-        ? \App\Models\Document::visibleTo($me)
-            ->where('processing_status', 'completed')
-            ->where('classification_review_status', 'pending')
-            ->where(fn ($q) => $q->whereNotNull('suggested_category_id')->orWhereNotNull('suggested_department_id'))
-            ->count()
-        : 0;
-    $failedCount = \App\Models\Document::visibleTo($me)->where('processing_status', 'failed')->count();
 
     $sections = [
         null => [
@@ -17,11 +8,6 @@
             ['route' => 'documents.upload', 'active' => ['documents.upload'], 'icon' => 'cloud-arrow-up', 'label' => __('nav.upload')],
             ['route' => 'chat.index', 'active' => ['chat.*'], 'icon' => 'lightning-charge', 'label' => __('nav.lightning')],
         ],
-        __('nav.work') => array_values(array_filter([
-            $me->isManager() ? ['route' => 'documents.classification-reviews', 'active' => ['documents.classification-reviews'], 'icon' => 'check2-square', 'label' => __('nav.review_queue'), 'count' => $reviewCount] : null,
-            ['route' => 'queue.index', 'active' => ['queue.index'], 'icon' => 'arrow-repeat', 'label' => __('nav.processing'), 'count' => $failedCount, 'countTitle' => __('nav.failed')],
-            $me->isManager() ? ['route' => 'documents.trash', 'active' => ['documents.trash'], 'icon' => 'trash3', 'label' => __('nav.recycle_bin')] : null,
-        ])),
     ];
     if ($me->isAdmin()) {
         $sections[__('nav.admin')] = [

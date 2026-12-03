@@ -10,15 +10,13 @@ class NavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_sees_work_and_admin_sections(): void
+    public function test_admin_sees_admin_section_but_no_work_section(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('href="'.route('documents.classification-reviews').'"', false)
-            ->assertSee('href="'.route('queue.index').'"', false)
-            ->assertSee('href="'.route('documents.trash').'"', false)
+            ->assertDontSee('href="'.route('documents.trash').'"', false)
             ->assertSee('href="'.route('admin.users.index').'"', false)
             ->assertSee('href="'.route('admin.audit-logs.index').'"', false)
             ->assertSee('href="'.route('admin.documents.retention-review').'"', false)
@@ -31,7 +29,6 @@ class NavigationTest extends TestCase
 
         $this->actingAs($employee)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('href="'.route('queue.index').'"', false)
             ->assertDontSee('href="'.route('documents.classification-reviews').'"', false)
             ->assertDontSee('href="'.route('documents.trash').'"', false)
             ->assertDontSee('href="'.route('admin.users.index').'"', false);
