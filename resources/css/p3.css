@@ -639,7 +639,10 @@ body.p3-chat-layout { background: inherit; color: inherit; }
 .p3-page-title { font-size: var(--fs-page) !important; font-weight: 700 !important; color: var(--ink) !important; line-height: 1.3 !important; letter-spacing: 0 !important; margin: 0 0 1rem !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
 .p3-page-desc, .p3-page-title + p, .p3-page-title + small, .p3-page-title + div:not([class*="d-flex"]):not(.card) { display: block; margin: .25rem 0 0 !important; font-size: var(--fs-body) !important; color: var(--ink-3) !important; }
 .p3-page-title:has(+ p, + small, + .p3-page-desc), .d-flex > .p3-page-title, .p3-page-header .p3-page-title { margin-bottom: 0 !important; }
-.p3-form-page { max-width: 880px; margin-left: 0; }
+/* One page frame on wide screens: content stops at 1480px and sits centred,
+   and narrow pages (forms, help) centre inside it instead of hugging the left. */
+#main-content { width: 100%; max-width: 1480px; margin-inline: auto; }
+.p3-form-page { max-width: 880px; margin-inline: auto; }
 
 /* ── Phase 3 shared bits ── */
 .p3-role-admin { background: var(--brand) !important; color: #fff !important; }

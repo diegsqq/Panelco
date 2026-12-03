@@ -4,7 +4,7 @@
     $mb = fn ($bytes) => number_format($bytes / 1024 / 1024, 2) . ' MB';
     $max = max(1, (int) $usage->max('total_bytes'));
 @endphp
-<div>
+<div class="p3-form-page">
     <x-page-header title="Storage" :description="'Total stored: ' . $mb($total) . ' across ' . $usage->sum('document_count') . ' documents with a department.'" />
 
     <div class="card card-p3 p-0 overflow-hidden">
