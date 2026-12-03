@@ -2,20 +2,15 @@
 
 namespace App\Jobs;
 
-use App\Mail\DocumentStatusNotification;
 use App\Models\AuditLog;
 use App\Models\Document;
-use App\Models\DocumentCategory;
-use App\Services\Ai\AiProvider;
 use App\Services\DocumentChunker;
 use App\Services\DocumentExtractionService;
-use App\Services\DepartmentRecommender;
 use App\Services\ExtractionFailedException;
 use App\Services\UploadSuggester;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class ProcessDocument implements ShouldQueue
 {
@@ -23,7 +18,7 @@ class ProcessDocument implements ShouldQueue
 
     public function __construct(public int $documentId, public ?int $versionNumber = null) {}
 
-    public function handle(DocumentExtractionService $extractor, DocumentChunker $chunker, AiProvider $ai, UploadSuggester $suggester, DepartmentRecommender $departmentRecommender): void
+    public function handle(DocumentExtractionService $extractor, DocumentChunker $chunker, UploadSuggester $suggester): void
     {
         $document = DB::transaction(function () {
             $document = Document::query()->lockForUpdate()->find($this->documentId);
@@ -48,7 +43,6 @@ class ProcessDocument implements ShouldQueue
             $failedDocument = $this->failIfCurrentVersion($processingVersionNumber, $e->getMessage());
             if ($failedDocument) {
                 $this->audit($failedDocument, 'document.processing_failed', ['error' => $e->getMessage()]);
-                $this->notifyUploader($failedDocument, true);
             }
 
             return;
@@ -59,16 +53,13 @@ class ProcessDocument implements ShouldQueue
             );
             if ($failedDocument) {
                 $this->audit($failedDocument, 'document.processing_failed', []);
-                $this->notifyUploader($failedDocument, true);
             }
 
             return;
         }
 
         $metadata = $suggester->suggestFromText($result['text']);
-        $departmentSuggestion = $departmentRecommender->suggest($result['text']);
 
-        // Rule-based suggestions always run; AI refines them when available.
         $updates = [
             'extracted_text' => $result['text'],
             'title' => trim((string) $document->title) !== ''
@@ -77,63 +68,22 @@ class ProcessDocument implements ShouldQueue
             'document_type' => $document->document_type ?? $this->guessType($document),
             'suggested_category_id' => $metadata['category_id'],
             'suggested_category_reason' => $metadata['category_reason'],
-            'suggested_department_id' => $departmentSuggestion['department_id'] ?? null,
-            'suggested_department_reason' => ! empty($departmentSuggestion['matched_keywords'])
-                ? 'Matched department keywords in extracted text: ' . implode(', ', $departmentSuggestion['matched_keywords'])
-                : null,
             'reference_number' => $document->reference_number ?: $metadata['reference_number'],
             'sender' => $document->sender ?: $metadata['sender'],
             'recipient' => $document->recipient ?: $metadata['recipient'],
-            'department_classification_confidence' => $departmentSuggestion['confidence'] ?? null,
             'classification_review_status' => 'pending',
             'classification_reviewed_at' => null,
             'classification_reviewed_by' => null,
             'classification_review_note' => null,
             'processing_status' => 'completed',
             'processing_error' => null,
+            'keywords' => $this->fallbackKeywords($result['text']),
         ];
-
-        // Fall back to the uploader's department when none was recorded.
-        if ($document->department_id === null && $document->uploaded_by !== null) {
-            $document->loadMissing('uploader');
-            if ($document->uploader?->department_id !== null) {
-                $updates['department_id'] = $document->uploader->department_id;
-            }
-        }
 
         // Fall back to the processing date when no document date was detected.
         if ($document->document_date === null) {
             $updates['document_date'] = $metadata['document_date']
                 ?? ($document->created_at ?? now())->toDateString();
-        }
-
-        if ($ai->available()) {
-            try {
-                $analysis = $ai->analyze($result['text']);
-                if ($analysis !== null) {
-                    $updates['summary'] = $analysis['summary'];
-                    $updates['keywords'] = implode(', ', $analysis['keywords']);
-                }
-
-                $names = DocumentCategory::pluck('name')->all();
-                $classified = $ai->classify($result['text'], $names);
-                if ($classified !== null && $classified['category'] !== null) {
-                    $match = DocumentCategory::where('name', $classified['category'])->first();
-                    if ($match) {
-                        $updates['suggested_category_id'] = $match->id;
-                        $updates['classification_confidence'] = $classified['confidence'];
-                        $updates['suggested_category_reason'] = 'AI model recommendation based on extracted document text.';
-                    }
-                }
-            } catch (\Throwable $e) {
-                // AI failure must not fail extraction: keep rule suggestion.
-            }
-        }
-
-        // Rule-based keyword fallback so documents still get useful keywords
-        // when no AI provider is configured.
-        if (! isset($updates['keywords']) || $updates['keywords'] === null || trim((string) $updates['keywords']) === '') {
-            $updates['keywords'] = $this->fallbackKeywords($result['text']);
         }
 
         $document = DB::transaction(function () use ($chunker, $document, $processingVersionNumber, $result, $updates) {
@@ -152,7 +102,6 @@ class ProcessDocument implements ShouldQueue
         }
 
         $this->audit($document, 'document.processed', ['chunks' => $document->chunks()->count()]);
-        $this->notifyUploader($document, false);
     }
 
     private function failIfCurrentVersion(int $versionNumber, string $message): ?Document
@@ -167,32 +116,6 @@ class ProcessDocument implements ShouldQueue
 
             return $document;
         });
-    }
-
-    /**
-     * Emails the uploader when processing finishes, if their
-     * notification preference is on. Never breaks the job.
-     */
-    private function notifyUploader(Document $document, bool $failed): void
-    {
-        try {
-            if ($document->uploaded_by === null) {
-                return;
-            }
-            $uploader = $document->uploader;
-            if (! $uploader) {
-                return;
-            }
-
-            $prefEnabled = $failed ? $uploader->notify_doc_failed : $uploader->notify_doc_done;
-            if (! $prefEnabled) {
-                return;
-            }
-
-            Mail::to($uploader->email)->send(new DocumentStatusNotification($document, $failed));
-        } catch (\Throwable $e) {
-            report($e);
-        }
     }
 
     private function guessType(Document $document): ?string

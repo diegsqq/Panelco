@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\ProcessDocument;
 use App\Models\Document;
 use App\Models\User;
+use App\Services\Ai\AiProvider;
 use App\Services\DocumentChunker;
 use App\Services\DocumentExtractionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;use Illuminate\Support\Facades\Storage;
@@ -141,6 +142,32 @@ class Phase4ExtractionTest extends TestCase
         $doc->refresh();
         $this->assertEquals('completed', $doc->processing_status);
         $this->assertStringContainsString('connectivity restored', $doc->extracted_text);
+    }
+
+    public function test_processing_never_calls_the_ai_provider(): void
+    {
+        $this->seed();
+        Storage::fake('private');
+        $ai = \Mockery::mock(AiProvider::class);
+        $ai->shouldReceive('available')->andReturn(true);
+        $ai->shouldNotReceive('analyze', 'classify');
+        app()->instance(AiProvider::class, $ai);
+        $emp = User::where('email', 'employee@panelco3.local')->first();
+
+        $phpWord = new PhpWord();
+        $phpWord->addSection()->addText('Transformer maintenance inspection completed for substation feeders');
+        $tmp = tempnam(sys_get_temp_dir(), 'docx');
+        $phpWord->save($tmp, 'Word2007');
+        $contents = file_get_contents($tmp);
+        @unlink($tmp);
+
+        $doc = $this->makeDoc($emp, 'ai-free.docx', $contents, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $this->runJob($doc);
+
+        $doc->refresh();
+        $this->assertSame('completed', $doc->processing_status);
+        $this->assertNotEmpty($doc->keywords);
+        $this->assertNull($doc->summary);
     }
 
     public function test_corrupt_file_marked_failed(): void
