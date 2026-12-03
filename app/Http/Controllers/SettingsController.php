@@ -349,7 +349,13 @@ class SettingsController extends Controller
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
+        $wasForced = (bool) $user->must_change_password;
         $user->update(['password' => $data['password'], 'must_change_password' => false]);
+
+        // Keep this session valid: EnsurePasswordSessionIsCurrent would otherwise sign you out
+        // right after changing your own password. Other sessions still get signed out.
+        $request->session()->put('password_fingerprint_'.$user->getAuthIdentifier(),
+            hash_hmac('sha256', $user->fresh()->getAuthPassword(), (string) config('app.key')));
 
         AuditLog::create([
             'user_id' => $user->id,
@@ -365,7 +371,9 @@ class SettingsController extends Controller
             'message' => 'Your P-ARCHIVE account password was changed. If you did not make this change, contact your system administrator immediately.',
         ]);
 
-        return redirect()->route('settings.security')->with('status', 'Password changed successfully.');
+        return $wasForced
+            ? redirect()->route('dashboard')->with('status', 'Password changed. Welcome to P-ARCHIVE.')
+            : redirect()->route('settings.security')->with('status', 'Password changed successfully.');
     }
 
     /** Step 1 of 2FA: generate a secret (kept in session until confirmed). */

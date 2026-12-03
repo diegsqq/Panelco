@@ -40,6 +40,13 @@
     ];
 @endphp
 
+@if($me->must_change_password)
+<div class="p3-nav flex-grow-1 px-2 pt-3">
+    <p class="p3-meta mb-2">Choose a new password to open the rest of P-ARCHIVE.</p>
+    <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="document.getElementById('logout-form').submit()">Sign out</button>
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
+</div>
+@else
 <nav class="nav flex-column flex-grow-1 p3-nav" id="p3Nav">
     @foreach($sections as $heading => $items)
         @if($heading)
@@ -66,3 +73,4 @@
     @endforeach
     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
 </div>
+@endif

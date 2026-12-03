@@ -32,7 +32,12 @@
     @endif
 </div>
 
-@if($me->isAdmin() && ! $me->two_factor_enabled)
+@if($me->must_change_password)
+<div class="alert alert-warning mt-3" role="alert">
+    <strong>Choose your own password to continue.</strong>
+    You signed in with a temporary or default password. Type it under <b>Current password</b>, then pick a new one with at least 12 characters, upper- and lowercase letters, a number and a symbol. You will go straight to the dashboard afterwards.
+</div>
+@elseif($me->isAdmin() && ! $me->two_factor_enabled)
 <div class="alert alert-warning d-flex align-items-start gap-2 mt-3" role="alert">
     <i class="bi bi-shield-exclamation mt-1" aria-hidden="true"></i>
     <div><strong>Your admin account has no second sign-in step.</strong> Turn on two-factor authentication below so a leaked password alone cannot open P-ARCHIVE.</div>
