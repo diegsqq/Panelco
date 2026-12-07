@@ -36,6 +36,31 @@
         </a>
     </section>
 
+    {{-- ── Suggested folders (audit P3-3): the busiest folders this user can open, as one collapsible row of cards ── --}}
+    @if($topFolders->isNotEmpty())
+        <details class="dash-folders" open>
+            <summary class="dash-folders-head"><i class="bi bi-chevron-down" aria-hidden="true"></i><h2 class="wd-section-title mb-0">Suggested folders</h2></summary>
+            <div class="dash-folder-row">
+                @foreach($topFolders as $folder)
+                    <div class="dash-folder">
+                        <i class="bi bi-folder-fill dash-folder-ico" aria-hidden="true"></i>
+                        <a class="dash-folder-link stretched-link" href="{{ route('folders.show', $folder->category_id) }}">
+                            <span class="dash-folder-name" title="{{ $folder->category_name }}">{{ $folder->category_name }}</span>
+                            <span class="dash-folder-meta tabular">{{ number_format($folder->total) }} {{ \Illuminate\Support\Str::plural('document', $folder->total) }}</span>
+                        </a>
+                        <div class="dropdown dash-folder-menu">
+                            <button type="button" class="dash-folder-more" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for {{ $folder->category_name }}"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ route('folders.show', $folder->category_id) }}"><i class="bi bi-folder2-open me-2" aria-hidden="true"></i>Open</a></li>
+                                <li><a class="dropdown-item" href="{{ route('documents.library', ['category_id' => $folder->category_id]) }}"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Show in Library</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </details>
+    @endif
+
     <div class="row g-4">
         {{-- ── Recent activity (audit P3-4): one list with Mine / Shared with me ── --}}
         <section class="col-xl-8 wd-section" aria-labelledby="wdRecentTitle">
@@ -90,25 +115,6 @@
                             @foreach($monthlyUploads as $m)<tr><th scope="row">{{ $m['label'] }}</th><td>{{ $m['count'] }}</td></tr>@endforeach
                         </tbody>
                     </table>
-                </div>
-            </section>
-
-            {{-- ── Top folders (audit P3-3): busiest six, no carousel, no empty folders ── --}}
-            <section class="wd-section" aria-labelledby="wdFoldersTitle">
-                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <h2 class="wd-section-title mb-0" id="wdFoldersTitle">Top folders</h2>
-                    <a href="{{ route('documents.library') }}" class="small">All folders</a>
-                </div>
-                <div class="p3-list">
-                    @forelse($topFolders as $folder)
-                        <a class="p3-list-row text-decoration-none" href="{{ route('folders.show', $folder->category_id) }}">
-                            <span class="dash-ico"><i class="bi bi-folder2" aria-hidden="true"></i></span>
-                            <span class="p3-list-main p3-list-title p3-truncate">{{ $folder->category_name }}</span>
-                            <span class="dash-count tabular">{{ $folder->total }}</span>
-                        </a>
-                    @empty
-                        <div class="p3-list-empty">No documents in folders yet.</div>
-                    @endforelse
                 </div>
             </section>
         </div>
