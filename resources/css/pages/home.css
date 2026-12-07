@@ -222,9 +222,9 @@ body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div >
 .dash-area-grid span { border-top: 1px dashed var(--line); }
 .dash-area-grid span:last-child { border-top-style: solid; }
 .dash-area-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: dash-area-reveal 1s ease-out both; }
-.dash-area-stop-top { stop-color: var(--brand); stop-opacity: .22; }
+.dash-area-stop-top { stop-color: var(--brand); stop-opacity: .38; }
 .dash-area-stop-bottom { stop-color: var(--brand); stop-opacity: 0; }
-.dash-area-line { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.dash-area-line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--brand) 45%, transparent)); }
 @keyframes dash-area-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .dash-area-hit { position: absolute; top: 0; bottom: 0; left: var(--x); width: 18%; transform: translateX(-50%); z-index: 1; }
 .dash-area-cross { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--line); opacity: 0; }
@@ -239,6 +239,17 @@ body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div >
 .dash-area-hit:last-child .dash-area-x { transform: translateX(-100%); }
 .dash-area-svg + .dash-area-hit .dash-area-x { transform: none; }
 .dash-area-hit:hover .dash-area-cross, .dash-area-hit:hover .dash-area-dot, .dash-area-hit:hover .dash-area-tip { opacity: 1; }
-[data-theme="dark"] .dash-area-stop-top { stop-opacity: .3; }
 [data-theme="dark"] .dash-area-tip { background: var(--surface-2); }
-@media (prefers-reduced-motion: reduce) { .dash-area-svg { animation: none; } .dash-area-tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dash-area-svg, .dash-wave > path { animation: none; } .dash-area-tip { transition: none; } }
+
+/* ── Wave depth: two offset copies of the curve behind the data wave, lighter the farther back, drifting gently ── */
+.dash-wave-stop-top { stop-color: var(--brand); stop-opacity: .2; }
+.dash-wave-stop-bottom { stop-color: var(--brand); stop-opacity: .02; }
+.dash-wave-edge { fill: none; stroke: var(--brand); stroke-opacity: .35; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dash-wave-mid { opacity: .75; }
+.dash-wave-far { opacity: .45; }
+.dash-wave > path { animation: dash-wave-drift 4.5s ease-in-out infinite alternate; }
+.dash-wave-far > path { animation-duration: 6s; animation-delay: -2s; }
+@keyframes dash-wave-drift { from { transform: translateX(0); } to { transform: translateX(-1.5px); } }
+[data-theme="dark"] .dash-area-stop-top { stop-opacity: .45; }
+[data-theme="dark"] .dash-wave-stop-top { stop-opacity: .28; }

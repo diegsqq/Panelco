@@ -79,8 +79,9 @@
         </section>
 
         <div class="col-xl-4 d-flex flex-column gap-4">
-            {{-- ── Uploads per month: area chart (straight segments, gradient fill, dashed horizontal grid, hover crosshair).
-                 One series, so no legend; the visually hidden table below is the screen-reader view. ── --}}
+            {{-- ── Uploads per month: layered "wave" area chart. The front wave is the data: a monotone curve through every
+                 month (no overshoot, so it never shows a value that isn't there). The two waves behind it are copies stretched up from the baseline
+                 for depth only. One series, so no legend; the visually hidden table below is the screen-reader view. ── --}}
             @php
                 $trend = $monthlyUploads->values();
                 $last = $trend->count() - 1;
@@ -89,7 +90,35 @@
                 $step = max(1, collect([1, 2, 5, 10])->map(fn ($f) => $f * $mag)->first(fn ($s) => $s >= $rough));
                 $yMax = $step * 4;
                 $pt = fn ($i, $v) => [$last ? round($i / $last * 100, 2) : 50, round(100 - $v / $yMax * 100, 2)];
-                $line = $trend->map(fn ($m, $i) => implode(',', $pt($i, $m['count'])))->implode(' ');
+
+                // Monotone cubic (Fritsch–Carlson) path through the points.
+                $pts = $trend->map(fn ($m, $i) => $pt($i, $m['count']))->all();
+                $n = count($pts);
+                $wave = $n ? 'M'.$pts[0][0].','.$pts[0][1] : '';
+                if ($n > 1) {
+                    $d = [];
+                    for ($k = 0; $k < $n - 1; $k++) {
+                        $d[$k] = ($pts[$k + 1][1] - $pts[$k][1]) / ($pts[$k + 1][0] - $pts[$k][0]);
+                    }
+                    $tan = [$d[0]];
+                    for ($k = 1; $k < $n - 1; $k++) {
+                        $tan[$k] = $d[$k - 1] * $d[$k] <= 0 ? 0 : ($d[$k - 1] + $d[$k]) / 2;
+                    }
+                    $tan[$n - 1] = $d[$n - 2];
+                    for ($k = 0; $k < $n - 1; $k++) {
+                        if ($d[$k] == 0) { $tan[$k] = $tan[$k + 1] = 0; continue; }
+                        $a = $tan[$k] / $d[$k]; $b = $tan[$k + 1] / $d[$k];
+                        if ($a * $a + $b * $b > 9) { $t = 3 / sqrt($a * $a + $b * $b); $tan[$k] = $t * $a * $d[$k]; $tan[$k + 1] = $t * $b * $d[$k]; }
+                    }
+                    for ($k = 0; $k < $n - 1; $k++) {
+                        $h = ($pts[$k + 1][0] - $pts[$k][0]) / 3;
+                        $wave .= sprintf(' C%.2f,%.2f %.2f,%.2f %.2f,%.2f',
+                            $pts[$k][0] + $h, $pts[$k][1] + $tan[$k] * $h,
+                            $pts[$k + 1][0] - $h, $pts[$k + 1][1] - $tan[$k + 1] * $h,
+                            $pts[$k + 1][0], $pts[$k + 1][1]);
+                    }
+                }
+                $waveArea = $wave.' L100,100 L0,100 Z';
             @endphp
             <section class="wd-section" aria-labelledby="dashTrendTitle">
                 <h2 class="wd-section-title mb-2" id="dashTrendTitle">Uploads, last 6 months</h2>
@@ -116,9 +145,15 @@
                                         <stop offset="0" class="dash-area-stop-top"/>
                                         <stop offset="1" class="dash-area-stop-bottom"/>
                                     </linearGradient>
+                                    <linearGradient id="dashWaveBack" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" class="dash-wave-stop-top"/>
+                                        <stop offset="1" class="dash-wave-stop-bottom"/>
+                                    </linearGradient>
                                 </defs>
-                                <polygon points="0,100 {{ $line }} 100,100" fill="url(#dashAreaFill)"/>
-                                <polyline points="{{ $line }}" class="dash-area-line"/>
+                                <g class="dash-wave dash-wave-far" transform="translate(3 100) scale(1 1.22) translate(0 -100)"><path d="{{ $waveArea }}" fill="url(#dashWaveBack)"/><path d="{{ $wave }}" class="dash-wave-edge"/></g>
+                                <g class="dash-wave dash-wave-mid" transform="translate(1.5 100) scale(1 1.1) translate(0 -100)"><path d="{{ $waveArea }}" fill="url(#dashWaveBack)"/><path d="{{ $wave }}" class="dash-wave-edge"/></g>
+                                <path d="{{ $waveArea }}" fill="url(#dashAreaFill)"/>
+                                <path d="{{ $wave }}" class="dash-area-line"/>
                             </svg>
                             @foreach($trend as $i => $m)
                                 @php [$x, $y] = $pt($i, $m['count']); @endphp
