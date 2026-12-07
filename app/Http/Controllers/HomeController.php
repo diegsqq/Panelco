@@ -39,10 +39,6 @@ class HomeController extends Controller
         $dir = in_array($dirRaw, ['asc', 'desc']) ? $dirRaw : 'desc';
         $sortCol = $allowedSorts[$sort] ?? 'updated_at';
 
-        $stats = [
-            'total' => (clone $documentQuery)->count(),
-        ];
-
         $pendingApprovals = collect();
         $pendingApprovalCount = 0;
         $pendingClassificationReviews = collect();
@@ -251,7 +247,6 @@ class HomeController extends Controller
             'topFolders',
             'recentMine',
             'recentShared',
-            'stats',
             'pendingApprovals',
             'pendingApprovalCount',
             'pendingClassificationReviews',

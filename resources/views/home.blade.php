@@ -24,18 +24,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- ── At a glance: how many documents this user can open, a shortcut to the Library ── --}}
-    <section class="dash-stats" aria-label="Documents at a glance">
-        <a class="dash-stat" href="{{ route('documents.library') }}">
-            <span class="dash-stat-ico"><i class="bi bi-files" aria-hidden="true"></i></span>
-            <span class="dash-stat-body">
-                <span class="dash-stat-val tabular">{{ number_format($stats['total']) }}</span>
-                <span class="dash-stat-lbl">Documents</span>
-            </span>
-            <i class="bi bi-chevron-right dash-stat-go" aria-hidden="true"></i>
-        </a>
-    </section>
-
     {{-- ── Suggested folders (audit P3-3): the busiest folders this user can open, as one collapsible row of cards ── --}}
     @if($topFolders->isNotEmpty())
         <details class="dash-folders" open>
