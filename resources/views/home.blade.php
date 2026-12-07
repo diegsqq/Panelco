@@ -54,7 +54,6 @@
         <section class="col-xl-8 wd-section" aria-labelledby="wdRecentTitle">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="wd-section-title mb-0" id="wdRecentTitle">Recent activity</h2>
-                <a href="{{ route('documents.library') }}" class="small">Library</a>
             </div>
             <div class="p3-tabs" role="tablist" aria-label="Recent activity">
                 <button type="button" class="p3-tab active border-0" role="tab" aria-selected="true" data-recent-tab="mine">Mine</button>
