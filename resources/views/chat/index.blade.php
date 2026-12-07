@@ -36,10 +36,14 @@
             @endif
             @endif
         </div>
+        <div class="lg-sidebar-foot">
+            <a href="{{ route('dashboard') }}" class="lg-new-btn lg-back-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to dashboard</a>
+        </div>
     </aside>
 
     {{-- ── MAIN ── --}}
-    <main class="lg-main">
+    <main class="lg-main" id="main-content" tabindex="-1">
+        <div class="p3-topbar px-3 px-md-4 py-2"><span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline text-nowrap"></span></div>
         <form method="POST" action="{{ route('chat.store') }}" id="lgForm">
             @csrf
             @if($document)<input type="hidden" name="document_id" value="{{ $document->id }}">
@@ -78,8 +82,8 @@
                             </button>
                         </div>
                         @unless($document)
-                        <details class="lg-options">
-                        <summary>Search options</summary>
+                        {{-- Document focus and comparison: hidden until "Choose from library" opens them. --}}
+                        <div class="lg-options" id="lgOptions" @unless(old('document_id') || old('comparison_document_id')) hidden @endunless>
                         <div class="lg-composer-actions">
                             <select name="document_id" id="document_id" class="lg-doc-select" aria-label="Focus on a document (optional)">
                                 <option value="">All accessible documents ({{ $availableDocuments->count() }})</option>
@@ -94,7 +98,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        </details>
+                        </div>
                         @endunless
                         </div>{{-- /lg-composer --}}
                     </div>{{-- /lg-composer-wrap-inner --}}
@@ -146,7 +150,7 @@
     if (chooseDoc && docSelect) {
         chooseDoc.addEventListener('click', function() {
             plusMenu.classList.remove('open');
-            var opts = docSelect.closest('details'); if (opts) opts.open = true;
+            document.getElementById('lgOptions').hidden = false;
             docSelect.focus();
         });
     }

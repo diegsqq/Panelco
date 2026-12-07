@@ -23,7 +23,7 @@
                 ['What can Lightning AI answer?',
                     'It answers only from documents you are allowed to open, and it cites the source for every answer. If your documents do not cover the question, it says so instead of guessing. Open it from <a href="' . route('chat.index') . '">Lightning AI</a> in the menu.'],
                 ['How do I ask about one document only?',
-                    'Open the document and choose <b>Ask Lightning AI</b>, or open <b>Search options</b> under the question box and pick the document. The chat then shows "Searching only:" with the document name.'],
+                    'Open the document and choose <b>Ask Lightning AI</b>, or in Lightning AI choose <b>+</b> then <b>Choose from library</b> and pick the document. The chat then shows "Searching only:" with the document name.'],
             ],
             'Account' => [
                 ['How do I change my password or turn on two-factor sign-in?',

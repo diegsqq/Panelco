@@ -7,7 +7,6 @@
 
     {{-- ── Header (audit P3-1): what's waiting, not a greeting ── --}}
     @php
-        $attentionTotal = collect($attention)->sum(fn ($i) => $i['count'] ?? 0);
         $fileIcon = function ($file) {
             $mime = $file->mime_type ?? '';
             return str_contains($mime, 'pdf') ? ['bi-file-earmark-pdf-fill', 'var(--danger)']
@@ -18,32 +17,31 @@
         };
         $fileSize = fn ($file) => $file->file_size >= 1048576 ? number_format($file->file_size / 1048576, 1).' MB' : number_format($file->file_size / 1024, 0).' KB';
     @endphp
-    <x-page-header title="Dashboard" :description="$attentionTotal ? $attentionTotal.' '.\Illuminate\Support\Str::plural('item', $attentionTotal).' need your attention.' : 'Nothing needs your attention right now.'">
+    <x-page-header title="Dashboard">
         <x-slot:actions>
             <a href="{{ route('chat.index') }}" class="btn btn-outline-secondary"><i class="bi bi-lightning-charge me-1" aria-hidden="true"></i>Ask Lightning AI</a>
             <a href="{{ route('documents.upload') }}" class="btn btn-success"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Upload</a>
         </x-slot:actions>
     </x-page-header>
 
-    {{-- ── Needs your attention (audit P3-2): hidden when empty, at most 5 items ── --}}
-    @if(count($attention))
-        <section class="wd-section" aria-labelledby="wdAttentionTitle">
-            <h2 class="wd-section-title" id="wdAttentionTitle">Needs your attention</h2>
-            <div class="p3-list">
-                @foreach(array_slice($attention, 0, 5) as $item)
-                    <a class="p3-list-row text-decoration-none" href="{{ $item['url'] }}">
-                        @if($item['count'] !== null)
-                            <span class="p3-nav-count">{{ $item['count'] }}</span>
-                        @else
-                            <span class="p3-badge p3-badge-action">Action</span>
-                        @endif
-                        <span class="p3-list-main p3-list-title">{{ $item['label'] }}</span>
-                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                    </a>
-                @endforeach
-            </div>
-        </section>
-    @endif
+    {{-- ── At a glance: counts of the documents this user can open, each a shortcut to that list ── --}}
+    <section class="dash-stats" aria-label="Documents at a glance">
+        @foreach([
+            ['Documents', $stats['total'], 'bi-files', 'is-brand', route('documents.library')],
+            ['Ready', $stats['completed'], 'bi-check2-circle', 'is-ok', route('documents.library', ['status' => 'completed'])],
+            ['Processing', $stats['pending'], 'bi-hourglass-split', 'is-warn', route('queue.index')],
+            ['Failed', $stats['failed'], 'bi-exclamation-octagon', 'is-danger', route('queue.index', ['status' => 'failed'])],
+        ] as [$label, $value, $icon, $tone, $url])
+            <a class="dash-stat {{ $tone }}" href="{{ $url }}">
+                <span class="dash-stat-ico"><i class="bi {{ $icon }}" aria-hidden="true"></i></span>
+                <span class="dash-stat-body">
+                    <span class="dash-stat-val tabular">{{ number_format($value) }}</span>
+                    <span class="dash-stat-lbl">{{ $label }}</span>
+                </span>
+                <i class="bi bi-chevron-right dash-stat-go" aria-hidden="true"></i>
+            </a>
+        @endforeach
+    </section>
 
     <div class="row g-4">
         {{-- ── Recent activity (audit P3-4): one list with Mine / Shared with me ── --}}
@@ -75,21 +73,108 @@
             @endforeach
         </section>
 
-        {{-- ── Top folders (audit P3-3): busiest six, no carousel, no empty folders ── --}}
-        <section class="col-xl-4 wd-section" aria-labelledby="wdFoldersTitle">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                <h2 class="wd-section-title mb-0" id="wdFoldersTitle">Top folders</h2>
-                <a href="{{ route('documents.library') }}" class="small">All folders</a>
-            </div>
+        <div class="col-xl-4 d-flex flex-column gap-4">
+            {{-- ── Uploads per month: one series, so no legend; each bar has a tooltip and the table repeats it for screen readers ── --}}
+            <section class="wd-section" aria-labelledby="dashTrendTitle">
+                <div class="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+                    <h2 class="wd-section-title mb-0" id="dashTrendTitle">Uploads, last 6 months</h2>
+                    <span class="p3-meta tabular">{{ number_format($monthlyUploads->sum('count')) }} total</span>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-bars" aria-hidden="true">
+                        @foreach($monthlyUploads as $m)
+                            <div class="dash-bar-col" tabindex="0" data-tip="{{ $m['label'] }}: {{ number_format($m['count']) }} {{ \Illuminate\Support\Str::plural('upload', $m['count']) }}">
+                                <span class="dash-bar-val tabular">{{ $m['count'] ?: '' }}</span>
+                                <span class="dash-bar" style="--h: {{ round($m['count'] / $maxMonthlyUploads * 100) }}%"></span>
+                                <span class="dash-bar-lbl">{{ $m['label'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    <table class="visually-hidden">
+                        <caption>Documents uploaded per month</caption>
+                        <thead><tr><th scope="col">Month</th><th scope="col">Uploads</th></tr></thead>
+                        <tbody>
+                            @foreach($monthlyUploads as $m)<tr><th scope="row">{{ $m['label'] }}</th><td>{{ $m['count'] }}</td></tr>@endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {{-- ── Top folders (audit P3-3): busiest six, no carousel, no empty folders ── --}}
+            <section class="wd-section" aria-labelledby="wdFoldersTitle">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="wd-section-title mb-0" id="wdFoldersTitle">Top folders</h2>
+                    <a href="{{ route('documents.library') }}" class="small">All folders</a>
+                </div>
+                <div class="p3-list">
+                    @forelse($topFolders as $folder)
+                        <a class="p3-list-row text-decoration-none" href="{{ route('folders.show', $folder->category_id) }}">
+                            <span class="dash-ico"><i class="bi bi-folder2" aria-hidden="true"></i></span>
+                            <span class="p3-list-main p3-list-title p3-truncate">{{ $folder->category_name }}</span>
+                            <span class="dash-count tabular">{{ $folder->total }}</span>
+                        </a>
+                    @empty
+                        <div class="p3-list-empty">No documents in folders yet.</div>
+                    @endforelse
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {{-- ── Most opened: views and downloads across documents this user can open ── --}}
+        <section class="col-lg-6 col-xxl-4 wd-section" aria-labelledby="dashTopDocsTitle">
+            <h2 class="wd-section-title mb-2" id="dashTopDocsTitle">Most opened</h2>
             <div class="p3-list">
-                @forelse($topFolders as $folder)
-                    <a class="p3-list-row text-decoration-none" href="{{ route('folders.show', $folder->category_id) }}">
-                        <i class="bi bi-folder text-muted" aria-hidden="true"></i>
-                        <span class="p3-list-main p3-list-title p3-truncate">{{ $folder->category_name }}</span>
-                        <span class="p3-meta tabular">{{ $folder->total }}</span>
+                @forelse($mostAccessedDocuments as $i => $row)
+                    @php [$ico, $col] = $fileIcon($row['document']); @endphp
+                    <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $row['document']) }}">
+                        <span class="dash-rank tabular">{{ $i + 1 }}</span>
+                        <i class="bi {{ $ico }}" style="color:{{ $col }};font-size:var(--fs-section)" aria-hidden="true"></i>
+                        <span class="p3-list-main p3-list-title p3-truncate" title="{{ $row['document']->display_title }}">{{ $row['document']->display_title }}</span>
+                        <span class="p3-meta text-nowrap tabular">{{ number_format($row['access_count']) }} {{ \Illuminate\Support\Str::plural('open', $row['access_count']) }}</span>
                     </a>
                 @empty
-                    <div class="p3-list-empty">No documents in folders yet.</div>
+                    <div class="p3-list-empty">No document has been opened yet.</div>
+                @endforelse
+            </div>
+        </section>
+
+        {{-- ── Recent Lightning AI chats ── --}}
+        <section class="col-lg-6 col-xxl-4 wd-section" aria-labelledby="dashChatsTitle">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <h2 class="wd-section-title mb-0" id="dashChatsTitle">Recent chats</h2>
+                <a href="{{ route('chat.index') }}" class="small">New chat</a>
+            </div>
+            <div class="p3-list">
+                @forelse($recentConversations as $c)
+                    <a class="p3-list-row text-decoration-none" href="{{ route('chat.show', $c) }}">
+                        <span class="dash-ico"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+                        <span class="p3-list-main p3-list-title p3-truncate" title="{{ $c->title }}">{{ $c->title ?: 'Untitled chat' }}</span>
+                        <span class="p3-meta text-nowrap">{{ $c->updated_at?->diffForHumans(short: true) }}</span>
+                    </a>
+                @empty
+                    <div class="p3-list-empty">No chats yet. Ask Lightning AI about your documents.</div>
+                @endforelse
+            </div>
+        </section>
+
+        {{-- ── Team activity: latest actions on documents this user can open ── --}}
+        <section class="col-xxl-4 wd-section" aria-labelledby="dashFeedTitle">
+            <h2 class="wd-section-title mb-2" id="dashFeedTitle">Team activity</h2>
+            <div class="p3-list">
+                @forelse($recentActivity->take(6) as $event)
+                    <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $event['document']) }}">
+                        <span class="dash-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::of($event['actor'])->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
+                        <span class="p3-list-main p3-truncate">
+                            <span class="p3-list-title">{{ $event['actor'] }}</span>
+                            <span class="text-body-secondary">{{ \Illuminate\Support\Str::lcfirst($event['action']) }}</span>
+                            <span class="p3-list-title">{{ $event['document']->display_title }}</span>
+                        </span>
+                        <span class="p3-meta text-nowrap">{{ $event['created_at']->diffForHumans(short: true) }}</span>
+                    </a>
+                @empty
+                    <div class="p3-list-empty">No activity yet.</div>
                 @endforelse
             </div>
         </section>
@@ -120,7 +205,7 @@
                 @csrf
                 <input type="hidden" name="redirect_to" value="dashboard">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold" id="wdNewFolderModalLabel"><i class="bi bi-folder-plus me-2" style="color:var(--brand)"></i>New folder</h5>
+                    <h5 class="modal-title fw-bold" id="wdNewFolderModalLabel"><i class="bi bi-folder-plus me-2 dash-brand" aria-hidden="true"></i>New folder</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-2">
@@ -347,7 +432,6 @@
 })();
 </script>
 
-<form id="wdDelForm" method="POST" style="display:none">@csrf @method('DELETE')</form>
 
 <script>
 (function () {

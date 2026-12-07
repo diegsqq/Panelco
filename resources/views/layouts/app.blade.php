@@ -57,7 +57,7 @@
                 </div>
             </div>
         </div>
-        <div class="p-0 d-flex flex-column @hasSection('full-screen') @yield('full-screen-col') @else col-md-9 col-lg-10 @endif" style="@hasSection('full-screen') width:100vw;height:100vh;overflow:hidden; @else height:100vh;overflow-y:auto;overflow-x:hidden; @endif">
+        <div class="p-0 d-flex flex-column @hasSection('full-screen') @yield('full-screen-col') @else col-md-9 col-lg-10 p3-content-col @endif" style="@hasSection('full-screen') width:100vw;height:100vh;overflow:hidden; @else height:100vh;overflow-y:auto;overflow-x:hidden; @endif">
             @hasSection('full-screen')
             @yield('content')
             @else
@@ -67,7 +67,7 @@
                     @if(request()->routeIs('documents.edit-content'))
                     <a href="{{ route('documents.library') }}" class="small text-decoration-none fw-semibold" style="color:var(--brand)"><i class="bi bi-arrow-left me-1"></i>Back to library</a>
                     @endif
-                    @if(request()->routeIs('dashboard','home'))<span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline" style="white-space:nowrap"></span>@endif
+                    <span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline" style="white-space:nowrap"></span>
                 </div>
                 <div class="d-flex align-items-center gap-1">
                     {{-- Theme: one toggle (audit P2-5) --}}

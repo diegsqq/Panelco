@@ -1,5 +1,5 @@
 /* Page styles, moved out of the matching Blade view (file name = view path with dashes). */
-.up-page { max-width: 880px; margin: 0; padding: .75rem 1rem 3rem; } /* forms: 880px, aligned left with the title (audit P2-6) */
+.up-page { max-width: 880px; margin: 0 auto; padding: .75rem 1rem 3rem; } /* forms: 880px, centred in the page */
 .up-page-title { font-size: var(--fs-display); font-weight: 800; color: var(--ink); margin: 0 0 .25rem; }
 .up-page-sub   { font-size: var(--fs-body); color: var(--ink-3); margin: 0 0 2rem; }
 [data-theme="dark"] .up-page-title { color: var(--ink); }

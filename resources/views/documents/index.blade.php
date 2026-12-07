@@ -17,22 +17,6 @@
     {{-- ── Table + detail panel ── --}}
     <div class="lib-content-row" id="libContentRow">
 
-        {{-- Folders as a filter list (audit P3-6) --}}
-        @php $currentFolder = (int) (request('category_id') ?: (isset($category) ? $category->id : 0)); @endphp
-        <nav class="lib-rail" aria-label="Folders">
-            <div class="lib-rail-head">Folders</div>
-            <a href="{{ route('documents.library') }}" class="lib-rail-link {{ $currentFolder === 0 ? 'active' : '' }}" @if($currentFolder === 0) aria-current="page" @endif>
-                <span class="text-truncate">All documents</span>
-            </a>
-            @foreach($folders as $folder)
-                @php $n = (int) ($catDocCounts[$folder->id] ?? 0); @endphp
-                <a href="{{ route('folders.show', $folder) }}" class="lib-rail-link {{ $currentFolder === $folder->id ? 'active' : '' }} {{ $n === 0 ? 'is-empty' : '' }}" @if($currentFolder === $folder->id) aria-current="page" @endif>
-                    <span class="text-truncate">{{ $folder->name }}</span><span class="tabular">{{ $n ?: '' }}</span>
-                </a>
-            @endforeach
-            <a href="{{ route('categories.create') }}" class="lib-rail-link lib-rail-new"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New folder</a>
-        </nav>
-
         {{-- Left: table card ── --}}
         <div class="lib-table-col" id="libTableCol">
 

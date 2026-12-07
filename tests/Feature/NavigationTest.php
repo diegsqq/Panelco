@@ -48,11 +48,22 @@ class NavigationTest extends TestCase
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        foreach (['settings.index', 'admin.users.index', 'chat.index'] as $route) {
+        foreach (['settings.index', 'admin.users.index'] as $route) {
             $this->actingAs($admin)->get(route($route))
                 ->assertOk()
                 ->assertSee('id="p3Sidebar"', false);
         }
+    }
+
+    public function test_lightning_ai_is_full_screen_with_a_way_back(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)->get(route('chat.index'))
+            ->assertOk()
+            ->assertDontSee('id="p3Sidebar"', false)
+            ->assertSee('Back to dashboard')
+            ->assertSee(route('dashboard'), false);
     }
 
     public function test_views_never_show_the_old_product_name(): void

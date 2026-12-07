@@ -371,7 +371,7 @@ class Phase3UploadTest extends TestCase
         $this->actingAs($admin)
             ->get(route('documents.library', ['status' => 'completed']))
             ->assertOk()
-            ->assertSeeText('Documents')
+            ->assertSeeText('Library')
             ->assertSee('<caption class="visually-hidden">Document library results</caption>', false)
             ->assertSee('aria-label="Document result pages"', false)
             ->assertSee('aria-label="Page 1 of 1" aria-current="page"', false)

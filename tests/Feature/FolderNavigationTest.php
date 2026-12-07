@@ -38,29 +38,21 @@ class FolderNavigationTest extends TestCase
         $this->assertSame(2, $response->viewData('documents')->total());
     }
 
-    public function test_library_folder_grid_lists_every_folder(): void
+    public function test_library_filters_by_folder_without_a_folder_rail(): void
     {
         $user = User::factory()->create(['role' => User::ROLE_EMPLOYEE]);
-        $folders = collect();
+        $folder = DocumentCategory::create(['name' => 'Folder 1']);
 
-        foreach (range(1, 6) as $number) {
-            $folders->push(DocumentCategory::create(['name' => 'Folder '.$number]));
-        }
+        $this->createDocument($user, 'Grid document', ['category_id' => $folder->id]);
 
-        $this->createDocument($user, 'Grid document', ['category_id' => $folders->first()->id]);
-
-        $html = $this->actingAs($user)->get(route('documents.library'))
+        $html = (string) $this->actingAs($user)->get(route('documents.library'))
             ->assertOk()
             ->getContent();
 
-        $html = (string) $html;
-        foreach ($folders as $folder) {
-            $this->assertStringContainsString('href="'.route('folders.show', $folder).'"', $html);
-        }
-
-        // Folders are a filter list beside the table (audit P3-6), not a slider.
-        $this->assertStringContainsString('<nav class="lib-rail" aria-label="Folders">', $html);
+        // The table uses the full width: no folder rail or slider beside it; folders are a filter.
+        $this->assertStringNotContainsString('lib-rail', $html);
         $this->assertStringNotContainsString('lib-dept-slider-btn', $html);
+        $this->assertStringContainsString('<option value="'.$folder->id.'"', $html);
     }
 
     private function createDocument(User $uploader, string $title, array $attributes = []): Document

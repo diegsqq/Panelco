@@ -35,7 +35,7 @@ class ChatController extends Controller
             $this->authorize('view', $document);
         }
 
-        $conversations = Conversation::where('user_id', auth()->id())->latest('updated_at')->paginate(12);
+        $conversations = Conversation::where('user_id', auth()->id())->latest('updated_at')->paginate(30); // same as the thread page, so the history list scrolls
         $accessibleCompleted = app(DocumentRetrievalService::class)
             ->accessibleDocuments($request->user())
             ->where('processing_status', 'completed');

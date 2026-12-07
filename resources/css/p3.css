@@ -304,7 +304,9 @@ small, .small { font-size: var(--fs-meta); }
         #p3Sidebar > div.mt-auto.pt-3 { border-top: 1px solid var(--line); }
         .p3-sidebar .nav-ico { width: 22px; height: 22px; flex: 0 0 22px; border-radius: var(--radius); background: transparent; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-section); color: inherit; transition: background .15s ease; }
         .p3-brand-mark { width: 42px; height: 42px; border-radius: var(--radius-lg); background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--p3-navy); font-size: var(--fs-page); box-shadow: var(--shadow-2); }
-        .p3-topbar { background: var(--canvas); border: 0; }
+        .p3-topbar { background: color-mix(in srgb, var(--canvas) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 0; border-bottom: 1px solid var(--line); min-height: 56px; z-index: 1020; }
+        /* Content column: slim scrollbar in the theme colours instead of the thick default bar. */
+        .p3-content-col { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
         .card-p3 { border: 1px solid var(--p3-card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
         .stat-icon { width: 44px; height: 44px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: var(--fs-page); }
         .btn-p3 { background: var(--p3-navy); border-color: var(--p3-navy); color: #fff; border-radius: var(--radius-lg); font-weight: 600; }
@@ -402,7 +404,7 @@ small, .small { font-size: var(--fs-meta); }
         mark { background: var(--gold-soft); padding: 0 .1em; border-radius: .2em; }
         /* Dark mode — per-user, Settings > Preferences > Appearance */
         [data-theme="dark"] body { background: var(--p3-bg); color: var(--ink); }
-        [data-theme="dark"] .p3-topbar { background: var(--p3-bg); border-color: var(--line); color: var(--ink); }
+        [data-theme="dark"] .p3-topbar { background: color-mix(in srgb, var(--p3-bg) 88%, transparent); border-color: var(--line); color: var(--ink); }
         [data-theme="dark"] .card-p3 { background: var(--surface); border-color: var(--line); box-shadow: none; }
         [data-theme="dark"] .text-muted, [data-theme="dark"] small.text-muted { color: var(--ink-2) !important; }
         [data-theme="dark"] .form-label, [data-theme="dark"] label.form-label { color: var(--ink); }
@@ -631,18 +633,14 @@ body.p3-chat-layout { background: inherit; color: inherit; }
 .cfg-content { height: auto; overflow: visible; }
 .p3-admin-page { padding: 0; }
 
-.p3-chat-in-shell #lgPage, .p3-chat-in-shell #lgThreadPage { height: calc(100vh - 52px); }
-
 /* ── Page header (audit P2-3): every page title looks the same ── */
 .p3-page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; }
 .p3-page-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .p3-page-title { font-size: var(--fs-page) !important; font-weight: 700 !important; color: var(--ink) !important; line-height: 1.3 !important; letter-spacing: 0 !important; margin: 0 0 1rem !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
 .p3-page-desc, .p3-page-title + p, .p3-page-title + small, .p3-page-title + div:not([class*="d-flex"]):not(.card) { display: block; margin: .25rem 0 0 !important; font-size: var(--fs-body) !important; color: var(--ink-3) !important; }
 .p3-page-title:has(+ p, + small, + .p3-page-desc), .d-flex > .p3-page-title, .p3-page-header .p3-page-title { margin-bottom: 0 !important; }
-/* One page frame on wide screens: content stops at 1480px and sits centred,
-   and narrow pages (forms, help) centre inside it instead of hugging the left. */
-#main-content { width: 100%; max-width: 1480px; margin-inline: auto; }
-.p3-form-page { max-width: 880px; margin-inline: auto; }
+/* Page content fills the full width beside the sidebar on every page. */
+#main-content { width: 100%; }
 
 /* ── Phase 3 shared bits ── */
 .p3-role-admin { background: var(--brand) !important; color: #fff !important; }
@@ -682,9 +680,9 @@ a.p3-list-title:hover { color: var(--brand-ink); text-decoration: underline; }
 
 /* Keyboard focus (audit P5-4): fields whose own outline is removed show it on their wrapper instead. */
 .lg-composer:focus-within, .nf-search:focus-within, .wd-mini-search:focus-within, .wd-search:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
-.cfg-search input:focus-visible, .p3-faq > summary:focus-visible, .lg-options > summary:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; }
+.cfg-search input:focus-visible, .p3-faq > summary:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; }
 .wd-ctx-item:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: -2px; }
-.p3-list-row:focus-visible, .lib-rail-link:focus-visible, .p3-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.p3-list-row:focus-visible, .p3-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 /* Bootstrap removes the outline on these and uses a faint shadow; keep one clear ring everywhere. */
 .nav-link:focus-visible, .dropdown-item:focus-visible, .page-link:focus-visible, .btn-close:focus-visible, .form-check-input:focus-visible, .list-group-item:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; box-shadow: none !important; }
 .p3-sidebar .nav-link:focus-visible, .dropdown-item:focus-visible { outline-offset: -2px; }

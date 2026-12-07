@@ -52,10 +52,14 @@
             @endforeach
             @endif
         </div>
+        <div class="lg-sidebar-foot">
+            <a href="{{ route('dashboard') }}" class="lg-new-btn lg-back-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to dashboard</a>
+        </div>
     </aside>
 
     {{-- ── THREAD ── --}}
-    <div class="lg-thread">
+    <div class="lg-thread" id="main-content" tabindex="-1">
+        <div class="p3-topbar px-3 px-md-4 py-2"><span id="p3DateTime" class="small fw-semibold text-muted d-none d-sm-inline text-nowrap"></span></div>
 
         {{-- Messages --}}
         <div class="lg-messages" id="lgMessages" aria-live="polite">

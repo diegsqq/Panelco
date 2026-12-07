@@ -10,6 +10,7 @@
 .lg-brand-name { font-weight: 700; font-size: var(--fs-section); color: var(--brand-ink); }
 .lg-new-btn { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .55rem .75rem; border-radius: var(--radius-lg); border: none; background: var(--surface); color: var(--brand-ink); font-size: var(--fs-body); font-weight: 600; cursor: pointer; transition: background .15s ease; text-decoration: none; box-shadow: var(--shadow-1); }
 .lg-new-btn:hover { background: var(--brand-soft); color: var(--brand-ink); }
+.lg-back-btn { color: var(--ink-2); font-weight: 500; }
 .lg-sidebar-section { font-size: var(--fs-meta); font-weight: 700; color: var(--ink-3); letter-spacing: .55px; padding: .8rem .85rem .3rem; }
 .lg-sidebar-body { flex: 1 1 auto; overflow-y: auto; padding: 0 .5rem .75rem; }
 .lg-conv-item { display: flex; align-items: center; gap: .4rem; padding: .48rem .65rem; border-radius: var(--radius); text-decoration: none; color: var(--ink-2); font-size: var(--fs-table); transition: background .12s ease; white-space: nowrap; overflow: hidden; }
