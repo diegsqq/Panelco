@@ -25,6 +25,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/folders/{category}', [App\Http\Controllers\DocumentController::class, 'folder'])->name('folders.show');
     Route::get('/library/export', [App\Http\Controllers\DocumentController::class, 'export'])->name('documents.export');
     Route::get('/library/{document}/edit', [App\Http\Controllers\DocumentController::class, 'edit'])->name('documents.edit');
+    // The in-browser editor was removed; old links open the download-and-upload edit page.
+    Route::redirect('/library/{document}/content/edit', '/library/{document}/edit');
     Route::get('/library/{document}/preview', [App\Http\Controllers\DocumentController::class, 'preview'])->name('documents.preview');
     Route::get('/library/{document}/preview-html', [App\Http\Controllers\DocumentController::class, 'previewHtml'])->name('documents.preview-html');
     Route::put('/library/{document}', [App\Http\Controllers\DocumentController::class, 'update'])->name('documents.update');

@@ -80,6 +80,16 @@ class DocumentVersionHistoryTest extends TestCase
         $this->get(route('documents.preview', $document))->assertOk();
     }
 
+    public function test_old_in_browser_editor_link_redirects_to_the_edit_page(): void
+    {
+        $this->seed();
+        $employee = User::where('email', 'employee@panelco3.local')->firstOrFail();
+
+        $this->actingAs($employee)
+            ->get('/library/78/content/edit')
+            ->assertRedirect('/library/78/edit');
+    }
+
     public function test_identical_current_file_is_not_added_as_a_new_version(): void
     {
         $this->seed();
