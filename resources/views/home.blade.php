@@ -92,21 +92,57 @@
         </section>
 
         <div class="col-xl-4 d-flex flex-column gap-4">
-            {{-- ── Uploads per month: one series, so no legend; each bar has a tooltip and the table repeats it for screen readers ── --}}
+            {{-- ── Uploads per month: area chart (straight segments, gradient fill, dashed horizontal grid, hover crosshair).
+                 One series, so no legend; the visually hidden table below is the screen-reader view. ── --}}
+            @php
+                $trend = $monthlyUploads->values();
+                $last = $trend->count() - 1;
+                $rough = max(1, $maxMonthlyUploads) / 4;
+                $mag = 10 ** floor(log10($rough));
+                $step = max(1, collect([1, 2, 5, 10])->map(fn ($f) => $f * $mag)->first(fn ($s) => $s >= $rough));
+                $yMax = $step * 4;
+                $pt = fn ($i, $v) => [$last ? round($i / $last * 100, 2) : 50, round(100 - $v / $yMax * 100, 2)];
+                $line = $trend->map(fn ($m, $i) => implode(',', $pt($i, $m['count'])))->implode(' ');
+            @endphp
             <section class="wd-section" aria-labelledby="dashTrendTitle">
-                <div class="d-flex align-items-baseline justify-content-between gap-2 mb-2">
-                    <h2 class="wd-section-title mb-0" id="dashTrendTitle">Uploads, last 6 months</h2>
-                    <span class="p3-meta tabular">{{ number_format($monthlyUploads->sum('count')) }} total</span>
-                </div>
+                <h2 class="wd-section-title mb-2" id="dashTrendTitle">Uploads, last 6 months</h2>
                 <div class="dash-card">
-                    <div class="dash-bars" aria-hidden="true">
-                        @foreach($monthlyUploads as $m)
-                            <div class="dash-bar-col" tabindex="0" data-tip="{{ $m['label'] }}: {{ number_format($m['count']) }} {{ \Illuminate\Support\Str::plural('upload', $m['count']) }}">
-                                <span class="dash-bar-val tabular">{{ $m['count'] ?: '' }}</span>
-                                <span class="dash-bar" style="--h: {{ round($m['count'] / $maxMonthlyUploads * 100) }}%"></span>
-                                <span class="dash-bar-lbl">{{ $m['label'] }}</span>
-                            </div>
-                        @endforeach
+                    <div class="dash-trend-stats">
+                        <div class="dash-trend-stat">
+                            <span class="dash-trend-lbl"><span class="dash-swatch" aria-hidden="true"></span>Total</span>
+                            <span class="dash-trend-val tabular">{{ number_format($trend->sum('count')) }}<small>uploads</small></span>
+                        </div>
+                        <div class="dash-trend-stat">
+                            <span class="dash-trend-lbl"><span class="dash-swatch" aria-hidden="true"></span>{{ $trend->last()['label'] ?? 'This month' }}</span>
+                            <span class="dash-trend-val tabular">{{ number_format($trend->last()['count'] ?? 0) }}<small>uploads</small></span>
+                        </div>
+                    </div>
+                    <div class="dash-area" aria-hidden="true">
+                        <div class="dash-area-y tabular">
+                            @foreach([4, 3, 2, 1, 0] as $k)<span>{{ number_format($step * $k) }}</span>@endforeach
+                        </div>
+                        <div class="dash-area-plot">
+                            <div class="dash-area-grid">@foreach(range(0, 4) as $k)<span></span>@endforeach</div>
+                            <svg class="dash-area-svg" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                                <defs>
+                                    <linearGradient id="dashAreaFill" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" class="dash-area-stop-top"/>
+                                        <stop offset="1" class="dash-area-stop-bottom"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon points="0,100 {{ $line }} 100,100" fill="url(#dashAreaFill)"/>
+                                <polyline points="{{ $line }}" class="dash-area-line"/>
+                            </svg>
+                            @foreach($trend as $i => $m)
+                                @php [$x, $y] = $pt($i, $m['count']); @endphp
+                                <div class="dash-area-hit" style="--x: {{ $x }}%; --y: {{ $y }}%">
+                                    <span class="dash-area-cross"></span>
+                                    <span class="dash-area-dot"></span>
+                                    <span class="dash-area-tip"><b>{{ $m['label'] }}</b><span><i class="dash-swatch"></i>Uploads <b class="tabular">{{ number_format($m['count']) }}</b></span></span>
+                                    <span class="dash-area-x">{{ $m['label'] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                     <table class="visually-hidden">
                         <caption>Documents uploaded per month</caption>
