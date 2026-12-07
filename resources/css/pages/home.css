@@ -177,9 +177,6 @@ body > div.container-fluid.p-0 > div > div.p-0.d-flex.flex-column.col-12 > div >
 @media (max-width: 991.98px) { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dash-stat { --tone: var(--brand); --tone-soft: var(--brand-soft); display: flex; align-items: center; gap: .875rem; padding: 1rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); text-decoration: none; color: var(--ink); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .dash-stat:hover { border-color: var(--tone); box-shadow: var(--shadow-2); transform: translateY(-1px); color: var(--ink); }
-.dash-stat.is-ok { --tone: var(--ok); --tone-soft: var(--ok-soft); }
-.dash-stat.is-warn { --tone: var(--warn); --tone-soft: var(--warn-soft); }
-.dash-stat.is-danger { --tone: var(--danger); --tone-soft: var(--danger-soft); }
 .dash-stat-ico { width: 42px; height: 42px; flex: 0 0 42px; border-radius: var(--radius); background: var(--tone-soft); color: var(--tone); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-section); }
 .dash-stat-body { display: flex; flex-direction: column; min-width: 0; }
 .dash-stat-val { font-size: var(--fs-page); font-weight: 700; line-height: 1.15; color: var(--ink); }

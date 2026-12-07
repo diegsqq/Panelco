@@ -41,9 +41,6 @@ class HomeController extends Controller
 
         $stats = [
             'total' => (clone $documentQuery)->count(),
-            'completed' => (clone $documentQuery)->where('processing_status', 'completed')->count(),
-            'pending' => (clone $documentQuery)->whereIn('processing_status', ['pending', 'processing'])->count(),
-            'failed' => (clone $documentQuery)->where('processing_status', 'failed')->count(),
         ];
 
         $pendingApprovals = collect();

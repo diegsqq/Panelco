@@ -24,23 +24,16 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- ── At a glance: counts of the documents this user can open, each a shortcut to that list ── --}}
+    {{-- ── At a glance: how many documents this user can open, a shortcut to the Library ── --}}
     <section class="dash-stats" aria-label="Documents at a glance">
-        @foreach([
-            ['Documents', $stats['total'], 'bi-files', 'is-brand', route('documents.library')],
-            ['Ready', $stats['completed'], 'bi-check2-circle', 'is-ok', route('documents.library', ['status' => 'completed'])],
-            ['Processing', $stats['pending'], 'bi-hourglass-split', 'is-warn', route('queue.index')],
-            ['Failed', $stats['failed'], 'bi-exclamation-octagon', 'is-danger', route('queue.index', ['status' => 'failed'])],
-        ] as [$label, $value, $icon, $tone, $url])
-            <a class="dash-stat {{ $tone }}" href="{{ $url }}">
-                <span class="dash-stat-ico"><i class="bi {{ $icon }}" aria-hidden="true"></i></span>
-                <span class="dash-stat-body">
-                    <span class="dash-stat-val tabular">{{ number_format($value) }}</span>
-                    <span class="dash-stat-lbl">{{ $label }}</span>
-                </span>
-                <i class="bi bi-chevron-right dash-stat-go" aria-hidden="true"></i>
-            </a>
-        @endforeach
+        <a class="dash-stat" href="{{ route('documents.library') }}">
+            <span class="dash-stat-ico"><i class="bi bi-files" aria-hidden="true"></i></span>
+            <span class="dash-stat-body">
+                <span class="dash-stat-val tabular">{{ number_format($stats['total']) }}</span>
+                <span class="dash-stat-lbl">Documents</span>
+            </span>
+            <i class="bi bi-chevron-right dash-stat-go" aria-hidden="true"></i>
+        </a>
     </section>
 
     <div class="row g-4">
