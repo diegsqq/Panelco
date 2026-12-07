@@ -140,12 +140,32 @@
                     </table>
                 </div>
             </section>
+
+            {{-- ── Team activity: latest actions on documents this user can open ── --}}
+            <section class="wd-section" aria-labelledby="dashFeedTitle">
+                <h2 class="wd-section-title mb-2" id="dashFeedTitle">Team activity</h2>
+                <div class="p3-list">
+                    @forelse($recentActivity->take(6) as $event)
+                        <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $event['document']) }}">
+                            <span class="dash-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::of($event['actor'])->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
+                            <span class="p3-list-main p3-truncate">
+                                <span class="p3-list-title">{{ $event['actor'] }}</span>
+                                <span class="text-body-secondary">{{ \Illuminate\Support\Str::lcfirst($event['action']) }}</span>
+                                <span class="p3-list-title">{{ $event['document']->display_title }}</span>
+                            </span>
+                            <span class="p3-meta text-nowrap">{{ $event['created_at']->diffForHumans(short: true) }}</span>
+                        </a>
+                    @empty
+                        <div class="p3-list-empty">No activity yet.</div>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
 
     <div class="row g-4">
         {{-- ── Most opened: views and downloads across documents this user can open ── --}}
-        <section class="col-lg-6 col-xxl-4 wd-section" aria-labelledby="dashTopDocsTitle">
+        <section class="col-lg-6 wd-section" aria-labelledby="dashTopDocsTitle">
             <h2 class="wd-section-title mb-2" id="dashTopDocsTitle">Most opened</h2>
             <div class="p3-list">
                 @forelse($mostAccessedDocuments as $i => $row)
@@ -163,7 +183,7 @@
         </section>
 
         {{-- ── Recent Lightning AI chats ── --}}
-        <section class="col-lg-6 col-xxl-4 wd-section" aria-labelledby="dashChatsTitle">
+        <section class="col-lg-6 wd-section" aria-labelledby="dashChatsTitle">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="wd-section-title mb-0" id="dashChatsTitle">Recent chats</h2>
                 <a href="{{ route('chat.index') }}" class="small">New chat</a>
@@ -177,26 +197,6 @@
                     </a>
                 @empty
                     <div class="p3-list-empty">No chats yet. Ask Lightning AI about your documents.</div>
-                @endforelse
-            </div>
-        </section>
-
-        {{-- ── Team activity: latest actions on documents this user can open ── --}}
-        <section class="col-xxl-4 wd-section" aria-labelledby="dashFeedTitle">
-            <h2 class="wd-section-title mb-2" id="dashFeedTitle">Team activity</h2>
-            <div class="p3-list">
-                @forelse($recentActivity->take(6) as $event)
-                    <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $event['document']) }}">
-                        <span class="dash-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::of($event['actor'])->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
-                        <span class="p3-list-main p3-truncate">
-                            <span class="p3-list-title">{{ $event['actor'] }}</span>
-                            <span class="text-body-secondary">{{ \Illuminate\Support\Str::lcfirst($event['action']) }}</span>
-                            <span class="p3-list-title">{{ $event['document']->display_title }}</span>
-                        </span>
-                        <span class="p3-meta text-nowrap">{{ $event['created_at']->diffForHumans(short: true) }}</span>
-                    </a>
-                @empty
-                    <div class="p3-list-empty">No activity yet.</div>
                 @endforelse
             </div>
         </section>
