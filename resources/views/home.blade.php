@@ -165,14 +165,14 @@
 
     <div class="row g-4">
         {{-- ── Most opened: views and downloads across documents this user can open ── --}}
-        <section class="col-lg-6 wd-section" aria-labelledby="dashTopDocsTitle">
+        <section class="col-lg-6 wd-section d-flex flex-column" aria-labelledby="dashTopDocsTitle">
             <h2 class="wd-section-title mb-2" id="dashTopDocsTitle">Most opened</h2>
-            <div class="p3-list">
+            <div class="p3-list flex-grow-1">
                 @forelse($mostAccessedDocuments as $i => $row)
                     @php [$ico, $col] = $fileIcon($row['document']); @endphp
                     <a class="p3-list-row text-decoration-none" href="{{ route('documents.edit-content', $row['document']) }}">
                         <span class="dash-rank tabular">{{ $i + 1 }}</span>
-                        <i class="bi {{ $ico }}" style="color:{{ $col }};font-size:var(--fs-section)" aria-hidden="true"></i>
+                        <span class="dash-ico"><i class="bi {{ $ico }}" style="color:{{ $col }}" aria-hidden="true"></i></span>
                         <span class="p3-list-main p3-list-title p3-truncate" title="{{ $row['document']->display_title }}">{{ $row['document']->display_title }}</span>
                         <span class="p3-meta text-nowrap tabular">{{ number_format($row['access_count']) }} {{ \Illuminate\Support\Str::plural('open', $row['access_count']) }}</span>
                     </a>
@@ -183,12 +183,12 @@
         </section>
 
         {{-- ── Recent Lightning AI chats ── --}}
-        <section class="col-lg-6 wd-section" aria-labelledby="dashChatsTitle">
+        <section class="col-lg-6 wd-section d-flex flex-column" aria-labelledby="dashChatsTitle">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="wd-section-title mb-0" id="dashChatsTitle">Recent chats</h2>
                 <a href="{{ route('chat.index') }}" class="small">New chat</a>
             </div>
-            <div class="p3-list">
+            <div class="p3-list flex-grow-1">
                 @forelse($recentConversations as $c)
                     <a class="p3-list-row text-decoration-none" href="{{ route('chat.show', $c) }}">
                         <span class="dash-ico"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
