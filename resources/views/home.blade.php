@@ -27,7 +27,7 @@
     {{-- ── Suggested folders (audit P3-3): the busiest folders this user can open, as one collapsible row of cards ── --}}
     @if($topFolders->isNotEmpty())
         <details class="dash-folders" open>
-            <summary class="dash-folders-head"><i class="bi bi-chevron-down" aria-hidden="true"></i><h2 class="wd-section-title mb-0">Suggested folders</h2></summary>
+            <summary class="dash-folders-head"><h2 class="wd-section-title mb-0">Suggested folders</h2></summary>
             <div class="dash-folder-row">
                 @foreach($topFolders as $folder)
                     <div class="dash-folder">
